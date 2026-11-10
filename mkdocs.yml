@@ -118,6 +118,7 @@ plugins:
             Storefront events: Eventos del storefront
             Optimistic UI & motion: UI optimista y movimiento
             Internationalization: Internacionalización
+            Safe HTML: HTML seguro
             Twig engine: Motor Twig
             Features: Funcionalidades
             SEO & head: SEO y head
@@ -234,6 +235,7 @@ nav:
       - Storefront events: guides/vue/events.md
       - Optimistic UI & motion: guides/vue/optimistic-ui.md
       - Internationalization: guides/vue/i18n.md
+      - Safe HTML: guides/vue/safe-html.md
     - Twig engine: guides/twig.md
     - Features:
       - guides/features/index.md

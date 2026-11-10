@@ -137,8 +137,8 @@ Props are encoded by the `PropsEncoder` service: it `json_encode`s them and enti
 A single module script is injected once per page, just before `</body>`, by the `IslandsRuntime` block. On load it:
 
 1. Queries the document for `[data-mage-island]`. **If there are none, it stops here** — Vue is never imported.
-2. Otherwise it lazily imports the Vue runtime and the i18n plugin (once).
-3. Hands the markers to the framework's hydration runtime, providing the concrete browser behavior: dynamic component import, app creation, i18n wiring, and an `IntersectionObserver` for the `visible` strategy.
+2. Otherwise it lazily imports the Vue runtime, the i18n plugin and the [safe HTML directive](safe-html.md) (once).
+3. Hands the markers to the framework's hydration runtime, providing the concrete browser behavior: dynamic component import, app creation, i18n and `v-html-safe` wiring, and an `IntersectionObserver` for the `visible` strategy.
 
 Apps are created with `createSSRApp`, so a marker with `data-hydrate` is adopted and one without it is cleared and mounted. Vue picks the path from the container itself, which is why nothing here needs a flag.
 

@@ -10,5 +10,6 @@ Interactive pieces of the storefront: Vue components rendered as islands, shared
 - **[Storefront events](events.md)** — the typed event bus.
 - **[Optimistic UI & motion](optimistic-ui.md)** — feedback before the server answers.
 - **[Internationalization](i18n.md)** — translated strings in Vue, TS and Twig.
+- **[Safe HTML](safe-html.md)** — paint HTML a component did not write through a fixed allowlist.
 
 </div>

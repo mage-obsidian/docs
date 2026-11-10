@@ -137,8 +137,8 @@ Las props las codifica el servicio `PropsEncoder`: hace `json_encode` y escapa c
 Un único script de módulo se inyecta una vez por página, justo antes de `</body>`, mediante el bloque `IslandsRuntime`. Al cargar:
 
 1. Consulta el documento por `[data-mage-island]`. **Si no hay ninguno, se detiene ahí** — Vue nunca se importa.
-2. Si los hay, importa de forma diferida el runtime de Vue y el plugin de i18n (una sola vez).
-3. Entrega los marcadores al runtime de hidratación del framework, aportando el comportamiento concreto del navegador: import dinámico del componente, creación de la app, cableado de i18n y un `IntersectionObserver` para la estrategia `visible`.
+2. Si los hay, importa de forma diferida el runtime de Vue, el plugin de i18n y la [directiva de HTML seguro](safe-html.md) (una sola vez).
+3. Entrega los marcadores al runtime de hidratación del framework, aportando el comportamiento concreto del navegador: import dinámico del componente, creación de la app, cableado de i18n y de `v-html-safe` y un `IntersectionObserver` para la estrategia `visible`.
 
 Las apps se crean con `createSSRApp`, así que un marcador con `data-hydrate` se adopta y uno sin él se limpia y se monta. Vue elige el camino a partir del propio contenedor, por eso nada de esto necesita un flag.
 
