@@ -119,6 +119,7 @@ plugins:
             Optimistic UI & motion: UI optimista y movimiento
             Internationalization: Internacionalización
             Safe HTML: HTML seguro
+            Passing data to islands: Pasar datos a las islas
             Twig engine: Motor Twig
             Features: Funcionalidades
             SEO & head: SEO y head
@@ -236,6 +237,7 @@ nav:
       - Optimistic UI & motion: guides/vue/optimistic-ui.md
       - Internationalization: guides/vue/i18n.md
       - Safe HTML: guides/vue/safe-html.md
+      - Passing data to islands: guides/vue/passing-data.md
     - Twig engine: guides/twig.md
     - Features:
       - guides/features/index.md

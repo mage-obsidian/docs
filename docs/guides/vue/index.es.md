@@ -11,5 +11,6 @@ Piezas interactivas del storefront: componentes Vue renderizados como islas, est
 - **[UI optimista y movimiento](optimistic-ui.md)** — respuesta visual antes de que conteste el servidor.
 - **[Internacionalización](i18n.md)** — cadenas traducidas en Vue, TS y Twig.
 - **[HTML seguro](safe-html.md)** — pinta HTML que el componente no escribió a través de una lista fija.
+- **[Pasar datos a las islas](passing-data.md)** — convierte lo que envía la plataforma al tipo con el que compara un componente.
 
 </div>
