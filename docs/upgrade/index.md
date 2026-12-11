@@ -11,13 +11,19 @@ Framework 4.4.0, storefront 4.4.0 and `theme-default` 4.3.0.
 
 ### Publish and install order (`getFsDenyList`)
 
-The Vite harness (`mage-obsidian/component-modern-frontend` 4.4.0) imports `getFsDenyList` from `mage-obsidian/vite/sharedPlugins.ts`, which ships in npm package `mage-obsidian` 4.4.0. Publish `mage-obsidian` 4.4.0 to npm before releasing the 4.4.0 harness.
+The Vite harness (`mage-obsidian/component-modern-frontend` 4.4.0) imports `getFsDenyList` from `mage-obsidian/vite/sharedPlugins.ts`, which ships in npm package `mage-obsidian` 4.4.0. Publish the 4.4.0 harness only once engine `mage-obsidian` 4.4.0 is already available on npm — accounting for pnpm 11's 24-hour `minimumReleaseAge` window (wait 24 hours after publishing `mage-obsidian` 4.4.0 or pass an explicit exception). Until `mage-obsidian` 4.4.0 is installable in `vite/`, do not install `mage-obsidian/component-modern-frontend` 4.4.0 on its own, or theme builds will fail to resolve `getFsDenyList`.
 
 When upgrading a store, update Composer packages and then refresh the Vite harness dependencies before building themes:
 
 ```bash
 composer update 'mage-obsidian/*' twig/twig
 pnpm --prefix vite install
+```
+
+If you install within the first 24 hours after `mage-obsidian` 4.4.0 is published on npm, exempt that version explicitly for pnpm:
+
+```bash
+pnpm_config_minimum_release_age_exclude='["mage-obsidian@4.4.0"]' pnpm --prefix vite install
 ```
 
 ### Run `setup:di:compile` for updated constructors
@@ -60,9 +66,11 @@ If your store uses a third-party payment module whose checkout configuration is 
 
 ### Order cancellation uses `mageobsidian-sales/order/cancel`
 
-Customer order cancellation now posts to the form-key protected action `mageobsidian-sales/order/cancel` instead of GraphQL. Custom themes that mount the `CancelOrder` island should pass `cancelUrl` (`block.getUrl('mageobsidian-sales/order/cancel')`) instead of `graphqlUrl`.
+Customer order cancellation now posts to the form-key protected action `mageobsidian-sales/order/cancel` (verifying that the signed-in customer owns the order). Custom themes that mount the `CancelOrder` island should pass `cancelUrl` (`block.getUrl('mageobsidian-sales/order/cancel')`) instead of `graphqlUrl`.
 
 **Deprecation:** passing `graphqlUrl` to `CancelOrder` is deprecated. In 4.4 it still works by routing requests to `mageobsidian-sales/order/cancel` under the given base path, and will be removed in 5.0.
+
+In addition, under a MageObsidian theme, `/graphql` rejects `POST` requests whose `Content-Type` is neither `application/json` nor `application/graphql` as CSRF protection; cross-origin integrations calling `/graphql` must send `application/json`.
 
 ### Theme branding moves to `etc/view.xml`
 
@@ -85,6 +93,43 @@ Child themes can now rebrand by overriding those variables in their own `etc/vie
 ### Vite dev server no longer serves the Magento root
 
 `server.fs.allow` now filters out any path that exposes the Magento root directory, and `server.fs.deny` blocks sensitive paths (`app/etc/**`, `var/**`, `pub/media/**`, `auth.json`, `.env*`, `*.sql`, `*.gz`, `**/.git/**`, private key/certificate files, `.npmrc` and `.yarnrc.yml`). Any custom Vite setup or module that imported files directly from the Magento root during development must move those assets into a registered module or theme directory.
+
+### Package requirements (`theme-default` 4.3.0 and `module-sales`)
+
+- **`theme-default` 4.3.0 requires storefront 4.4:** `mage-obsidian/theme-default` 4.3.0 requires storefront `^4.4` (and storefront 4.4 requires framework `^4.4`). Upgrade the framework, storefront and `theme-default` together.
+- **`module-sales` requires `magento/module-order-cancellation`:** `mage-obsidian/module-sales` 4.4.0 now requires `magento/module-order-cancellation` for the order cancellation action. Ensure that module is available in your Magento or Mage-OS installation before updating.
+
+### Build tooling: Node `>=22.18.0` and `tsconfig.typecheck.json` location
+
+- **Node `>=22.18.0`:** both the build engine (`mage-obsidian` on npm) and the Vite harness (`mage-obsidian/component-modern-frontend`) now require Node.js `>=22.18.0`. Upgrade Node in local and CI build environments before running `pnpm install` or building themes.
+- **`tsconfig.typecheck.json` moved to `.precompiled/<theme>/`:** the generated `tsconfig.typecheck.json` moved from the theme directory to `vite/.precompiled/<theme>/tsconfig.typecheck.json`. Update any IDE configuration, scripts or CI commands that pointed at the previous path inside the theme folder.
+
+### `v-html-safe` strips rich HTML from agreements, toasts and prices
+
+Checkout agreements, toast messages and formatted prices now render through [`v-html-safe`](../guides/vue/safe-html.md), which strips `img`, `style`, `id` and any CSS classes outside the allowed price classes. A store whose checkout agreements use rich HTML (images, inline styles, ids or custom classes) will see that markup stripped; update the agreement content to stay within the safe HTML allowlist.
+
+### `theme-base` changes: removed templates/layouts, `rgb()` color tokens and `vue.runtimeOnly`
+
+- **Removed blocks, layouts and templates:** `theme-base` drops the `catalog.topnav` and `search.panel` blocks, the `Magento_Directory` and `Magento_Store` layouts (as well as `Magento_Catalog/layout/default.xml`), and the templates `topmenu.phtml`, `currency.phtml`, `form.mini.phtml` and `search_panel.phtml`. Child themes inheriting directly from `theme-base` that relied on those blocks, layouts or templates must provide their own.
+- **`--color-*` tokens switch to `rgb(…)`:** `theme-base`'s `--color-*` CSS custom properties changed from bare RGB channels to complete `rgb(…)` values. Any custom CSS wrapping them as `rgb(var(--color-x))` stops working; reference `var(--color-x)` directly (or use `color-mix()` / Tailwind opacity utilities for alpha).
+- **`vue.runtimeOnly` enabled:** `theme-base` now sets `vue.runtimeOnly: true` in `web/theme.config.js` (matching `theme-default` for strict CSP without `'unsafe-eval'`). String `template` options and in-DOM Vue templates stop rendering in child themes; compile them as `.vue` components or render functions.
+
+### JS interceptors now run and fail the build on errors
+
+JS interceptors are now executed during the build (fixing a bug that silently skipped them), and any interceptor error — such as targeting a `.vue` file, a missing target export or non-static exports — now fails the Vite build instead of being silently ignored. Review existing interceptors against [JS interceptors](../guides/modules/interceptors.md).
+
+### Twig loader restrictions and production cache
+
+The Twig template loader now rejects absolute paths outside registered module and theme directories as well as template names containing `..` segments. In addition, Twig `auto_reload` is disabled in `production` mode, so an edited template is not recompiled until you clean the `twig_templates` cache (`bin/magento cache:clean twig_templates`).
+
+### Stricter validation in `hero_icon`
+
+`hero_icon` (and `ViteResolver::getHeroIcon`) now returns an empty string and logs a warning for icon names with uppercase letters or underscores (only lowercase kebab-case with optional `.svg` is accepted) and for nonexistent set/size combinations (`solid`/`outline` matched against the sizes `16`/`20`/`24` shipped on disk).
+
+### Storefront endpoints and `Showcase` changes
+
+- **`Recent/Cards`:** the recently-viewed product cards endpoint (`Recent/Cards`) now returns HTTP `400` for malformed requests (invalid IDs or more than 20 IDs) and HTTP `404` on store views that do not use a MageObsidian theme.
+- **`Showcase`:** `mage-obsidian/module-showcase` no longer exposes `cacheable_checkout` as a visitor override (cache and privacy settings are excluded from visitor overrides).
 
 ## 4.0
 

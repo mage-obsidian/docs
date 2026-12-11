@@ -1,11 +1,13 @@
 ---
-description: "Draft security policy for MageObsidian: how to report a vulnerability privately, supported versions and response timelines."
+description: "Unpublished draft security policy for MageObsidian: how to report a vulnerability privately, supported versions and response timelines."
+published: false
+status: unpublished-draft
 ---
 
-# Security policy (Draft)
+# Security policy (Unpublished draft)
 
-!!! warning "Draft policy"
-    This security policy is a **draft**. Response and disclosure timelines marked with `[PLAZO]` are pending confirmation before final publication.
+!!! warning "Unpublished draft"
+    This security policy is an **unpublished draft** excluded from the site navigation and build. Response and disclosure timelines marked with `[PLAZO]` are pending confirmation, and the `/security/advisories/new` links require GitHub private vulnerability reporting to be enabled on each repository before publication.
 
 ## Reporting a vulnerability
 

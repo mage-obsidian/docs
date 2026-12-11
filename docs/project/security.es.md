@@ -1,11 +1,13 @@
 ---
-description: "Borrador de política de seguridad de MageObsidian: cómo reportar una vulnerabilidad de forma privada, versiones con soporte y plazos de respuesta."
+description: "Borrador no publicado de la política de seguridad de MageObsidian: cómo reportar una vulnerabilidad de forma privada, versiones con soporte y plazos de respuesta."
+published: false
+status: unpublished-draft
 ---
 
-# Política de seguridad (Borrador)
+# Política de seguridad (Borrador no publicado)
 
-!!! warning "Política en borrador"
-    Esta política de seguridad es un **borrador**. Los plazos de respuesta y divulgación marcados con `[PLAZO]` están pendientes de confirmación antes de su publicación definitiva.
+!!! warning "Borrador no publicado"
+    Esta política de seguridad es un **borrador no publicado**, excluido de la navegación y de la compilación del sitio. Los plazos de respuesta y divulgación marcados con `[PLAZO]` están pendientes de confirmación, y los enlaces `/security/advisories/new` requieren activar previamente el reporte privado de vulnerabilidades de GitHub en cada repositorio antes de publicar esta página.
 
 ## Cómo reportar una vulnerabilidad
 

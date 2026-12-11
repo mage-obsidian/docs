@@ -11,13 +11,19 @@ Framework 4.4.0, storefront 4.4.0 y `theme-default` 4.3.0.
 
 ### Orden de publicación e instalación (`getFsDenyList`)
 
-El arnés de Vite (`mage-obsidian/component-modern-frontend` 4.4.0) importa `getFsDenyList` desde `mage-obsidian/vite/sharedPlugins.ts`, que se incluye en el paquete npm `mage-obsidian` 4.4.0. Publica `mage-obsidian` 4.4.0 en npm antes de publicar el arnés 4.4.0.
+El arnés de Vite (`mage-obsidian/component-modern-frontend` 4.4.0) importa `getFsDenyList` desde `mage-obsidian/vite/sharedPlugins.ts`, que se incluye en el paquete npm `mage-obsidian` 4.4.0. El arnés 4.4.0 debe publicarse cuando el motor `mage-obsidian` 4.4.0 ya esté disponible en npm —teniendo en cuenta la ventana de 24 horas de `minimumReleaseAge` de pnpm 11 (espera 24 horas tras publicar `mage-obsidian` 4.4.0 o usa una excepción explícita)—. Hasta entonces no se debe instalar `mage-obsidian/component-modern-frontend` 4.4.0 solo, ya que las compilaciones de temas fallarán al intentar resolver `getFsDenyList`.
 
 Al actualizar una tienda, actualiza los paquetes de Composer y luego refresca las dependencias del arnés de Vite antes de compilar los temas:
 
 ```bash
 composer update 'mage-obsidian/*' twig/twig
 pnpm --prefix vite install
+```
+
+Si instalas durante las primeras 24 horas tras la publicación de `mage-obsidian` 4.4.0 en npm, exime esa versión de forma explícita en pnpm:
+
+```bash
+pnpm_config_minimum_release_age_exclude='["mage-obsidian@4.4.0"]' pnpm --prefix vite install
 ```
 
 ### Ejecuta `setup:di:compile` por constructores nuevos
@@ -60,9 +66,11 @@ Si tu tienda usa un módulo de pago de terceros cuya configuración de checkout 
 
 ### Cancelar pedido usa `mageobsidian-sales/order/cancel`
 
-La cancelación de pedidos por parte del cliente envía ahora una petición protegida por form key a `mageobsidian-sales/order/cancel` en lugar de GraphQL. Los temas propios que montan la isla `CancelOrder` deben pasar `cancelUrl` (`block.getUrl('mageobsidian-sales/order/cancel')`) en vez de `graphqlUrl`.
+La cancelación de pedidos por parte del cliente envía ahora una petición protegida por form key a `mageobsidian-sales/order/cancel` (comprobando que el pedido pertenece al cliente con sesión iniciada). Los temas propios que montan la isla `CancelOrder` deben pasar `cancelUrl` (`block.getUrl('mageobsidian-sales/order/cancel')`) en vez de `graphqlUrl`.
 
 **Deprecación:** pasar `graphqlUrl` a `CancelOrder` queda deprecado. En 4.4 sigue funcionando al redirigir las peticiones a `mageobsidian-sales/order/cancel` bajo la ruta base recibida, y se eliminará en 5.0.
+
+Además, bajo un tema MageObsidian, `/graphql` rechaza las peticiones `POST` cuyo `Content-Type` no sea `application/json` ni `application/graphql` como protección CSRF; las integraciones que llamen a `/graphql` desde otro origen deben enviar `application/json`.
 
 ### El branding del tema sale de `etc/view.xml`
 
@@ -85,6 +93,43 @@ Los temas hijos pueden cambiar la marca sobrescribiendo esas variables en su pro
 ### El servidor de desarrollo de Vite ya no sirve la raíz de Magento
 
 `server.fs.allow` excluye ahora cualquier ruta que exponga la raíz de Magento y `server.fs.deny` bloquea rutas sensibles (`app/etc/**`, `var/**`, `pub/media/**`, `auth.json`, `.env*`, `*.sql`, `*.gz`, `**/.git/**`, archivos de claves o certificados, `.npmrc` y `.yarnrc.yml`). Si una configuración propia de Vite o un módulo importaba archivos directamente desde la raíz de Magento en desarrollo, mueve esos archivos a un directorio de módulo o tema registrado.
+
+### Requisitos de paquetes (`theme-default` 4.3.0 y `module-sales`)
+
+- **`theme-default` 4.3.0 requiere storefront 4.4:** `mage-obsidian/theme-default` 4.3.0 requiere storefront `^4.4` (y storefront 4.4 requiere framework `^4.4`). Actualiza el framework, el storefront y `theme-default` juntos.
+- **`module-sales` requiere `magento/module-order-cancellation`:** `mage-obsidian/module-sales` 4.4.0 requiere ahora `magento/module-order-cancellation` para la acción de cancelación de pedidos. Asegúrate de que el módulo esté disponible en tu instalación de Magento o Mage-OS antes de actualizar.
+
+### Herramientas de build: Node `>=22.18.0` y nueva ruta de `tsconfig.typecheck.json`
+
+- **Node `>=22.18.0`:** tanto el motor de build (`mage-obsidian` en npm) como el arnés de Vite (`mage-obsidian/component-modern-frontend`) exigen ahora Node.js `>=22.18.0`. Actualiza Node en tus entornos locales y de CI antes de ejecutar `pnpm install` o compilar temas.
+- **`tsconfig.typecheck.json` pasa a `.precompiled/<tema>/`:** el archivo generado `tsconfig.typecheck.json` pasa de la carpeta del tema a `vite/.precompiled/<tema>/tsconfig.typecheck.json`. Actualiza cualquier configuración de IDE, script o comando de CI que apuntara a la ruta anterior dentro de la carpeta del tema.
+
+### `v-html-safe` recorta el HTML de acuerdos, toasts y precios
+
+Los acuerdos del checkout, los toasts y los precios formateados pasan a renderizarse mediante [`v-html-safe`](../guides/vue/safe-html.md), que elimina `img`, `style`, `id` y cualquier clase CSS fuera de las clases de precio permitidas. Una tienda con acuerdos de checkout en HTML rico (imágenes, estilos en línea, `id` o clases propias) los verá recortados; ajusta el contenido de los acuerdos a la lista permitida de HTML seguro.
+
+### Cambios en `theme-base`: plantillas y layouts eliminados, tokens `rgb()` y `vue.runtimeOnly`
+
+- **Bloques, layouts y plantillas eliminados:** `theme-base` pierde los bloques `catalog.topnav` y `search.panel`, los layouts de `Magento_Directory` y `Magento_Store` (además de `Magento_Catalog/layout/default.xml`), y las plantillas `topmenu.phtml`, `currency.phtml`, `form.mini.phtml` y `search_panel.phtml`. Los temas hijos que hereden directamente de `theme-base` y dependan de esos bloques, layouts o plantillas deben definir los suyos propios.
+- **Los tokens `--color-*` pasan a `rgb(…)`:** las propiedades CSS `--color-*` de `theme-base` pasan de canales RGB sueltos a valores `rgb(…)` completos. Cualquier CSS propio que use `rgb(var(--color-x))` deja de funcionar; referencia `var(--color-x)` directamente (o usa `color-mix()` / utilidades de opacidad de Tailwind para transparencias).
+- **`vue.runtimeOnly` activado:** `theme-base` activa ahora `vue.runtimeOnly: true` en `web/theme.config.js` (igual que `theme-default`, para mantener compatibilidad con CSP estricta sin `'unsafe-eval'`). Las plantillas en cadena (`template: '...'`) o en el DOM dejan de renderizar en los temas hijos; compílalas como componentes `.vue` o funciones `render`.
+
+### Los interceptores JS empiezan a ejecutarse y fallan el build si tienen errores
+
+Los interceptores JS pasan a ejecutarse de verdad durante el build (corrigiendo un fallo que los omitía en silencio) y cualquier error en ellos —como apuntar a un archivo `.vue`, a una exportación inexistente o a exportaciones no analizables estáticamente— hace fallar el build de Vite en lugar de ignorarse. Revisa los interceptores existentes frente a la guía de [Interceptores JS](../guides/modules/interceptors.md).
+
+### Restricciones del loader de Twig y caché en producción
+
+El loader de Twig rechaza ahora rutas absolutas fuera de los directorios de módulos y temas registrados y nombres de plantilla con segmentos `..`. Además, `auto_reload` de Twig está desactivado en modo `production`, de modo que una plantilla editada no se recompila hasta limpiar la caché `twig_templates` (`bin/magento cache:clean twig_templates`).
+
+### Validación más estricta en `hero_icon`
+
+`hero_icon` (y `ViteResolver::getHeroIcon`) devuelve ahora una cadena vacía y registra un aviso en el log ante nombres de icono con mayúsculas o guion bajo (solo se acepta kebab-case en minúsculas con `.svg` opcional) y ante combinaciones inexistentes de set y tamaño (`solid`/`outline` frente a los tamaños `16`/`20`/`24` presentes en disco).
+
+### Cambios en endpoints del storefront y `Showcase`
+
+- **`Recent/Cards`:** el endpoint de tarjetas de productos vistos recientemente (`Recent/Cards`) responde ahora HTTP `400` a peticiones mal formadas (IDs no válidos o más de 20 IDs) y HTTP `404` en store views que no usan un tema MageObsidian.
+- **`Showcase`:** `mage-obsidian/module-showcase` ya no ofrece `cacheable_checkout` como ajuste modificable por visitantes (los ajustes de caché y privacidad quedan excluidos de las sobrescrituras de visitante).
 
 ## 4.0
 
