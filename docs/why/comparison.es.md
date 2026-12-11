@@ -83,7 +83,7 @@ Magento 2 tiene más de una respuesta a "¿cómo debería construirse el fronten
 La decisión de diseño central: **modernizar el toolchain sin reemplazar la arquitectura frontend de Magento.**
 
 - Tu **layout XML, bloques, ViewModels y herencia de temas** funcionan exactamente como los define el core de Magento. Un desarrollador que conoce el theming de Magento ya sabe cómo se organiza un tema de MageObsidian.
-- Los módulos extienden el JavaScript de otros módulos mediante **interceptores** — el mismo patrón de plugins `before`/`around`/`after` que Magento usa en PHP, portado al build de JS.
+- Los módulos extienden las funciones JavaScript de otros módulos mediante **[interceptores](../guides/modules/interceptors.md)** — un patrón de plugins `before`/`around`/`after` en tiempo de build para módulos `.js` y `.ts` (los métodos interceptados devuelven una `Promise`; los componentes `.vue` y las reexportaciones `export * from` no se interceptan).
 - El ciclo de desarrollo es **Vite con HMR**: edita una plantilla, una clase de Tailwind o un componente Vue y velo al instante, dentro de una instancia real de Magento.
 - Todo tiene **licencia MIT**, desde el motor de build hasta el tema del storefront.
 

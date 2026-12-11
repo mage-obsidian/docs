@@ -143,6 +143,7 @@ plugins:
             Roadmap: Hoja de ruta
             Known scope: Alcance conocido
             Changelog: Registro de cambios
+            Security policy: Política de seguridad
             Contributing: Contribuir
             Support the project: Apoyar el proyecto
   - redirects:
@@ -264,6 +265,7 @@ nav:
     - Roadmap: project/roadmap.md
     - Known scope: project/known-scope.md
     - Changelog: project/changelog.md
+    - Security policy: project/security.md
     - Contributing: project/contributing.md
     - Support the project: project/sponsor.md
 extra:

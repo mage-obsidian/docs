@@ -36,9 +36,9 @@ export default {
 
 | Field | Meaning |
 |---|---|
-| `name` | Unique id of the interceptor. It is the name used in warnings and errors. |
-| `target` | The module to intercept, as `Vendor_Module::path`. Required: an entry without it is ignored. |
-| `interceptor` | The module that exports the hooks, as `Vendor_Module::path`. |
+| `name` | Unique id of the interceptor (optional; defaults to the object key). Used in warnings and errors. |
+| `target` | The `.js` or `.ts` module to intercept, as `Vendor_Module::path`. Required: an entry without it is ignored. |
+| `interceptor` | The `.js` or `.ts` module that exports the hooks, as `Vendor_Module::path`. Required: an entry without it is ignored. |
 | `sortOrder` | Execution order, lowest first. Defaults to `10`. |
 | `active` | Set it to `false` to switch the interceptor off. |
 
@@ -99,33 +99,36 @@ export function afterFormatPrice(subject, result, amount, currency) {
 
 And the config entry shown above, in `Vendor_Promo`'s `module.config.ts`.
 
-With it in place, callers of `formatPrice` get:
+With it in place, callers of `formatPrice` receive a `Promise` that resolves to:
 
 | Call | Result |
 |---|---|
-| `formatPrice(10.005, "USD")` | `"USD 10.01"` |
-| `formatPrice(0, "USD")` | `"Free"` |
-| `formatPrice(250, "USD")` | `"USD 250.00 *"` |
+| `await formatPrice(10.005, "USD")` | `"USD 10.01"` |
+| `await formatPrice(0, "USD")` | `"Free"` |
+| `await formatPrice(250, "USD")` | `"USD 250.00 *"` |
 
 This example was run against the engine's own test harness (`generateInterceptors` and the interceptor manager, with the same module layout) and produced the three results above.
 
 ## Verify it in the build
 
-The `mage-obsidian:interceptors` Vite plugin generates the interceptors when the build starts. It replaces every import of an intercepted target with a **virtual module** whose id is `\0interceptor:<absolute path of the target>`. The generated module imports the original file under the query `?originalIntercepted`, imports your interceptor modules, registers each hook and re-exports every export of the target through a proxy.
+The `mage-obsidian:interceptors` Vite plugin generates the interceptors when the build starts. It reads the exports of both target and interceptor modules **statically** (with `es-module-lexer`, without executing either file in Node) and replaces every import of an intercepted target with a **virtual module** whose id is `\0interceptor:<absolute path of the target>`. The generated module imports the original file under `?originalIntercepted`, forwards untouched exports directly, imports your interceptor modules, registers each hook and re-exports only the intercepted exports through a proxy.
 
-Things to check when an interceptor does not seem to apply:
+Things to check when an interceptor fails or does not apply:
 
 - Restart the build or the dev server after you change a declaration: the interceptors are generated once per theme, at build start.
-- Read the build output. The engine prints `Target module not found for identifier: …` or `Interceptor module not found: …` when a `Vendor_Module::path` does not resolve, and `Failed to import target module …` or `Failed to import interceptor module …` when Node cannot load the file.
-- A hook whose name does not match an export of the target stops the generation with `Interceptor <name> (…) exports '<hook>' but target … does not export '<method>'`. The plugin reports that as `[mage-obsidian:interceptors] Failed to generate interceptors` and the build carries on **without any interceptor** for that theme, so treat that line as a failure.
+- Read the build output. The engine prints `Target module not found for identifier: …` or `Interceptor module not found: …` when a `Vendor_Module::path` does not resolve, and skips that entry.
+- A hook whose name does not match a direct export of the target **fails the build** with `[mage-obsidian:interceptors] Interceptor "<name>" (…) exports "<hook>", but <target> does not export "<method>"`. If the target uses `export * from`, the error also explains that star re-exports cannot be checked statically.
+- Targeting a `.vue` file — or pointing `interceptor` at one — **fails the build** with `[mage-obsidian:interceptors] … Only .js and .ts modules can be intercepted` or `Interceptors must be .js or .ts modules`.
 - `[mage-obsidian:interceptors] themeName option is missing` means the plugin was configured without a theme, and no interceptor is generated.
 
 ## Limits
 
-- **Every exported function of an intercepted target becomes asynchronous, including the ones no hook touches.** The generated wrapper runs the chain with `await`, so a call returns a `Promise` even if the original is synchronous. Callers must `await` it.
-- **A target that exports a class or constructor cannot be intercepted.** The proxy replaces it with a function, so `new` fails. Move the function you want to intercept into its own module.
-- **Only exported functions can be intercepted.** If the target export is not a function, the engine warns and skips that hook. Other exports are passed through untouched.
-- **Anything that starts with `before`, `around` or `after` is read as a hook.** Do not export helpers from an interceptor module with those prefixes. Other exports are ignored.
-- **The target and the interceptor module can only use imports that Node resolves on its own.** The engine imports both at build time to read their exports. A module that imports `Vendor_Module::path`, a `.vue` component, or a package not found from its folder is skipped, and only one console line is logged. Top-level code that needs the browser (`window`, `document`) can also make the import fail.
-- **Exports are read once.** The wrapper covers the exports the target has at build start; interception does not follow functions that the target adds or replaces at runtime.
+- **Exports are read statically, without executing the module.** Target and interceptor files are lexed at build time instead of imported in Node, so browser globals (`window`, `document`) and `Vendor_Module::path` imports work inside both files. Exports added or replaced dynamically at runtime are not visible, and syntax that `es-module-lexer` cannot parse fails the build.
+- **No `.vue` components.** Only `.js` and `.ts` modules can be targets or interceptors. Targeting or pointing to a `.vue` single-file component fails the build.
+- **No `export * from` re-exports on the target.** Star re-exports cannot be resolved statically: if the target only re-exports a function via `export * from`, intercepting it fails the build. Export the function from the target module itself.
+- **Every intercepted method returns a `Promise`.** The generated proxy runs the hook chain asynchronously (`await`), so every intercepted function returns a `Promise` even if the original is synchronous. Callers must `await` it. Non-intercepted exports of the target are forwarded untouched.
+- **Missing exports fail the build.** If an interceptor exports a hook (`before…`, `around…`, `after…`, including `…Default`) whose target method does not exist on the target module, generation throws and stops the build.
+- **A class or constructor cannot be intercepted.** The proxy wraps an intercepted function in an async wrapper, so `new` fails. Move the function you want to intercept into a regular exported function.
+- **Only exported functions run hooks.** At runtime, if an intercepted export is not a function, the proxy returns the original value untouched and the hook does not run.
+- **Anything that starts with `before`, `around` or `after` is read as a hook.** Do not export helpers from an interceptor module with those prefixes. Exports with any other name are ignored.
 - **Hooks are per function, not per call site.** Every importer of the target is affected, with no way to opt a single caller out.

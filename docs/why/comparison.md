@@ -83,7 +83,7 @@ Magento 2 has more than one answer to "how should my store's frontend be built?"
 The core design decision: **modernize the toolchain without replacing Magento's frontend architecture.**
 
 - Your **layout XML, blocks, ViewModels and theme inheritance** work exactly as core Magento defines them. A developer who knows Magento theming already knows how MageObsidian themes are organized.
-- Modules extend each other's JavaScript through **interceptors** — the same `before`/`around`/`after` plugin pattern Magento uses in PHP, ported to the JS build.
+- Modules extend each other's JavaScript functions through **[interceptors](../guides/modules/interceptors.md)** — a build-time `before`/`around`/`after` plugin pattern for `.js` and `.ts` modules (intercepted methods return a `Promise`; `.vue` components and `export * from` re-exports are not intercepted).
 - The dev loop is **Vite with HMR**: edit a template, a Tailwind class or a Vue component and see it instantly, inside a real Magento instance.
 - Everything is **MIT-licensed**, from the build engine to the storefront theme.
 

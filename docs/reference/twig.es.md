@@ -24,7 +24,11 @@ El bloque que renderiza se lee automáticamente del contexto de Twig, así que l
 | `component_path(name)` | `resolveComponentPath()` | URL resuelta de un componente por su nombre `Vendor::Component`. |
 | `view_file_url(file_id, params = {})` | `getViewFileUrl()` | URL de un archivo de vista. |
 | `json_ld(type, data = {})` | `renderJsonLd()` | Un `<script>` [JSON-LD de schema.org](../guides/features/structured-data.md) para un tipo personalizado (HTML seguro). |
-| `image(src, options = {})` | `renderImage()` | Un [`<img>`/`<picture>`](../guides/features/images.md) amigable con CWV (HTML seguro). |
+| `image(src, options = {})` | `Image::render()` | Un [`<img>`/`<picture>`](../guides/features/images.md) amigable con CWV (HTML seguro). |
+| `script(path)` | `ScriptTag::module()` | Una etiqueta `<script type="module" fetchpriority="low">` autorizada por CSP (con atributos SRI en páginas de pago) para un asset compilado con Vite (HTML seguro). |
+| `style_rules(rules, attributes = {})` | `StyleTag::rules()` | Un `<style>` en línea autorizado por CSP construido a partir de un mapa `selector => declaraciones` (HTML seguro). |
+| `inline_style(css, attributes = {})` | `StyleTag::inline()` | Una etiqueta `<style>` en línea autorizada por CSP para CSS sin procesar (HTML seguro). |
+| `inline_view_file(file_id)` | `ViewFileInliner::inline()` | Contenido de un archivo de vista estático resuelto por el fallback de temas, sin la cabecera de licencia SPDX inicial (HTML seguro). |
 
 Twig admite argumentos nombrados, que vale la pena usar en cuanto una llamada llega a la cola de la firma de `render_vue`:
 
@@ -32,9 +36,9 @@ Twig admite argumentos nombrados, que vale la pena usar en cuanto una llamada ll
 {{ render_vue('Acme_Catalog::BuyBox', props, true, server_html, hydrate = true) }}
 ```
 
-Los helpers que emiten markup (`render_vue`, `child_html`, `hero_icon`, `json_ld`, `image`) están marcados como seguros, así que el auto-escaping de Twig deja su HTML intacto. Los helpers de URL devuelven cadenas planas y se auto-escapan como cualquier valor.
+Los helpers que emiten markup (`render_vue`, `child_html`, `hero_icon`, `json_ld`, `image`, `script`, `style_rules`, `inline_style`, `inline_view_file`) están marcados como seguros, así que el auto-escaping de Twig deja su HTML intacto. Los helpers de URL devuelven cadenas planas y se auto-escapan como cualquier valor.
 
-> **Nota:** `render_vue`, `hero_icon`, `vite_url`, `component_path`, `json_ld` e `image` requieren que el bloque que renderiza extienda `MageObsidian\ModernFrontend\Block\Template`. Si un `.twig` lo renderiza un bloque no relacionado, el helper lanza un error accionable que nombra el método ausente. `child_html` y `view_file_url` funcionan en cualquier bloque de Magento; `__` es independiente del bloque.
+> **Nota:** `render_vue`, `hero_icon`, `vite_url`, `component_path` y `json_ld` requieren que el bloque que renderiza extienda `MageObsidian\ModernFrontend\Block\Template`. Si un `.twig` lo renderiza un bloque no relacionado, el helper lanza un error accionable que nombra el método ausente. `child_html` y `view_file_url` funcionan en cualquier bloque de Magento; `__`, `image`, `script`, `style_rules`, `inline_style` e `inline_view_file` son independientes del bloque.
 
 ### Helpers de formato
 
@@ -44,7 +48,7 @@ Una segunda extensión (`FormatExtension`) añade formato a nivel de framework, 
 |---|---|---|
 | `value\|number` | `LocaleFormatter` | Agrupa un número según el locale de la tienda (`1234567` → `1,234,567`). |
 | `date\|date_format(format = 'medium', part = 'date')` | `TimezoneInterface` | Fecha por locale/zona horaria. `format`: `short\|medium\|long\|full`; `part`: `date\|time\|datetime`. |
-| `html\|strip_tags(allowed = null)` | `Filter\StripTags` | Quita el markup dejando texto plano. |
+| `html\|strip_tags` | `Filter\StripTags` | Quita el markup dejando texto plano. |
 | `config(path, scope = 'store')` | `ScopeConfigInterface` | Un valor de configuración de tienda. |
 | `url(route, params = {})` | `UrlInterface` | Una URL de framework para una ruta. |
 | `media_url(path)` | base media de la tienda | Una URL bajo la base media de la tienda. |
@@ -76,6 +80,14 @@ El formato de comercio vive en el `PriceExtension` del módulo **storefront** (r
 {# Emite un tipo schema.org personalizado (@context/@type se añaden por ti) #}
 {{ json_ld('FAQPage', { mainEntity: [{ '@type': 'Question', name: '¿P?', acceptedAnswer: { '@type': 'Answer', text: 'R.' } }] }) }}
 
+{# Imagen amigable con CWV; ancho y alto detectados para assets Vendor::path #}
+{{ image('Acme_Catalog::images/hero.jpg', { alt: 'Hero', fetchpriority: 'high' }) }}
+
+{# Script de módulo autorizado por CSP, estilos en línea y archivo de vista en línea #}
+{{ script('Acme_Catalog::js/widget') }}
+{{ style_rules({ '.swatch-1': 'background-color: #111' }) }}
+{{ inline_style(inline_view_file('Acme_Theme::critical/cms_index_index.css')) }}
+
 {# Formato #}
 <span>{{ product.getFinalPrice()|price }}</span>
 <span>{{ block.getTotalCount()|number }}</span>
@@ -98,6 +110,15 @@ El escape de HTML ya es el default de Twig, así que no hay un filtro `escape_ht
 | `escape_js` | `escapeJs()` | Un valor inyectado en un contexto JS. |
 | `escape_css` | `escapeCss()` | Un valor inyectado en un contexto CSS. |
 
+Dos filtros adicionales envuelven marcado renderizado en servidor con las anclas de hidratación de Vue para que una isla se hidrate sobre salida de Twig sin escribir comentarios HTML a mano:
+
+| Filtro | Mapea a | Úsalo para |
+|---|---|---|
+| `island_list` | `IslandMarkup::list()` | Envuelve un bucle renderizado en las anclas de fragmento de Vue (`<!--[-->…<!--]-->`), equivalente a `v-for`. |
+| `island_if(condition)` | `IslandMarkup::if()` | Emite el marcado envuelto cuando `condition` es verdadero o el ancla vacía de Vue (`<!---->`) cuando es falso, equivalente a un `v-if` sin `v-else`. |
+
+Tanto `island_list` como `island_if` declaran `pre_escape => 'html'` con `is_safe => ['html']`: las cadenas inseguras se escapan como HTML antes de envolverse, mientras que el marcado ya marcado como seguro (como un bloque `{% apply %}` con HTML renderizado) pasa intacto.
+
 ### Ejemplos
 
 ```twig
@@ -112,6 +133,16 @@ El escape de HTML ya es el default de Twig, así que no hay un filtro `escape_ht
 <style>
     .promo { color: {{ brandColor | escape_css }}; }
 </style>
+
+{% apply island_list %}
+    {% for item in items %}
+        <li>{{ item.name }}</li>
+    {% endfor %}
+{% endapply %}
+
+{% apply island_if(showBadge) %}
+    <span class="badge">{{ __('New') }}</span>
+{% endapply %}
 ```
 
 ---

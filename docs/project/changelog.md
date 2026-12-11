@@ -14,6 +14,51 @@ package, see its releases on [GitHub](https://github.com/mage-obsidian).
 
 ---
 
+## Framework 4.4.0, storefront 4.4.0 and theme-default 4.3.0 — 2026-12-10
+
+A security-focused minor release across the framework, the storefront and the default theme, together with strict TypeScript in the build engine, complete `en_US`/`es_ES` storefront dictionaries, and theme-level rebranding through `etc/view.xml`.
+
+### Security
+
+- **module-modern-frontend** — Hot Module Replacement moved to its own configuration section (`mage_obsidian_hmr`) guarded by the `MageObsidian_ModernFrontend::hmr` ACL resource, separating HMR access from general frontend settings. HMR remains forced off in `production` mode.
+- **module-modern-frontend**, **js-package-utils** — cached private sections in `localStorage` now expire with the session cookie (`web/cookie/cookie_lifetime`), when the `mage-cache-sessid` marker is absent or belongs to another session (sign-in, sign-out or a closed browser), or when `private_content_version` disappears. Both the section store and the pre-paint script enforce the same rules, and `SectionDataConfig` accepts a list of sections to keep in `sessionStorage` only.
+- **module-modern-frontend**, **module-storefront** — added the `v-html-safe` directive across islands with a closed allowlist of elements, classes and `data-*` attributes (blocking prototype property lookups), and replaced unsafe type assertions with runtime payload decoders (`strictShape` drops undeclared client keys and `num()` rejects decimal strings that overflow to `Infinity`).
+- **module-modern-frontend** — `getHeroIcon` validates icon names (lowercase kebab-case with optional `.svg`), sets (`solid`/`outline`, matched to what each size ships on disk) and sizes (`16`/`20`/`24`), returning an empty string and logging a warning instead of interpolating unchecked input or failing the page.
+- **js-package-utils**, **component-modern-frontend** — the Vite dev server no longer serves the Magento root directory: `server.fs.allow` excludes paths that expose the Magento root, and `server.fs.deny` blocks `app/etc/**`, `var/**`, `pub/media/**`, `auth.json`, `.env*`, `*.sql`, `*.gz`, `**/.git/**`, private key/certificate files, `.npmrc` and `.yarnrc.yml`. Updated Vite to `8.4.2` and cleared `cross-spawn`, `minimatch`, `css-what` (via `beasties` `0.5.7`) and `vitest` advisories.
+- **module-modern-frontend-twig** — raised the `twig/twig` constraint to `^3.31.1` to pull in autoescape and sandbox security fixes; confined the template loader to registered module and theme directories (blocking relative working-directory reads and `..` segments); fixed `island_if` and `island_list` so unsafe input is HTML-escaped while already-safe markup is kept intact.
+- **module-checkout** — under `cacheable_shell`, only payment configuration providers explicitly declared as `storeScoped` in DI are cached in the shell, keeping customer-specific payment data out of the page cache.
+- **module-sales**, **theme-default** — customer order cancellations now submit to a form-key protected JSON endpoint (`POST mageobsidian-sales/order/cancel`) that verifies the signed-in customer owns the order and enforces Magento's cancellation rules, replacing the unauthenticated GraphQL call.
+- **module-catalog**, **module-storefront** — category lists now honour catalog permissions; the anonymous recent-cards endpoint rejects malformed IDs or requests above twenty IDs with HTTP 400 without building a layout and caches valid answers per product set; listing navigation and recent-cards fetches accept same-origin URLs only; deferred scripts no longer copy `on*` inline event attributes; Page Builder `<style>` blocks are hashed only when every rule in the block is generated; speculation-rules JSON hex-encodes markup characters (`<`, `>`, `&`).
+- **module-showcase** — non-string showcase cookies are treated as absent, and cache and privacy settings are excluded from visitor overrides.
+- **theme-default** — active layered-navigation filter labels strip tags and go through Twig auto-escaping; non-URL swatch values stay out of the product page `<style>` block and selectors and URLs are CSS-escaped; JSON embedded in `<script type="application/json">` hex-encodes markup characters; the local storage probe now loads as a theme JS module via `script()` instead of a raw inline script blocked by CSP (and the unused `print.twig` template was removed).
+
+### Fixed
+
+- **module-modern-frontend** — replaced the global `Magento\Csp\Model\BlockCache` preference with a plugin active only under MageObsidian themes, avoiding conflicts with other modules; resolved the theme lazily in the module manager so store emulation within one process gets the right theme; wrote the frontend contract and CMS delta stylesheet/state through unique temporary files (atomic rename) and refreshed opcache only when the contract on disk changed; answered `304 Not Modified` to weak (`W/"…"`) and listed `If-None-Match` ETag validators on the CMS delta stylesheet; updated `WhitespaceCondenser` to match Vue's condense mode, keeping inline spaces and leaving `<pre>` and `<textarea>` verbatim.
+- **js-package-utils** — reading a cookie containing a malformed `%` escape returns the raw value instead of throwing `URIError`; JS interceptors now read exports statically without executing modules in Node, reject `.vue` files and missing target exports, and fail the build instead of silently skipping all interceptors.
+- **module-modern-frontend-twig** — `@parent` is rewritten only when it is a standalone string literal inside {% raw %}`{{ }}` or `{% %}`{% endraw %} (never in comments, verbatim blocks or plain text), falls back to `view/base/templates` for module targets and resolves symlinks before comparing paths; compiled template pruning keeps the previous build alongside the current one for staggered deploys; kept the loader's component registrar constructor argument optional for backwards compatibility.
+- **module-search**, **module-wishlist**, **module-catalog**, **module-storefront** — scoped the search fragment gate, wishlist section plugin and recent-cards controller to MageObsidian themes so non-Obsidian store views stay untouched; regenerated the form key when its cookie cannot be decoded; kept `MenuTree` and `StoreScopedConfigProviders` constructor signatures backwards-compatible; fixed Tailwind v4 `@theme` RGB color tokens in `theme-base` and tightened `module-showcase`'s `magento/framework` constraint to `^103.0.7`.
+
+### Changed
+
+- **module-modern-frontend-twig** — disabled Twig `auto_reload` in `production` mode to avoid per-render `stat()` overhead on compiled templates.
+- **module-sales**, **theme-default** — `CancelOrder` now takes a `cancelUrl` prop pointing to `mageobsidian-sales/order/cancel` (themes still passing `graphqlUrl` fall back to that endpoint under its base path).
+- **theme-default** — demo branding (wordmark, header tagline, footer copy, footer note and copyright) now reads from `Magento_Theme` `branding/*` variables in `etc/view.xml`, so child themes can rebrand by overriding them in their own `view.xml`.
+- **theme-base** — enabled `vue.runtimeOnly` in `theme.config.js` to match `theme-default` and stay compatible with strict CSP without `'unsafe-eval'`; moved `mage-obsidian/module-search` into `require` and added `mage-obsidian/module-inventory-in-store-pickup` under `suggest`.
+- **storefront**, **theme-default** — shipped `en_US` and `es_ES` translation dictionaries for every storefront module, completed the missing `es_ES` phrases in `theme-default`, and routed shipment tracking field labels and the checkout footer demo line through `__()`.
+
+### Maintenance
+
+- **js-package-utils**, **component-modern-frontend** — enabled TypeScript `strict` mode and typed contract errors in the build engine, indexed enabled module scans and deduplicated CSS `@source` directives in the resolver, and removed the no-op debug plugin, unused dependencies and esbuild build allowance from the Vite harness.
+- **framework**, **storefront**, **theme-default** — added `declare(strict_types=1)` across core and CLI PHP classes, resolved deploy output through a CLI-aware provider, declared direct Composer and `module.xml` dependencies accurately (including `module-modern-frontend-twig` in `theme-default` and storefront modules that ship Twig templates), removed unused scaffold files in `theme-base`, and added a Vitest runner for `theme-default`'s JS modules.
+- **CI** — pinned GitHub Actions and pre-commit hooks by commit SHA, restricted workflow permissions, gated releases behind a release environment, added Dependabot, and expanded CI across PHP 8.5, Node 24, package PHPUnit suites, PHPStan, PHPCS, `tsc` and `vue-tsc`.
+
+### Upgrade notes
+
+See the [4.4 upgrade notes](../upgrade/index.md#44) for the publish/install order, `setup:di:compile`, `twig/twig ^3.31.1`, the new HMR ACL resource, session-bound private sections, `cacheable_shell` payment providers, `CancelOrder`, `etc/view.xml` branding and dev-server filesystem boundaries.
+
+---
+
 ## Storefront 4.3.2 — 2026-11-10
 
 A checkout fix. The framework and theme-default do not change, and no theme rebuild is needed.
