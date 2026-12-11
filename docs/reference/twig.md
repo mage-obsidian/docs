@@ -24,9 +24,13 @@ The rendering block is read from the Twig context automatically, so nested and r
 | `component_path(name)` | `resolveComponentPath()` | Resolved URL of a component by its `Vendor::Component` name. |
 | `view_file_url(file_id, params = {})` | `getViewFileUrl()` | URL of a view file. |
 | `json_ld(type, data = {})` | `renderJsonLd()` | A [schema.org JSON-LD](../guides/features/structured-data.md) `<script>` for a custom type (safe HTML). |
-| `image(src, options = {})` | `renderImage()` | A CWV-friendly [`<img>`/`<picture>`](../guides/features/images.md) (safe HTML). |
+| `image(src, options = {})` | `Image::render()` | A CWV-friendly [`<img>`/`<picture>`](../guides/features/images.md) (safe HTML). |
+| `script(path)` | `ScriptTag::module()` | A CSP-authorized `<script type="module" fetchpriority="low">` tag (with SRI attributes on payment pages) for a Vite-built asset (safe HTML). |
+| `style_rules(rules, attributes = {})` | `StyleTag::rules()` | A CSP-authorized inline `<style>` built from a `selector => declarations` map (safe HTML). |
+| `inline_style(css, attributes = {})` | `StyleTag::inline()` | A CSP-authorized inline `<style>` tag for raw CSS (safe HTML). |
+| `inline_view_file(file_id)` | `ViewFileInliner::inline()` | Contents of a static view file resolved through theme fallback, with any leading SPDX header stripped (safe HTML). |
 
-The markup-emitting helpers (`render_vue`, `child_html`, `hero_icon`, `json_ld`, `image`) are flagged safe, so Twig's auto-escaping leaves their HTML intact. The URL helpers return plain strings and are auto-escaped like any value.
+The markup-emitting helpers (`render_vue`, `child_html`, `hero_icon`, `json_ld`, `image`, `script`, `style_rules`, `inline_style`, `inline_view_file`) are flagged safe, so Twig's auto-escaping leaves their HTML intact. The URL helpers return plain strings and are auto-escaped like any value.
 
 Twig supports named arguments, which is worth using once a call reaches the tail of `render_vue`'s signature:
 
@@ -34,7 +38,7 @@ Twig supports named arguments, which is worth using once a call reaches the tail
 {{ render_vue('Acme_Catalog::BuyBox', props, true, server_html, hydrate = true) }}
 ```
 
-> **Note:** `render_vue`, `hero_icon`, `vite_url`, `component_path`, `json_ld` and `image` require the rendering block to extend `MageObsidian\ModernFrontend\Block\Template`. If a `.twig` is rendered by an unrelated block, the helper raises an actionable error naming the missing method. `child_html` and `view_file_url` work on every Magento block; `__` is block-independent.
+> **Note:** `render_vue`, `hero_icon`, `vite_url`, `component_path` and `json_ld` require the rendering block to extend `MageObsidian\ModernFrontend\Block\Template`. If a `.twig` is rendered by an unrelated block, the helper raises an actionable error naming the missing method. `child_html` and `view_file_url` work on every Magento block; `__`, `image`, `script`, `style_rules`, `inline_style` and `inline_view_file` are block-independent.
 
 ### Formatting helpers
 
@@ -44,7 +48,7 @@ A second extension (`FormatExtension`) adds framework-level formatting backed by
 |---|---|---|
 | `value\|number` | `LocaleFormatter` | Group a number per the store locale (`1234567` → `1,234,567`). |
 | `date\|date_format(format = 'medium', part = 'date')` | `TimezoneInterface` | Locale/timezone date. `format`: `short\|medium\|long\|full`; `part`: `date\|time\|datetime`. |
-| `html\|strip_tags(allowed = null)` | `Filter\StripTags` | Strip markup to plain text. |
+| `html\|strip_tags` | `Filter\StripTags` | Strip markup to plain text. |
 | `config(path, scope = 'store')` | `ScopeConfigInterface` | A store-config value. |
 | `url(route, params = {})` | `UrlInterface` | A framework URL for a route. |
 | `media_url(path)` | store media base | A URL under the store's media base. |
@@ -79,6 +83,11 @@ Commerce formatting lives in the **storefront** module's `PriceExtension` (regis
 {# CWV-friendly image; width/height auto-detected for Vendor::path assets #}
 {{ image('Acme_Catalog::images/hero.jpg', { alt: 'Hero', fetchpriority: 'high' }) }}
 
+{# CSP-authorized module script, inline styles and inlined static asset #}
+{{ script('Acme_Catalog::js/widget') }}
+{{ style_rules({ '.swatch-1': 'background-color: #111' }) }}
+{{ inline_style(inline_view_file('Acme_Theme::critical/cms_index_index.css')) }}
+
 {# Formatting #}
 <span>{{ product.getFinalPrice()|price }}</span>
 <span>{{ block.getTotalCount()|number }}</span>
@@ -101,6 +110,15 @@ HTML escaping is already Twig's default, so there is no `escape_html` filter —
 | `escape_js` | `escapeJs()` | A value injected into a JS context. |
 | `escape_css` | `escapeCss()` | A value injected into a CSS context. |
 
+Two additional filters wrap server-rendered markup with Vue's hydration anchors so an island can hydrate over Twig output without hardcoding HTML comments:
+
+| Filter | Maps to | Use for |
+|---|---|---|
+| `island_list` | `IslandMarkup::list()` | Wraps a rendered loop in Vue's fragment anchors (`<!--[-->…<!--]-->`), matching `v-for`. |
+| `island_if(condition)` | `IslandMarkup::if()` | Emits the wrapped markup when `condition` is truthy or Vue's empty-branch anchor (`<!---->`) when falsy, matching a `v-if` without `v-else`. |
+
+Both `island_list` and `island_if` declare `pre_escape => 'html'` with `is_safe => ['html']`: unsafe strings are HTML-escaped before wrapping, while markup already marked safe (such as an `{% apply %}` block containing rendered HTML) passes through intact.
+
 ### Examples
 
 ```twig
@@ -115,6 +133,16 @@ HTML escaping is already Twig's default, so there is no `escape_html` filter —
 <style>
     .promo { color: {{ brandColor | escape_css }}; }
 </style>
+
+{% apply island_list %}
+    {% for item in items %}
+        <li>{{ item.name }}</li>
+    {% endfor %}
+{% endapply %}
+
+{% apply island_if(showBadge) %}
+    <span class="badge">{{ __('New') }}</span>
+{% endapply %}
 ```
 
 ---
