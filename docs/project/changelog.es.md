@@ -14,6 +14,18 @@ paquete concreto, consulta sus releases en [GitHub](https://github.com/mage-obsi
 
 ---
 
+## Framework 4.4.2 — 2026-12-12
+
+### Corregido
+
+- **js-package-utils**, **component-modern-frontend** — cada tema compila con su propia caché de Vite (`node_modules/.vite/<tema>`). Vite 8.4 rechaza un segundo build de un proyecto mientras otro está en curso, así que con 4.4.0 y 4.4.1 el build en paralelo de `theme-base` y `default` fallaba con "Found another Vite build process" y `setup:static-content:deploy` se detenía. Dos builds del mismo tema se siguen rechazando.
+
+### Notas de actualización
+
+Instala 4.4.2. En 4.4.0 o 4.4.1, define `MAGE_OBSIDIAN_BUILD_CONCURRENCY=1` para `setup:static-content:deploy` hasta que puedas actualizar.
+
+---
+
 ## Framework 4.4.1 — 2026-12-12
 
 ### Cambiado

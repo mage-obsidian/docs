@@ -14,6 +14,18 @@ package, see its releases on [GitHub](https://github.com/mage-obsidian).
 
 ---
 
+## Framework 4.4.2 — 2026-12-12
+
+### Fixed
+
+- **js-package-utils**, **component-modern-frontend** — every theme builds with its own Vite cache (`node_modules/.vite/<theme>`). Vite 8.4 refuses a second build of a project while another one runs, so with 4.4.0 and 4.4.1 the parallel build of `theme-base` and `default` failed with "Found another Vite build process" and `setup:static-content:deploy` stopped. Two builds of the same theme are still refused.
+
+### Upgrade notes
+
+Install 4.4.2. On 4.4.0 or 4.4.1, set `MAGE_OBSIDIAN_BUILD_CONCURRENCY=1` for `setup:static-content:deploy` until you can update.
+
+---
+
 ## Framework 4.4.1 — 2026-12-12
 
 ### Changed

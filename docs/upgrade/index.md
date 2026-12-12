@@ -7,11 +7,11 @@ One section per minor release of 4.x with any manual step and every deprecation.
 
 ## 4.4
 
-Framework 4.4.1, storefront 4.4.0 and `theme-default` 4.3.0.
+Framework 4.4.2, storefront 4.4.0 and `theme-default` 4.3.0.
 
 ### Publish and install order (`getFsDenyList`)
 
-The Vite harness imports `getFsDenyList` from `mage-obsidian/vite/sharedPlugins.ts`, which ships in engine `mage-obsidian` 4.4.0. Install framework 4.4.1, whose harness requires engine `^4.4.0`; the 4.4.0 harness still locks engine 4.3.0, and theme builds with it fail to resolve `getFsDenyList`.
+The Vite harness imports `getFsDenyList` from `mage-obsidian/vite/sharedPlugins.ts`, which ships in engine `mage-obsidian` 4.4.0. Install framework 4.4.2: from 4.4.1 on the harness requires the matching engine, and 4.4.2 also builds several themes in parallel without tripping Vite 8.4's build lock; the 4.4.0 harness still locks engine 4.3.0, and theme builds with it fail to resolve `getFsDenyList`.
 
 When upgrading a store, update Composer packages and then refresh the Vite harness dependencies before building themes:
 
@@ -20,10 +20,10 @@ composer update 'mage-obsidian/*' twig/twig
 pnpm --prefix vite install
 ```
 
-Engine 4.4.0 was published on 2026-12-12 at 15:36 UTC. If you install before 2026-12-13 at 15:36 UTC, exempt that version explicitly for pnpm:
+The 4.4.2 harness installs engine 4.4.2, published on 2026-12-12 at 16:43 UTC. If you install before 2026-12-13 at 16:43 UTC, exempt that version explicitly for pnpm:
 
 ```bash
-pnpm_config_minimum_release_age_exclude='["mage-obsidian@4.4.0"]' pnpm --prefix vite install
+pnpm_config_minimum_release_age_exclude='["mage-obsidian@4.4.2"]' pnpm --prefix vite install
 ```
 
 ### Run `setup:di:compile` for updated constructors

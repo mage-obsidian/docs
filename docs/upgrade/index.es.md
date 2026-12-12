@@ -7,11 +7,11 @@ Una sección por cada versión menor de 4.x, con cualquier paso manual y cada de
 
 ## 4.4
 
-Framework 4.4.1, storefront 4.4.0 y `theme-default` 4.3.0.
+Framework 4.4.2, storefront 4.4.0 y `theme-default` 4.3.0.
 
 ### Orden de publicación e instalación (`getFsDenyList`)
 
-El arnés de Vite importa `getFsDenyList` desde `mage-obsidian/vite/sharedPlugins.ts`, que se incluye en el motor `mage-obsidian` 4.4.0. Instala el framework 4.4.1, cuyo arnés requiere el motor `^4.4.0`; el arnés de 4.4.0 todavía fija el motor 4.3.0 en su lockfile y las compilaciones de temas con él no resuelven `getFsDenyList`.
+El arnés de Vite importa `getFsDenyList` desde `mage-obsidian/vite/sharedPlugins.ts`, que se incluye en el motor `mage-obsidian` 4.4.0. Instala el framework 4.4.2: desde 4.4.1 el arnés requiere el motor correspondiente, y 4.4.2 además compila varios temas en paralelo sin chocar con el bloqueo de builds de Vite 8.4; el arnés de 4.4.0 todavía fija el motor 4.3.0 en su lockfile y las compilaciones de temas con él no resuelven `getFsDenyList`.
 
 Al actualizar una tienda, actualiza los paquetes de Composer y luego refresca las dependencias del arnés de Vite antes de compilar los temas:
 
@@ -20,10 +20,10 @@ composer update 'mage-obsidian/*' twig/twig
 pnpm --prefix vite install
 ```
 
-El motor 4.4.0 se publicó el 2026-12-12 a las 15:36 UTC. Si instalas antes del 2026-12-13 a las 15:36 UTC, exime esa versión de forma explícita en pnpm:
+El arnés de 4.4.2 instala el motor 4.4.2, publicado el 2026-12-12 a las 16:43 UTC. Si instalas antes del 2026-12-13 a las 16:43 UTC, exime esa versión de forma explícita en pnpm:
 
 ```bash
-pnpm_config_minimum_release_age_exclude='["mage-obsidian@4.4.0"]' pnpm --prefix vite install
+pnpm_config_minimum_release_age_exclude='["mage-obsidian@4.4.2"]' pnpm --prefix vite install
 ```
 
 ### Ejecuta `setup:di:compile` por constructores nuevos
