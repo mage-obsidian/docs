@@ -14,7 +14,25 @@ package, see its releases on [GitHub](https://github.com/mage-obsidian).
 
 ---
 
-## Framework 4.4.0, storefront 4.4.0 and theme-default 4.3.0 — 2026-12-10
+## Framework 4.4.1 — 2026-12-12
+
+### Changed
+
+- **component-modern-frontend** — the Vite harness requires engine `^4.4.0`, so builds get `getFsDenyList` and the session-bound section store of 4.4.0 below.
+
+### Upgrade notes
+
+Install 4.4.1, not 4.4.0 alone. The 4.4.0 harness imports `getFsDenyList` and `module-modern-frontend` 4.4.0 imports session helpers that only exist from engine 4.4.0 on, while its lockfile still installs engine 4.3.0, so a theme build with it fails on the import.
+
+Engine 4.4.0 was published on 2026-12-12 at 15:36 UTC. Until 2026-12-13 at 15:36 UTC, pnpm 11 refuses it under `minimumReleaseAge`. Either wait, or exempt that one version for the install:
+
+```bash
+pnpm_config_minimum_release_age_exclude='["mage-obsidian@4.4.0"]' pnpm --prefix vite install
+```
+
+---
+
+## Framework 4.4.0, storefront 4.4.0 and theme-default 4.3.0 — 2026-12-12
 
 A security-focused minor release across the framework, the storefront and the default theme, together with strict TypeScript in the build engine, complete `en_US`/`es_ES` storefront dictionaries, and theme-level rebranding through `etc/view.xml`.
 
@@ -35,6 +53,10 @@ A security-focused minor release across the framework, the storefront and the de
 
 ### Fixed
 
+- **module-modern-frontend**, **js-package-utils** — the section store hydrates again when only the sections kept in `sessionStorage` survive, instead of treating the page as up to date with no shared sections.
+- **module-sales**, **theme-base** — the print pages of orders, invoices, shipments and credit memos open the print dialog again, through a module script emitted by `SecureHtmlRenderer` instead of RequireJS.
+- **module-checkout**, **theme-default** — the checkout review step is labelled with its own phrase, `Order review`, so translations no longer reuse the product reviews wording.
+- **module-modern-frontend-cli** — `mage-obsidian:i18n:collect` keeps multiline phrases whole and writes dictionaries ordered by the bytes of each phrase.
 - **module-modern-frontend** — replaced the global `Magento\Csp\Model\BlockCache` preference with a plugin active only under MageObsidian themes, avoiding conflicts with other modules; resolved the theme lazily in the module manager so store emulation within one process gets the right theme; wrote the frontend contract and CMS delta stylesheet/state through unique temporary files (atomic rename) and refreshed opcache only when the contract on disk changed; answered `304 Not Modified` to weak (`W/"…"`) and listed `If-None-Match` ETag validators on the CMS delta stylesheet; updated `WhitespaceCondenser` to match Vue's condense mode, keeping inline spaces and leaving `<pre>` and `<textarea>` verbatim.
 - **js-package-utils** — reading a cookie containing a malformed `%` escape returns the raw value instead of throwing `URIError`; JS interceptors now read exports statically without executing modules in Node, reject `.vue` files and missing target exports, and fail the build instead of silently skipping all interceptors.
 - **module-modern-frontend-twig** — `@parent` is rewritten only when it is a standalone string literal inside {% raw %}`{{ }}` or `{% %}`{% endraw %} (never in comments, verbatim blocks or plain text), falls back to `view/base/templates` for module targets and resolves symlinks before comparing paths; compiled template pruning keeps the previous build alongside the current one for staggered deploys; kept the loader's component registrar constructor argument optional for backwards compatibility.

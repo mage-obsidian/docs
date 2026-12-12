@@ -14,7 +14,25 @@ paquete concreto, consulta sus releases en [GitHub](https://github.com/mage-obsi
 
 ---
 
-## Framework 4.4.0, storefront 4.4.0 y theme-default 4.3.0 — 2026-12-10
+## Framework 4.4.1 — 2026-12-12
+
+### Cambiado
+
+- **component-modern-frontend** — el harness de Vite requiere el motor `^4.4.0`, así que los builds reciben `getFsDenyList` y el almacén de secciones ligado a la sesión del 4.4.0 descrito abajo.
+
+### Notas de actualización
+
+Instala 4.4.1, no 4.4.0 sola. El harness de 4.4.0 importa `getFsDenyList` y `module-modern-frontend` 4.4.0 importa funciones de sesión que solo existen desde el motor 4.4.0, mientras su lockfile todavía instala el motor 4.3.0, así que un build del tema con él falla en el import.
+
+El motor 4.4.0 se publicó el 2026-12-12 a las 15:36 UTC. Hasta el 2026-12-13 a las 15:36 UTC, pnpm 11 lo rechaza por `minimumReleaseAge`. Espera, o exime esa versión concreta durante la instalación:
+
+```bash
+pnpm_config_minimum_release_age_exclude='["mage-obsidian@4.4.0"]' pnpm --prefix vite install
+```
+
+---
+
+## Framework 4.4.0, storefront 4.4.0 y theme-default 4.3.0 — 2026-12-12
 
 Una versión menor centrada en seguridad para el framework, el storefront y el tema por defecto, junto con TypeScript estricto en el motor de build, diccionarios `en_US`/`es_ES` completos en el storefront y personalización de marca del tema desde `etc/view.xml`.
 
@@ -35,6 +53,10 @@ Una versión menor centrada en seguridad para el framework, el storefront y el t
 
 ### Corregido
 
+- **module-modern-frontend**, **js-package-utils**: el almacén de secciones vuelve a hidratarse cuando solo sobreviven las secciones guardadas en `sessionStorage`, en lugar de dar la página por actualizada sin secciones compartidas.
+- **module-sales**, **theme-base**: las páginas de impresión de pedidos, facturas, envíos y notas de crédito vuelven a abrir el diálogo de impresión, con un script de módulo emitido por `SecureHtmlRenderer` en lugar de RequireJS.
+- **module-checkout**, **theme-default**: el paso de revisión del checkout usa su propia frase, `Order review`, así que las traducciones ya no reutilizan la de las opiniones de productos.
+- **module-modern-frontend-cli**: `mage-obsidian:i18n:collect` conserva enteras las frases de varias líneas y escribe los diccionarios ordenados por los bytes de cada frase.
 - **module-modern-frontend**: se reemplaza la preference global sobre `Magento\Csp\Model\BlockCache` por un plugin activo solo bajo temas MageObsidian, evitando conflictos con otros módulos; el gestor de módulos resuelve el tema de forma diferida para responder correctamente cuando se emula otra tienda en el mismo proceso; el contrato del frontend y la hoja de estilos delta de CMS (junto con su estado) se escriben mediante archivos temporales únicos con renombrado atómico y el opcache del contrato solo se refresca cuando el archivo en disco cambió; la hoja delta de CMS responde `304 Not Modified` a validadores ETag débiles (`W/"…"`) y listados en `If-None-Match`; `WhitespaceCondenser` iguala las reglas de modo condensado de Vue, conservando espacios entre elementos en línea y manteniendo intactos `<pre>` y `<textarea>`.
 - **js-package-utils**: leer una cookie con un escape `%` mal formado devuelve el valor sin decodificar en lugar de lanzar `URIError`; los interceptores JS leen ahora las exportaciones de forma estática sin ejecutar módulos en Node, rechazan archivos `.vue` y exportaciones inexistentes y hacen fallar el build en vez de omitir silenciosamente todos los interceptores.
 - **module-modern-frontend-twig**: `@parent` se reescribe solo cuando es una cadena literal independiente dentro de {% raw %}`{{ }}` o `{% %}`{% endraw %} (nunca en comentarios, bloques `verbatim` ni texto plano), recurre a `view/base/templates` para objetivos de módulo y resuelve enlaces simbólicos antes de comparar rutas; la limpieza de plantillas compiladas conserva el build anterior junto al actual para despliegues escalonados; el parámetro del registrador de componentes en el constructor del cargador se mantiene opcional por compatibilidad.
