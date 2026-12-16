@@ -7,7 +7,7 @@ Una sección por cada versión menor de 4.x, con cualquier paso manual y cada de
 
 ## 4.6
 
-Framework, storefront y `theme-default` 4.6.0, aún sin publicar. El procedimiento completo está en [De 4.5 a 4.6](4-5-to-4-6.md). Los pasos manuales, en resumen:
+Framework, storefront y `theme-default` 4.6.0. El procedimiento completo está en [De 4.5 a 4.6](4-5-to-4-6.md). Los pasos manuales, en resumen:
 
 - **Modo de cabecera.** `mage_obsidian/storefront/header_mode` vale `native` por defecto. Una tienda con datos anteriores de MageObsidian se mantiene en `islands` (la cabecera de 4.5) con `setup:upgrade`; compruébalo con `config:show` y `mage-obsidian:frontend:doctor`. Una tienda sin filas anteriores empieza en `native`. Para volver atrás: `config:set mage_obsidian/storefront/header_mode islands`. Consulta [La cabecera](4-5-to-4-6.md#header).
 - **Overrides de tema.** Un override de tema de un componente Vue de la cabecera no tiene efecto en `native`; la guía los enumera con sus equivalentes en Twig.
@@ -15,7 +15,6 @@ Framework, storefront y `theme-default` 4.6.0, aún sin publicar. El procedimien
 - **Actualiza todo junto.** Actualiza el framework, el storefront y `theme-default` en el mismo `composer update 'mage-obsidian/*'`.
 - **Especulación.** `listing_eager_cards` vale `2` por defecto; fíjalo en `0` para conservar el comportamiento de 4.5. Consulta [Especulación por superficie](../guides/features/performance.md#speculation-surface).
 - **Tipos.** `renderVueComponent()` y `render_vue` aceptan `bool|string`; amplía la firma de cualquier plugin sobre ellos. Un consumidor que recorre con un `switch` todos los eventos de analítica necesita un caso para `analytics:web_vitals`.
-- **Cifras de rendimiento.** Las cifras medidas de 4.6.0 se publican con las notas finales de la versión.
 
 ## 4.5
 
