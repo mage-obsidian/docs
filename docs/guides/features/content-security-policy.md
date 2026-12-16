@@ -15,15 +15,15 @@ A page in the full-page cache is the same response for every visitor. Under Varn
 
 MageObsidian therefore picks the method per response:
 
-| Response | Inline scripts are authorized by |
+| Response | Inline scripts and styles are authorized by |
 |---|---|
-| May be stored in the full-page cache (the default for catalog, CMS and search pages) | the sha256 of their content |
-| Certainly not stored: page cache disabled, a layout declared non-cacheable (cart, checkout, account), or a request other than GET and HEAD | a nonce generated for that response |
-| Rendered into the block cache | the sha256 of their content, whatever the response, because that HTML can be served later on a cacheable page |
+| May be stored in the full-page cache (the default for catalog, CMS and search pages) | the `sha256` of their content (never a nonce, in either `script-src` or `style-src`) |
+| Guaranteed non-cacheable: page cache disabled, a layout declared non-cacheable (cart, account), a private fragment, or a request other than GET and HEAD | a nonce generated for that response (`style-src` nonces emit **strictly** on guaranteed non-cacheable responses) |
+| Rendered into the block cache | the `sha256` of their content, whatever the response, because that HTML can be served later on a cacheable page |
 
-When in doubt, the hash wins: a hash on a response that is never cached costs nothing, while a nonce on a cached response is shared by every visitor.
+When in doubt, the hash wins: a hash on a response that is never cached costs nothing, while a nonce on a cached response is shared by every visitor. `ScopeBlockCachePolicies` tracks block-cache policy frames defensively (`try`/`finally` unwinding on exceptions or skipped saves so policies never leak into sibling blocks) and delegates persistence through `$proceed(...)` so downstream `BlockCache::save` plugins are never bypassed.
 
-ESI blocks follow the page that includes them. Magento renders a block with a TTL during the main request before it swaps it for `<esi:include>`, so its hashes are already in the header the visitor receives.
+ESI blocks follow the page that includes them. Magento renders a block with a TTL during the main request before it swaps it for `<esi:include>`, so its script hashes are already in the header the visitor receives. Inside ESI blocks (such as `primary-nav.twig`), Twig's `StyleTag::inline()` emits `data-mage-obsidian-style` attributes instead of inline `<style>` tags so the parent response's CSP header stays valid and the client fragment style adopter applies the CSS via `CSSStyleSheet` (`document.adoptedStyleSheets`).
 
 The runtime configuration the server hands to the storefront (translations, section data, UX flags, icon base, pre-paint) travels as JSON data blocks, `<script type="application/json" data-mage-obsidian-config="…">`. The browser does not execute them, so the policy has nothing to authorize, and the inline code that remains has the same hash in every store view of a deployment.
 
@@ -78,13 +78,30 @@ Then run `bin/magento setup:di:compile` and `bin/magento cache:clean full_page`.
 
 Magento and the payment modules declare `form-action` as `'self'` plus the hosts of the payment providers. The recommended policy does not reduce it to `'self'`: Chrome also applies `form-action` to the redirects that follow a form submission, and PayPal Express and 3-D Secure redirect to the provider after a POST. A store that has tested every payment flow can tighten it through Magento's own `csp/policies/storefront/forms` configuration.
 
-### Varnish and the size of the header
+### Varnish and the unified `CspHashBudget` (`< 8192 B`) { #csp-hash-budget }
 
-Each distinct inline script adds about 55 bytes to the policy header. Varnish refuses a backend response with a header longer than `http_resp_hdr_len`, 8 KB by default, and the visitor gets a 503. The storefront's own pages send about 5 KB of policy, and the verification suite fails any page over 8192 bytes. If your modules push a page past the limit, raise it in the Varnish start parameters, together with the total it has to fit in:
+Each distinct inline script or style hash adds about 55 bytes to the policy header. Varnish refuses a backend response with a header longer than `http_resp_hdr_len` (`8 KB` by default), returning HTTP `503`.
+
+MageObsidian centralizes header-size accounting in a single **`CspHashBudget`** service that enforces the `< 8192 B` ceiling across the response. If accumulated policies reach or exceed `8192` bytes, `CspHashBudget` **fails visibly** (logging and reporting an explicit budget-exceeded diagnostic naming the excess), **drops the hashes that do not fit** so the inline elements they authorized are blocked by the browser, and **never** relaxes the policy by silently injecting `'unsafe-inline'` or `'unsafe-hashes'`. If third-party modules legitimately require more than 8 KB of CSP directives, consolidate inline scripts into external modules or raise Varnish's header limits explicitly:
 
 ```
 -p http_resp_hdr_len=16k -p http_resp_size=64k
 ```
+
+## CDN static and media origins & cross-origin SVG icons { #cdn-origins }
+
+When a store serves static or media files from a dedicated CDN host (`base_static_url` or `base_media_url` on an origin different from the storefront base URL), a collector registered with Magento's `DynamicCollector` authorizes the exact `scheme://host[:port]` CDN origins automatically on active MageObsidian store views:
+
+- **Directives updated:** `style-src`, `font-src`, `img-src`, and `connect-src` / `media-src`.
+- **Strict `script-src` boundary:** CDN origins are **never** added to `script-src` automatically (executable scripts remain bound to approved origins, hashes, and the import map), and **no wildcards** (`*` or `*.cdn.example`) are ever emitted.
+- **Cross-origin SVG icon fallback:** browsers enforce a strict same-origin policy on SVG `<use href="https://static.cdn.example/…/icons.svg#icon">`, silently rendering blank icons under a static CDN. Both `ViteResolver` (server-side) and `Icon.vue` (client-side) compare the icon base URL origin against the storefront origin: same-origin setups keep lightweight `<use href="…#icon">` sprites, while cross-origin CDN setups resolve via same-origin URLs or inline sanitized SVG paths so icons render visibly with zero CSP violations or hydration mismatches.
+
+## Authored CMS content, `data-mo-style`, and `<csp handle>` { #authored-content-csp }
+
+- **CMS `style=""` rewriting (`SecureInlineHtml`) with zero `'unsafe-hashes'`:** authored CMS and Page Builder HTML containing inline `style="…"` attributes is parsed via DOM in `SecureInlineHtml`. Each inline `style="…"` is normalized, hashed deterministically (`<h>`), replaced with `data-mo-style="<h>"`, and emitted once inside a deduplicated `<style>` tag (`[data-mo-style="<h>"] { … }`) authorized by a single `sha256-…` hash in `style-src`. Zero `'unsafe-hashes'` is ever emitted.
+- **Page Builder generated selectors (`StyleBlock::GENERATED_SELECTOR`):** accepts valid Page Builder rules including `[data-element="inner"]`, `[data-appearance="…"]`, and direct-child combinators (`> *`) while rejecting unsafe CSS constructs (`@import`, `url(javascript:…)`, `expression(`, unbalanced braces).
+- **No inline `onclick` on 404 pages:** storefront 404 / no-route templates use unobtrusive navigation markup with zero inline event handlers.
+- **Declarative `<csp handle="…"/>` and email context:** modules can declare handle-scoped CSP metadata via `<csp handle="…"/>` in `etc/mage_obsidian_compatibility.xml` (see [Compatibility XML & contract](../../reference/contract.md)), and `RenderContext::isEmail()` identifies transactional email rendering so CSP collectors and HTML rewriters skip non-browser email contexts cleanly.
 
 ## Payment pages
 
@@ -121,6 +138,17 @@ Two practices keep the header small and stable:
 - Keep values that change per page out of inline code. Put them in a data attribute or a JSON data block and read them from the script.
 - Never put visitor-specific data in an inline script on a cacheable page. That was a leak before this policy and remains one.
 
-## The nonce some components still ask for
+## Express payment SDKs and nonces on cacheable pages { #express-payment-sdks }
 
-A component can ask Magento for the nonce directly instead of going through the renderer. The PayPal and Payment Services SDKs do this to inject their own scripts. MageObsidian does not take that nonce away, because the button would stop working. On a cacheable page such as the product page, that nonce is still shared by every visitor, exactly as before. The storefront verification suite lists the cacheable pages whose header carries a nonce, so this residual risk stays visible.
+Some third-party payment SDKs (such as PayPal Express, Apple Pay, or Payment Services buttons) request a CSP nonce directly rather than rendering static scripts through `SecureHtmlRenderer`. Emitting a nonce directly on a cacheable product or category response would cause Varnish or Fastly to serve the same nonce to every visitor.
+
+MageObsidian prevents nonce leakage into Full Page Cache in two ways:
+
+- **`style-src` nonces only on non-cacheable responses:** `style-src` nonces are emitted strictly when the response is guaranteed non-cacheable, never on FPC-eligible pages.
+- **Private fragments for express payment buttons:** express payment SDKs on cacheable pages (such as PDPs) load inside non-cacheable private fragments rather than inside the cached HTML shell, so cached catalog responses carry zero nonces while express buttons still receive a fresh per-request nonce when initialized.
+
+## Deferred scripts, Google Ads allowlist, and `head.critical` { #deferred-scripts-and-head-critical }
+
+- **Reserved attribute blocking in `deferred-scripts.ts`:** `loadDeferredScript()` blocks reserved `<script>` attributes (`src`, `type`, `nomodule`, `integrity`, and `crossorigin`, matched case-insensitively) alongside `on*` event handlers inside `data-attributes` JSON, preventing caller markup from overriding the validated `data-src` URL or Subresource Integrity metadata.
+- **Google Ads URL validation (`analytics.ts`):** `[data-google-ads]` parses `src` with `new URL(src)` and requires `https:` plus an explicit Google Ads / Google Tag Manager host allowlist (`www.googletagmanager.com`, `www.googleadservices.com`, `googleads.g.doubleclick.net`) before creating any `<script>` element.
+- **Pre-importmap `head.critical` slot:** `theme-base` (`Magento_Theme::html/head/head_additional.phtml`) renders `$block->getChildHtml('head.critical')` **before** `<script type="importmap">` so early observability agents such as New Relic Browser execute ahead of ES module resolution while remaining authorized under the response's CSP header.

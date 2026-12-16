@@ -153,3 +153,66 @@ Es la contraparte —a nivel de escaneo de fuentes— de [`ignoredCssFromModules
 ### Nota sobre el legado (Tailwind 3)
 
 Las versiones anteriores usaban un objeto `tailwind` con `content` / `theme.extend` / `plugins` dentro de `module.config.js`. **Tailwind 4 es CSS-first y ese objeto ya no se lee.** Los tokens y utilidades ahora viven en `module.extend.css` / `theme.source.css`, y la detección de clases la maneja el engine como se describe arriba — no hay ningún array `content` que mantener.
+
+---
+
+## Campos de los formularios de cuenta { #account-form-fields }
+
+!!! info "Novedad en 4.5"
+    Los formularios de cliente y de dirección leen sus campos de un único servicio, en lugar de que cada plantilla mantenga su propia lista.
+
+`MageObsidian\Customer\Model\CustomerFormFields` resuelve los campos de un código de formulario de Magento. Los formularios de cuenta (mediante el ViewModel `FormAttributes`) y el checkout (mediante `CheckoutConfig`) lo consumen, así que un campo aparece en ambos sitios o en ninguno:
+
+```php
+$fields = $this->customerFormFields->forForm('customer_account_edit');
+```
+
+`forForm(string $formCode, string $entityType = 'customer'): array` lee `CustomerMetadataInterface::getAttributes($formCode)` o `AddressMetadataInterface::getAttributes($formCode)`. Devuelve los campos de sistema y todos los atributos personalizados que son definidos por el usuario **y** visibles (`isUserDefined() && isVisible()`). De las reglas de validación de cada atributo deriva:
+
+| Clave | Origen |
+|---|---|
+| `minlength`, `maxlength` | las reglas `min_text_length` y `max_text_length`; se renderizan como atributos HTML en las plantillas de cliente y de dirección |
+| `inputValidation` | `email`, `alphanumeric`, `numeric`, `alpha`, `date` o `url` |
+| `frontendInput` | `text`, `textarea`, `select`, `multiselect`, `boolean` o `date` |
+| `options` | la lista de opciones de un `select` o `multiselect` |
+| `sortOrder` | la posición definida en el admin |
+
+Un atributo personalizado de cliente o de dirección se añade en el admin o con un data patch, como siempre: no hace falta editar ninguna plantilla para que aparezca. Para validarlo en el navegador, registra un validador; consulta [Validadores de atributos](javascript.md#attribute-validators).
+
+Las listas de regiones aceptan las dos formas que produce Magento. `Magento\Directory\Helper\Data::getRegionJson()` devuelve un objeto indexado por id de región, y algunas plantillas emiten un array de `{ id, name }`; `address-form-enhancer.ts` normaliza ambas y ordena las opciones con `Intl.Collator` según el idioma de la página.
+
+El menú de la cuenta traduce las etiquetas de sus enlaces con `__()` para la store view activa.
+
+---
+
+## Opt-in de Login as Customer { #login-as-customer }
+
+!!! info "Novedad en 4.5"
+    La casilla de opt-in envía ahora los valores que Magento guarda. Antes de 4.5 enviaba el texto `"allowed"` o `"denied"`, que `Magento_LoginAsCustomerAssistance` no podía persistir.
+
+`MageObsidian\Customer\ViewModel\ShoppingAssistance` envuelve el módulo opcional (consulta [Módulos opcionales de Magento](optional-modules.md)) y lee las constantes de `IsAssistanceEnabledInterface`, de modo que JavaScript nunca las escribe a mano:
+
+| Método | Devuelve |
+|---|---|
+| `isLoginAsCustomerEnabled()` | si el módulo está instalado y activado |
+| `isAssistanceAllowed()` | la elección actual del cliente |
+| `getAllowedValue()` | `2` (`IsAssistanceEnabledInterface::ALLOWED`) |
+| `getDeniedValue()` | `1` (`IsAssistanceEnabledInterface::DENIED`) |
+| `shouldShowReconfirmationNotice()` | si la página de edición de cuenta muestra el recordatorio |
+
+`shopping-assistance.twig` publica los dos números como `data-assistance-allowed-value` y `data-assistance-denied-value` en el input oculto `[data-assistance-decision]` y fija su `value` inicial en el servidor, de modo que el formulario funciona sin JavaScript. Para el lado del cliente, consulta [JavaScript e imports](javascript.md#login-as-customer-values).
+
+Los clientes que marcaron la casilla antes de 4.5 se guardaron de forma incorrecta. La página de edición de cuenta muestra un aviso discreto que les pide revisar la elección. **Ningún data patch escribe `assistance_allowed` para los clientes existentes:** el consentimiento no se puede inferir, así que no se rellena nada y tu módulo tampoco debería hacerlo.
+
+---
+
+## Monedas y formato de precio { #currencies }
+
+!!! info "Novedad en 4.5"
+    Los precios usan la precisión real de cada moneda, y una moneda sin tipo de cambio ya no se ofrece.
+
+- **`MageObsidian\Storefront\Model\MoneyFormatter`** envuelve `PriceCurrencyInterface` y `FormatInterface`. Resuelve la precisión de la moneda activa (o de una explícita) a partir de `FormatInterface::getPriceFormat($localeCode, $currencyCode)['precision']`, de modo que `CLP` y `JPY` no muestran decimales en lugar de los `2` que impondría `PriceCurrencyInterface::DEFAULT_PRECISION`. Expone `format($amount, $includeContainer = false, $currencyCode = null, $precision = null)` y `convertAndFormat(...)`. Los filtros Twig `|price` y `|currency` y los ViewModels del storefront delegan en él; consulta los [helpers Twig](../../reference/twig.md#helpers-de-formato). Inyéctalo en lugar de formatear a mano.
+- **Precios de opciones personalizadas.** `ProductView::formatOptionPrice` convierte una opción `fixed` de la moneda base a la moneda de visualización. Una opción `percent` nunca se convierte: se muestra como `+15%` o `-10%`.
+- **`CurrencySwitcher`.** `getItems()` lista una moneda solo cuando `$store->getBaseCurrency()->getRate($code)` es un número positivo; la moneda base siempre aparece. Cuando solo una moneda cumple, `hasMultiple()` es `false` y el selector no se renderiza, así que un comprador ya no puede cambiar a una moneda cuyos precios se mostrarían convertidos con tipo cero.
+
+El navegador formatea con el mismo algoritmo; consulta [Pasar datos a las islas](../vue/passing-data.md#formatting-money).

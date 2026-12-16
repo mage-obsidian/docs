@@ -93,6 +93,110 @@ Re-run `mage-obsidian:frontend:config --generate` after changing the flag so the
 
 ---
 
+### Declaring coverage (`<covers>`), native adoption (`<adopts>`), and handle CSP (`<csp>`) { #coverage-and-adoption }
+
+Beyond `<features>`, `etc/mage_obsidian_compatibility.xml` lets a module declare which Magento or third-party modules it supersedes, which RequireJS-free native modules it adopts directly, and any handle-scoped CSP metadata:
+
+```xml
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:MageObsidian_ModernFrontend:etc/xsd/mage_obsidian_compatibility.xsd">
+    <features>
+        <compatibility>true</compatibility>
+    </features>
+    <covers>
+        <module name="Magento_Catalog"/>
+        <module name="Magento_CatalogUrlRewrite"/>
+    </covers>
+    <adopts module="Magento_CmsUrlRewrite"/>
+    <csp handle="catalog_product_view"/>
+</config>
+```
+
+- **`<covers><module name="…"/></covers>`:** records that this MageObsidian module provides the storefront implementation for the named Magento or third-party module(s).
+- **`<adopts module="…"/>`:** adopts a native module directly on MageObsidian themes without a wrapper module. Every adopted module must operate completely **without RequireJS** (`requirejs-config.js`, `define(`, or `x-magento-init`), which is enforced by automated verification tests across first-party descriptors.
+- **`<csp handle="…"/>`:** associates declarative handle-scoped CSP metadata with a layout handle; see [Compatibility XML & contract](../../reference/contract.md) and [Content Security Policy](../features/content-security-policy.md).
+
+#### Inspecting the coverage matrix (`frontend:doctor`)
+
+Run `bin/magento mage-obsidian:frontend:doctor` to print a structured **module coverage matrix** across every enabled storefront module, classifying each one as:
+
+| Status | Meaning |
+|---|---|
+| `native-obsidian` | Ships its own `etc/mage_obsidian_compatibility.xml` with `<compatibility>true</compatibility>`. |
+| `covered` | Superseded on the storefront by a compatible module declaring `<covers><module name="…"/></covers>`. |
+| `adopted` | Explicitly adopted without a wrapper via `<adopts module="…"/>` (RequireJS-free). |
+| `uncovered` | Enabled in Magento with frontend assets/layout, but neither compatible, covered, nor adopted. |
+
+#### `/swagger` UI posture { #swagger-ui-posture }
+
+`/swagger` (`Magento_Swagger`) serves Magento's standalone Swagger UI development bundle outside production mode. Because it is a developer API explorer with its own standalone scripts rather than a storefront shopping screen, it is intentionally kept outside the MageObsidian theme layer (neither adopted via `<adopts>` nor converted to Vue islands); see [Known scope](../../project/known-scope.md#swagger-ui).
+
+---
+
+### Obsidian-only layout handles (`mage_obsidian_*`) { #obsidian-only-layout-handles }
+
+On `layout_load_before`, `MageObsidian\ModernFrontend\Observer\AddObsidianLayoutHandles` appends two layout handles whenever the active store view uses a MageObsidian theme:
+
+- `mage_obsidian_default`
+- `mage_obsidian_<full_action_name>` (for example `mage_obsidian_catalog_product_view` when `full_action_name` is non-empty)
+
+Under non-Obsidian themes (such as `Magento/luma`), neither handle is added. A module marked `<universal>true</universal>` — or a shared extension that must keep Luma's default handles untouched — can place Obsidian-specific blocks and overrides in `view/frontend/layout/mage_obsidian_default.xml` or `view/frontend/layout/mage_obsidian_<full_action_name>.xml`.
+
+---
+
+### Area-independent theme detection (`ObsidianThemeDetector`) { #area-independent-theme-detection }
+
+When backend code outside the storefront request lifecycle (REST endpoints, cron jobs, admin actions or transactional email rendering) needs to check whether a store view runs a MageObsidian theme, inject `MageObsidian\ModernFrontend\Service\Theme\ObsidianThemeDetector`:
+
+| Method | Behavior |
+|---|---|
+| `isActive(): bool` | Checks whether the active storefront request uses an enabled MageObsidian theme. (`Manager::isThemeEnabled()` also falls back to `DesignInterface::getConfigurationDesignTheme(Area::AREA_FRONTEND)` when `getDesignTheme()->getCode()` is not hydrated yet early in the request lifecycle.) |
+| `isStoreObsidian(int $storeId): bool` | Resolves `design/theme/theme_id` for `$storeId` independently of Magento's active area (`frontend`, `webapi_rest`, `crontab`, `adminhtml`, email or uninitialized area). Memoized per `$storeId` and degrades safely to `false` (logging a warning) on errors. |
+| `isThemeObsidian(string $code): bool` | Checks whether a theme code (such as `'MageObsidian/default'`) is enabled in the contract, with the same safe `false` fallback. |
+| `reset(): void` | Clears the per-store memoization map for integration tests or long-running PHP workers (RoadRunner, Swoole) after configuration reloads. |
+
+```php
+use MageObsidian\ModernFrontend\Service\Theme\ObsidianThemeDetector;
+
+final class OrderNotificationService
+{
+    public function __construct(
+        private readonly ObsidianThemeDetector $themeDetector
+    ) {
+    }
+
+    public function usesObsidianFrontend(int $storeId): bool
+    {
+        return $this->themeDetector->isStoreObsidian($storeId);
+    }
+}
+```
+
+---
+
+### Filtering Obsidian-only private sections (`obsidianOnlySections`) { #filtering-obsidian-only-private-sections }
+
+Magento registers `customer-data` sections globally across the `frontend` area in `Magento\Customer\CustomerData\SectionPoolInterface`. On a multi-website installation that serves both MageObsidian and Luma store views, `MageObsidian\ModernFrontend\Plugin\CustomerData\FilterObsidianSections` strips Obsidian-only sections on non-Obsidian store views **before** `SectionPool` resolves or instantiates their `SectionSourceInterface` classes (both for explicit section lists and full-pool `null` loads, and across consecutive Obsidian → Luma requests in long-running workers).
+
+`MageObsidian_Checkout` registers `obsidian-checkout` there by default. Declare your own Obsidian-only sections through the `obsidianOnlySections` DI argument in `etc/frontend/di.xml`:
+
+```xml
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="MageObsidian\ModernFrontend\Plugin\CustomerData\FilterObsidianSections">
+        <arguments>
+            <argument name="obsidianOnlySections" xsi:type="array">
+                <item name="acme-badge" xsi:type="string">acme-badge</item>
+            </argument>
+        </arguments>
+    </type>
+</config>
+```
+
+---
+
 ### Purpose
 
 This setup ensures that only modules explicitly declared as compatible can interact with the features and architecture of **{{ config.extra.components_name }}**, resulting in a more organized and reliable development process.

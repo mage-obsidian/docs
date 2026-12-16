@@ -5,6 +5,9 @@ description: "Every bin/magento mage-obsidian command with its options and examp
 
 Every command runs through `bin/magento` from the Magento root. Besides the options listed, they accept the global Symfony Console options (`--help`, `--quiet`, `--verbose`, `--no-interaction`, `--ansi`).
 
+!!! warning "Production mode safety (`DevelopmentOnly`)"
+    `mage-obsidian:frontend:dev`, `mage-obsidian:frontend:critical-css`, and `mage-obsidian:frontend:hmr --enable` are guarded by `DevelopmentOnly` and refuse to run when Magento is in `production` mode (exiting non-zero without changing deploy mode). `mage-obsidian:frontend:hmr --disable` and `--show` remain available in `production` mode so an accidentally enabled HMR flag can always be turned off. No MageObsidian CLI command ever switches Magento's deploy mode from `production` to `developer`.
+
 ## `mage-obsidian:cms:export` { data-toc-label="cms:export" }
 
 Export CMS page and block content so Tailwind can scan the classes written in it.
@@ -17,7 +20,7 @@ No options.
 
 ## `mage-obsidian:cms:jit` { data-toc-label="cms:jit" }
 
-Rebuild the CSS for Tailwind classes written in CMS content after the last build.
+Rebuild the CSS delta for Tailwind classes discovered in registered CMS content sources (`ContentSourceInterface` pool: CMS pages, CMS blocks, and custom providers). `TailwindCli` resolves the standalone Tailwind binary via `realpath` strictly confined inside the Magento root directory and never downloads binaries over the network.
 
 ```bash
 bin/magento mage-obsidian:cms:jit [options]
@@ -26,10 +29,11 @@ bin/magento mage-obsidian:cms:jit [options]
 | Option | Description | Default |
 |---|---|---|
 | `--show` | Report the current state without rebuilding. | — |
+| `--pending` | Compile pending CMS deltas only when the `FlagManager` dirty flag is set, clearing the flag on success and exiting `0` as a no-op when nothing is pending. | — |
 
 ## `mage-obsidian:frontend:config` { data-toc-label="frontend:config" }
 
-Manage configuration of active modules and themes compatible with the modern frontend.
+Manage configuration of active modules and themes compatible with the modern frontend. `--generate` discovers enabled modules and themes directly from `app/etc/config.php` and filesystem descriptors without opening a database connection, and aborts with `CONTRACT_SOURCE_MISSING` if any declared `src` path is missing on disk.
 
 ```bash
 bin/magento mage-obsidian:frontend:config [options]
@@ -44,7 +48,7 @@ bin/magento mage-obsidian:frontend:config [options]
 
 ## `mage-obsidian:frontend:critical-css` { data-toc-label="frontend:critical-css" }
 
-Extract above-the-fold critical CSS for a layout handle into the theme's `web/critical` dir.
+Extract above-the-fold critical CSS for a layout handle into the theme's `web/critical` dir. Restricted by `DevelopmentOnly` (refuses execution in `production` mode).
 
 ```bash
 bin/magento mage-obsidian:frontend:critical-css [options]
@@ -64,7 +68,7 @@ bin/magento mage-obsidian:frontend:critical-css [options]
 
 ## `mage-obsidian:frontend:dev` { data-toc-label="frontend:dev" }
 
-Manage the MageObsidian dev workflow (one-shot `--up`/`--down`, Vite `.env`, dev server).
+Manage the MageObsidian dev workflow (one-shot `--up`/`--down`, Vite `.env`, dev server). Restricted by `DevelopmentOnly` (refuses execution in `production` mode and never switches `production` to `developer`).
 
 ```bash
 bin/magento mage-obsidian:frontend:dev [options]
@@ -88,13 +92,26 @@ bin/magento mage-obsidian:frontend:dev [options]
 
 ## `mage-obsidian:frontend:doctor` { data-toc-label="frontend:doctor" }
 
-Diagnose the MageObsidian dev environment (HMR, Vite dev server, contract, config).
+Diagnose the MageObsidian environment: HMR state, Vite dev server reachability, contract drift, CMS baseline, Tailwind CLI confinement and version drift against `@tailwindcss/oxide` (warning on version mismatch without downloading binaries), and the **storefront module coverage matrix** (`native-obsidian`, `covered` via `<covers>`, `adopted` via `<adopts>`, and `uncovered`).
 
 ```bash
 bin/magento mage-obsidian:frontend:doctor
 ```
 
-No options.
+No options. It reports these rows:
+
+| Row | Warns when |
+|---|---|
+| `Page cache vary` | The built-in full-page cache key ignores `X-Magento-Vary`, so visitors can get another variant's cached page. |
+| `Island hydration` | Eager islands replace their container on mount and shift the page. |
+| `JS engine` | The `mage-obsidian` version `vite/package.json` requires is not the one installed under `vite/node_modules`. |
+| `Config files` | A module or theme config file has an extension the engine does not load, so it is ignored; rename it to `module.config.ts` or `theme.config.js`. |
+
+Since 4.5, it also reports:
+
+| Row | Warns when |
+|---|---|
+| `Checkout payment withdrawal` | `checkout/mage_obsidian/withdraw_incompletable_methods` is `0`, so payment methods the storefront cannot complete stay selectable. The fix it prints is `bin/magento config:set checkout/mage_obsidian/withdraw_incompletable_methods 1`; see [Payment methods](../guides/modules/payments.md#withdraw-incompletable). |
 
 ## `mage-obsidian:frontend:hmr` { data-toc-label="frontend:hmr" }
 
@@ -107,8 +124,8 @@ bin/magento mage-obsidian:frontend:hmr [options]
 | Option | Description | Default |
 |---|---|---|
 | `--show` | Show the current status of HMR. | — |
-| `--enable` | Enable HMR. | — |
-| `--disable` | Disable HMR. | — |
+| `--enable` | Enable HMR. Restricted by `DevelopmentOnly` (refuses execution in `production` mode). | — |
+| `--disable` | Disable HMR (allowed in all deploy modes, including `production`). | — |
 
 ## `mage-obsidian:generate:component` { data-toc-label="generate:component" }
 
@@ -165,7 +182,7 @@ bin/magento mage-obsidian:generate:theme [options] [--] <path>
 
 ## `mage-obsidian:i18n:collect` { data-toc-label="i18n:collect" }
 
-Collect translatable phrases from `.vue`/`.ts`/`.js` and `.twig` into each component i18n CSV.
+Collect translatable phrases from `.php` (literal `__()` calls tokenized via `PhpToken::tokenize()` without evaluating code), `.vue`, `.ts`, `.js`, and `.twig` sources, merging them idempotently into each component's i18n CSV dictionary.
 
 ```bash
 bin/magento mage-obsidian:i18n:collect [options]

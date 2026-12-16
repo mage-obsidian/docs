@@ -18,6 +18,7 @@ El bloque que renderiza se lee automáticamente del contexto de Twig, así que l
 |---|---|---|
 | `render_vue(name, props = {}, eager = false, server_html = '', hydrate = false)` | `renderVueComponent()` | Un marcador de [isla Vue](../guides/vue/islands.md) (HTML seguro). |
 | `__(text, ...args)` | El `__()` de Magento | Texto traducido con sustitución de argumentos `%1`/`%2` (auto-escapado). |
+| `feature(name)` | `FeatureAvailabilityInterface::isAvailable()` | `true` cuando la tienda ofrece la funcionalidad; consulta [Disponibilidad de funcionalidades](#feature-availability). |
 | `child_html(alias = '', use_cache = true)` | `getChildHtml()` | El HTML de un bloque hijo (seguro). |
 | `hero_icon(name, set = 'solid', size = '24', class = '')` | `getHeroIcon()` | Un `<svg>` de Heroicons (seguro). |
 | `vite_url(path)` | `getViteFileUrl()` | URL de un archivo generado por Vite. |
@@ -27,7 +28,7 @@ El bloque que renderiza se lee automáticamente del contexto de Twig, así que l
 | `image(src, options = {})` | `Image::render()` | Un [`<img>`/`<picture>`](../guides/features/images.md) amigable con CWV (HTML seguro). |
 | `script(path)` | `ScriptTag::module()` | Una etiqueta `<script type="module" fetchpriority="low">` autorizada por CSP (con atributos SRI en páginas de pago) para un asset compilado con Vite (HTML seguro). |
 | `style_rules(rules, attributes = {})` | `StyleTag::rules()` | Un `<style>` en línea autorizado por CSP construido a partir de un mapa `selector => declaraciones` (HTML seguro). |
-| `inline_style(css, attributes = {})` | `StyleTag::inline()` | Una etiqueta `<style>` en línea autorizada por CSP para CSS sin procesar (HTML seguro). |
+| `inline_style(css, attributes = {})` | `StyleTag::inline()` | Una etiqueta `<style>` en línea autorizada por CSP para CSS sin procesar (HTML seguro). Dentro de un bloque renderizado por ESI (como `primary-nav.twig`), emite un atributo `data-mage-obsidian-style` en vez de `<style>` para que la cabecera CSP de la respuesta padre siga siendo válida y el adoptador de estilos de fragmentos aplique las reglas en el cliente mediante `CSSStyleSheet`. |
 | `inline_view_file(file_id)` | `ViewFileInliner::inline()` | Contenido de un archivo de vista estático resuelto por el fallback de temas, sin la cabecera de licencia SPDX inicial (HTML seguro). |
 
 Twig admite argumentos nombrados, que vale la pena usar en cuanto una llamada llega a la cola de la firma de `render_vue`:
@@ -40,6 +41,18 @@ Los helpers que emiten markup (`render_vue`, `child_html`, `hero_icon`, `json_ld
 
 > **Nota:** `render_vue`, `hero_icon`, `vite_url`, `component_path` y `json_ld` requieren que el bloque que renderiza extienda `MageObsidian\ModernFrontend\Block\Template`. Si un `.twig` lo renderiza un bloque no relacionado, el helper lanza un error accionable que nombra el método ausente. `child_html` y `view_file_url` funcionan en cualquier bloque de Magento; `__`, `image`, `script`, `style_rules`, `inline_style` e `inline_view_file` son independientes del bloque.
 
+### Disponibilidad de funcionalidades { #feature-availability }
+
+`feature(name)` pregunta a `MageObsidian\Storefront\Api\FeatureAvailabilityInterface` si la tienda actual ofrece una funcionalidad, combinando que el módulo esté activado con su configuración. Claves incluidas: `wishlist`, `compare`, `registration`, `reviews`, `newsletter`, `contact`, `login_as_customer` y `order_cancellation`. Una clave desconocida es `false` (fail-closed), y la función no recibe argumento de tienda: siempre responde para la tienda que se está renderizando. Los módulos añaden sus propias claves; consulta [Puntos de extensión](../guides/modules/extension-points.md#feature-availability).
+
+```twig
+{% if feature('reviews') %}
+    {{ child_html('product.reviews') }}
+{% endif %}
+```
+
+Prefiere `feature()` a comprobar una ruta de configuración en una plantilla: es la misma respuesta que usan el menú de la cuenta y los layouts.
+
 ### Helpers de formato
 
 Una segunda extensión (`FormatExtension`) añade formato a nivel de framework, respaldado por servicios de Magento (no por el bloque, así que funcionan en cualquier `.twig`). Toda la salida es texto plano y se auto-escapa —ninguno está marcado como seguro. Cada uno tolera entrada `null`/vacía.
@@ -47,7 +60,8 @@ Una segunda extensión (`FormatExtension`) añade formato a nivel de framework, 
 | Helper | Respaldado por | Uso |
 |---|---|---|
 | `value\|number` | `LocaleFormatter` | Agrupa un número según el locale de la tienda (`1234567` → `1,234,567`). |
-| `date\|date_format(format = 'medium', part = 'date')` | `TimezoneInterface` | Fecha por locale/zona horaria. `format`: `short\|medium\|long\|full`; `part`: `date\|time\|datetime`. |
+| `date\|date_format(format = 'medium', part = 'date')` | `FormatExtension::storedDate()` / `TimezoneInterface` | Interpreta marcas de tiempo `Y-m-d H:i:s` guardadas en base de datos explícitamente en `UTC`, las convierte a la zona horaria configurada en la tienda activa (`TimezoneInterface::getConfigTimezone()`) y las formatea con `IntlDateFormatter` en el locale de la tienda (`ResolverInterface::getLocale()`). `format`: `short\|medium\|long\|full`; `part`: `date\|time\|datetime`. Evita desbordamientos de fecha dependientes del locale (como el salto al año 2034 en `es_CL`) y degrada con limpieza ante valores vacíos o inválidos. |
+| `value\|stored_date(format = 'medium', part = 'date')` | `FormatExtension::storedDate()` | Para una marca de tiempo leída directamente de la base de datos (`Y-m-d H:i:s`, siempre en UTC) o un `DateTimeInterface`: la interpreta como UTC, la convierte a la zona horaria de la tienda y la formatea en el locale de la tienda. `format` y `part` son los de `date_format`. Devuelve una cadena vacía ante un valor vacío, `0000-00-00` o mal formado. `date_format` ya enruta esas cadenas por él; llama a `stored_date` cuando el valor siempre es una marca de tiempo guardada. |
 | `html\|strip_tags` | `Filter\StripTags` | Quita el markup dejando texto plano. |
 | `config(path, scope = 'store')` | `ScopeConfigInterface` | Un valor de configuración de tienda. |
 | `url(route, params = {})` | `UrlInterface` | Una URL de framework para una ruta. |
@@ -101,7 +115,7 @@ El formato de comercio vive en el `PriceExtension` del módulo **storefront** (r
 
 ## Filtros
 
-El escape de HTML ya es el default de Twig, así que no hay un filtro `escape_html` —basta con imprimir un valor. Los demás escapers conscientes del contexto reflejan el `$escaper->escape*` de Magento para los casos donde el escape de HTML es el contexto equivocado:
+El escape de HTML ya es el default de Twig, así que no hay un filtro `escape_html` —basta con imprimir un valor. El entorno Twig vincula `EscaperRuntime::setEscaper('html', …)` con `Magento\Framework\Escaper::escapeHtml($value, null)` (alineado con el escape de atributos de `ImageRenderer`), de modo que las entidades ya codificadas como `&trade;` se conservan sin duplicarse en `&amp;trade;` mientras `<`, `>`, `"`, `'` y `&` sin codificar se escapan de forma segura. Los demás escapers conscientes del contexto reflejan el `$escaper->escape*` de Magento para los casos donde el escape de HTML es el contexto equivocado:
 
 | Filtro | Mapea a | Úsalo para |
 |---|---|---|
@@ -201,7 +215,7 @@ Todas las referencias usan la notación `Vendor_Module::path.twig`, resuelta por
 {% endblock %}
 ```
 
-Cada copia resuelve su propio nivel, así que una cadena de tres temas funciona: el hijo extiende el del padre, el padre el de la base, y la base el del módulo. En una plantilla de módulo es un error — no hay nada por encima.
+Cada copia resuelve su propio nivel, así que una cadena de tres temas funciona: el hijo extiende el del padre, el padre el de la base, y la base el del módulo. `TemplateHierarchy` analiza las plantillas con `@parent` mediante un tokenizador consciente de delimitadores que rastrea cadenas entrecomilladas, escapes con barra invertida, interpolación `#{…}`, comentarios Twig (`{# … #}`) y hashes/objetos anidados (`{{ {'a': {'b': 1}} }}`), de modo que las llaves internas nunca cierren antes de tiempo una expresión externa. En una plantilla de módulo `@parent` es un error — no hay nada por encima.
 
 **`{% include %}` con `with`/`only`** — un partial parametrizado (`only` aísla el scope del partial):
 
@@ -278,6 +292,12 @@ El entorno Twig compartido lo construye `EnvironmentFactory`, cuyo argumento arr
 Así es exactamente como el `PriceExtension` del storefront añade `price`/`currency`.
 
 > **Decláralo en scope global, no en `etc/frontend/di.xml`.** Los argumentos array se mergean acumulativamente *dentro* de un scope, pero un scope de área **reemplaza** un array global en vez de mergear —lo que descartaría las extensiones del propio motor en el frontend. La extensión solo se instancia al construir el entorno (frontend), así que una declaración global es inerte en otros lados. Los nombres de filtro/función son un namespace compartido; prefija los de terceros para evitar colisiones (gana el último).
+
+---
+
+## Alias `child_html()` muertos { #dead-child-html }
+
+`child_html('alias')` no renderiza nada cuando ningún layout declara un bloque o contenedor con ese nombre o alias `as`, y nada lo reporta. Desde 4.5, una comprobación estática de la CI del storefront recorre todos los archivos `.twig` de `storefront/packages/*` y `theme-default` buscando `child_html('…')` y `getChildHtml('…')`, reúne los atributos `name` y `as` declarados en el layout XML (más una lista de alias documentados del core de Magento) y falla cuando una llamada nombra un alias sin declarar. Conviene ejecutar la misma comprobación sobre tu propio tema.
 
 ---
 

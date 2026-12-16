@@ -142,6 +142,8 @@ A single module script is injected once per page, just before `</body>`, by the 
 
 Apps are created with `createSSRApp`, so a marker with `data-hydrate` is adopted and one without it is cleared and mounted. Vue picks the path from the container itself, which is why nothing here needs a flag.
 
+Component specifiers normalize `(\.min)?\.js` suffixes automatically so `.js` and `.min.js` URLs resolve to identical component keys. In development mode, if an individual island fails to mount (unknown component key, dynamic import error, or setup exception), `islands.ts` logs a `console.warn` naming the component and failure reason and continues mounting all remaining sibling islands on the page.
+
 ### 3. Hydration strategies
 
 The strategy comes from the `$eager` argument:
@@ -205,6 +207,20 @@ A buy box appearing 200 ms after the page paints can score 0.02 — comfortably 
 
 ---
 
+## Dynamic Fragments & ESI Styles { #dynamic-fragments }
+
+When a feature fetches server-rendered HTML after initial load (AJAX filters, drawer fragments, or live partial refreshes), never assign raw strings to `innerHTML`. Use the runtime's fragment lifecycle primitives (`mage-obsidian/runtime/islands.ts` and `MageObsidian_ModernFrontend::js/islands`):
+
+- **`mountIslands(region: ParentNode = document)`:** discovers and mounts `[data-mage-island]` markers within `region`. Mounted elements are tracked idempotently (via `WeakSet` / mounted sentinel), so calling `mountIslands` repeatedly on the same DOM subtree skips already-mounted islands without duplicating Vue apps or listeners.
+- **`swapRegion(target: Element, source: string | DocumentFragment)`:** updates a container safely and atomically:
+  1. Parses HTML strings inside an **inert document** (`document.implementation.createHTMLDocument('')`), ensuring scripts never execute and subresources never prefetch during parsing.
+  2. Strips all `<script>` elements and `on*` event handler attributes.
+  3. Extracts `[data-mage-obsidian-style]` payloads and adopts them via **`createFragmentStyleAdopter()`** using `CSSStyleSheet` / `document.adoptedStyleSheets` keyed by content hash (deduplicated and strict-CSP compliant).
+  4. Replaces `target` children atomically and calls `mountIslands(target)`.
+- **ESI inline styles (`StyleTag::inline()`):** when Twig's `inline_style()` renders inside an ESI block (such as `primary-nav.twig`), it emits `data-mage-obsidian-style` attributes instead of inline `<style>` tags so the parent page's CSP header stays valid and `createFragmentStyleAdopter()` applies the styles cleanly via CSSOM.
+
+---
+
 ## Sharing Logic Across the Engine
 
 The discovery/hydration logic lives in the JS build engine (`mage-obsidian/runtime/islands.ts`) and is fully dependency-injected — no direct reference to the DOM, a bundler, or Vue — so it is unit-tested in Node. The concrete wiring (the actual dynamic `import`, `createSSRApp`, `app.use(i18n)`, and the observer) lives in the module's `web/js/islands.ts`.
@@ -218,7 +234,7 @@ The discovery/hydration logic lives in the JS build engine (`mage-obsidian/runti
 - Props must be JSON-encodable. Pass plain data (scalars, arrays, maps), not objects with resources or non-UTF-8 strings.
 - The i18n dictionary is Magento's native per-locale `js-translation.json`, so islands share the same translations as the rest of the storefront.
 - A value the server cannot predict (a generated id, a locale-formatted number) can be exempted with Vue's `data-allow-mismatch` rather than chased.
-- **Icons must come from the same source on both sides.** `hero_icon()` emits `<svg><use href>`; a component importing `@heroicons/vue` emits an inline `<path>`. They can never match, so a hydrating component uses the engine's `Icon` component instead, which emits the same `<use>`. Pass the classes to `hero_icon`'s fourth argument as well — a class only the client would have set is reported and then dropped, so it would silently never land.
+- **Icons must come from the same source on both sides.** `hero_icon()` emits `<svg><use href>`; a component importing `@heroicons/vue` emits an inline `<path>`. They can never match, so a hydrating component uses the engine's `Icon` component instead, which emits the same `<use>` when `base_static_url` shares the page origin. When `base_static_url` lives on a cross-origin CDN host (where browsers block cross-origin SVG `<use href>`), both `ViteResolver` (server) and `Icon.vue` (client) detect the origin difference and fall back symmetrically to same-origin/inline SVG rendering so icons display visibly without hydration mismatches. Pass the classes to `hero_icon`'s fourth argument as well — a class only the client would have set is reported and then dropped, so it would silently never land.
 
 ---
 

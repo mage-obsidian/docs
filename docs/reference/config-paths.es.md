@@ -84,6 +84,14 @@ Estas son las rutas de `core_config_data` que lee el frontend de MageObsidian. S
 |---|---|---|---|
 | `mage_obsidian/appearance/enabled` | Enable the Appearance Selector | `0` | Vista de tienda |
 
+## CMS (CLI / `config:set`)
+
+| Ruta | Etiqueta en el admin | Valor por defecto | Alcance |
+|---|---|---|---|
+| `mage_obsidian/cms/tailwind_bin` | — (definida con `config:set` o `env.php`) | `bin/tailwindcss` | Global |
+
+> `TailwindCli` resuelve `mage_obsidian/cms/tailwind_bin` mediante `realpath` y exige que el binario resida **estrictamente dentro del directorio raíz de Magento** (rechazando enlaces simbólicos o rutas con `..` que salgan de la raíz).
+
 ## Speculative Loading
 
 | Ruta | Etiqueta en el admin | Valor por defecto | Alcance |
@@ -95,4 +103,26 @@ Estas son las rutas de `core_config_data` que lee el frontend de MageObsidian. S
 | `mage_obsidian/speculation/exclude_extensions` | Exclude File Extensions | `pdf,zip` | Vista de tienda |
 | `mage_obsidian/speculation/exclude_selectors` | Exclude Selectors | `.no-prefetch`<br>*Un token por línea.* | Vista de tienda |
 | `mage_obsidian/navigation/retain` | Hold the Previous Page Until the Next Is Ready | `1` | Vista de tienda |
+
+> **Exclusiones fijas no sobrescribibles en Speculation Rules:** con independencia de los cambios en `mage_obsidian/speculation/exclude_paths` o `exclude_selectors`, `SpeculationRules` añade siempre exclusiones fijas para rutas que mutan estado o sesión (`directory/currency/switch`, `stores/store/switch`, `customer/account/logout`, `customer/account/logoutSuccess` y `checkout/*`), además de `[rel=nofollow]` y `[target=_blank|_parent|_top]`.
+
+## Rutas sin campo en el admin
+
+| Ruta | Valor por defecto | Alcance |
+|---|---|---|
+| `checkout/mage_obsidian/withdraw_incompletable_methods` | `1` | Vista de tienda |
+
+`checkout/mage_obsidian/withdraw_incompletable_methods` no tiene campo en **Stores → Configuration**: defínela con `bin/magento config:set` (añade `--scope=stores --scope-code=<código>` para una vista de tienda). Retira del paso de pago los métodos que no tienen renderizador y no se pueden completar de forma genérica. Una tienda actualizada desde 4.4 también parte de `1`; para conservar el comportamiento de 4.4, define `0` antes de `setup:upgrade`. `mage-obsidian:frontend:doctor` advierte mientras valga `0`. Consulta [Métodos de pago](../guides/modules/payments.md#withdraw-incompletable).
+
+## Rutas nativas de Magento leídas o acotadas por MageObsidian
+
+| Ruta nativa | Cómo interactúa MageObsidian con ella |
+|---|---|
+| `dev/js/minify_exclude` | Se amplía con `web/generated/` para que `dev/js/minify_files` nunca vuelva a minificar los bundles de Vite durante el despliegue de contenido estático. |
+| `dev/template/minify_html` | Se desactiva automáticamente para temas MageObsidian mediante `MinifyHtmlThemePlugin` global en el storefront, `crontab`, consumidores de colas y correos. |
+| `dev/css/use_css_critical_path` | Se reutiliza por vista de tienda para inyectar critical CSS por handle sin activar el `AsyncCssPlugin` global de Magento. |
+| `web/unsecure/base_static_url`, `web/secure/base_static_url`, `web/unsecure/base_media_url`, `web/secure/base_media_url` | Leídas por el collector CSP de `DynamicCollector` para autorizar los orígenes exactos de CDN en `style-src`, `font-src`, `img-src` y `connect-src`/`media-src` (nunca en `script-src`, sin comodines), y por `ViteResolver` / `Icon.vue` para cambiar de sprites SVG `<use href>` a resolución del mismo origen o SVG en línea cuando los estáticos viven en un CDN externo. |
+| `catalog/product_video/show_related`, `catalog/product_video/video_auto_restart` | Las lee `VideoEmbed` para fijar `rel` y `loop` en los embeds de YouTube y Vimeo. `catalog/product_video/play_if_base` se ignora a propósito para proteger el LCP. Consulta [Videos de variantes](../guides/themes/components.md#variant-videos). |
+| `web/cookie/cookie_domain` | Publicada en `SiteConfig` v2 (`#mage-obsidian-site-config`) y respetada cuando `section-store.ts` rearma `mage-cache-sessid`. |
+
 

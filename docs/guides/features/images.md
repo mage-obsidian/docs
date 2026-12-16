@@ -80,6 +80,35 @@ The default theme on the [live demo](https://mage-obsidian-demo.jeanmarcos.dev/)
 
     [Run it yourself](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fmage-obsidian-demo.jeanmarcos.dev%2F){ target=_blank rel=noopener }
 
+## Image source decorators { #decorators }
+
+!!! info "New in 4.5"
+    A decorator chain lets a module change the image sources of catalog views without replacing them.
+
+The catalog image views (`ProductGallery`, `ProductCard` and `CategoryLanding`) build an `ImageSource` and pass it through a chain of decorators before they render it. A decorator implements `MageObsidian\Storefront\Api\ImageSourceDecoratorInterface`:
+
+```php
+interface ImageSourceDecoratorInterface
+{
+    public function decorate(ImageSource $source): ImageSource;
+}
+```
+
+`ImageSourceDecoratorPool` runs the registered decorators in order. Typical uses are pointing the candidates at an image CDN or adding an attribute to every image.
+
+An `ImageSource` holds:
+
+| Field | Content |
+|---|---|
+| `src` | The fallback URL. |
+| `candidates` | A list of `{ url, width }` entries. |
+| `sizes` | The `sizes` attribute. |
+| extra attributes | Any other attribute for the `<img>`. |
+
+### `w` descriptors stay with `sizes` { #w-descriptors }
+
+`sizes` only means something with **width descriptors** (`<url> <width>w`). When `sizes` is not empty, the `srcset` is always serialized with `w` descriptors, and an `x` descriptor that a decorator tries to add next to `sizes` is **rejected**. A decorator can therefore change the URLs and the widths, but cannot make the browser ignore `sizes` and download a larger image than the layout needs.
+
 ## Next Steps
 
 - [Twig Helpers](../../reference/twig.md) — the `image` function and the rest of the bridge.

@@ -31,7 +31,21 @@ Además de `name`, `sku`, `description`, `image`, `price`, `priceCurrency` y `av
 | `url`, `@id` | la página del producto, y el ancla a la que apunta el `mainEntity` del WebPage |
 | `priceValidUntil` | ver la advertencia más abajo |
 
-**Los productos configurables, agrupados y bundle emiten un `AggregateOffer`** con `lowPrice` y `highPrice` cuando las variantes abarcan un rango de precios, en lugar de un `Offer` único con un precio final que puede no coincidir con lo que ven el comprador —y Google— en la página. Cuando el rango colapsa en un solo valor, sigue siendo un `Offer` plano.
+**Los productos configurables, agrupados y bundle emiten un `AggregateOffer`** con `lowPrice` y `highPrice` cuando las variantes abarcan un rango de precios, en lugar de un `Offer` único con un precio final que puede no coincidir con lo que ven el comprador —y Google— en la página. Cuando el rango colapsa en un solo valor, sigue siendo un `Offer` plano. Siempre que el precio resuelto sea `<= 0` o que la visualización del precio esté oculta (`canShowPrice === false`), `ProductBuilder` omite por completo la propiedad `offers` en vez de emitir una oferta inválida con precio cero.
+
+#### Rangos de precio extensibles (`PriceRangeProviderInterface`)
+
+`ProductBuilder` resuelve precios y rangos a través de `MageObsidian\ModernFrontend\Model\SchemaOrg\PriceRangeProviderInterface`, configurado como un mapa DI indexado por `type_id` de producto (`simple`, `virtual`, `downloadable`, `configurable`, `bundle` y `grouped`, con un proveedor por defecto). Los paquetes core no contienen **ninguna clase EE de Adobe Commerce**; los tipos de producto de Adobe Commerce o de terceros (como `giftcard`) se integran en el JSON-LD de producto registrando su proveedor por `type_id` en `di.xml`:
+
+```xml
+<type name="MageObsidian\ModernFrontend\Model\SchemaOrg\Builder\ProductBuilder">
+    <arguments>
+        <argument name="priceRangeProviders" xsi:type="array">
+            <item name="giftcard" xsi:type="object">Acme\GiftCard\Model\SchemaOrg\GiftCardPriceRangeProvider</item>
+        </argument>
+    </arguments>
+</type>
+```
 
 ### Valoraciones y reseñas
 
@@ -123,6 +137,7 @@ En **phtml**, alcanza el ViewModel `SchemaOrg` mediante un argumento de layout:
 ## Cómo funciona
 
 - Los **builders puros** (`Organization`, `WebSite`, `WebPage`, `BreadcrumbList`, `Product`) convierten datos planos en arrays de schema.org, omitiendo los campos vacíos para que la salida nunca sea inválida.
+- Un **extractor de texto tolerante a DOM** limpia las etiquetas HTML sin atajos de expresiones regulares sobre `<`, de modo que comparaciones literales con el signo menor en descripciones de producto o páginas (por ejemplo `Peso < 500g y ancho < 20cm`) se conservan íntegras sin truncar el `description` del JSON-LD.
 - Un **renderer** serializa un nodo en una etiqueta `<script type="application/ld+json">` con un escaping que impide que un `</script>` incrustado rompa la etiqueta.
 - Un **provider** recoge los datos de la página actual desde Magento (producto, migas, tienda, logo, fechas) y alimenta los builders; un block de runtime emite el resultado. Otros módulos extienden el grafo enganchándose a ese provider en vez de emitir nodos propios: así es como la valoración llega al nodo Product.
 

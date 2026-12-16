@@ -14,6 +14,106 @@ paquete concreto, consulta sus releases en [GitHub](https://github.com/mage-obsi
 
 ---
 
+## 4.5.0 — 2026-12-15 { #4-5-0 }
+
+Framework, storefront y theme-default 4.5.0. Esta versión abre el checkout a pasarelas de pago y
+extensiones, añade un bus de analítica neutral, da estilo a los correos de pedido y corrige precios,
+fechas, retiro en tienda y manejo de sesiones.
+
+### Antes de actualizar
+
+- **Pueden desaparecer métodos de pago del checkout.** `withdraw_incompletable_methods` vale ahora `1`.
+- **Las pasarelas que redirigen a una página externa deben autorizarse** en `RedirectPolicy`.
+- **Actualiza el framework y el storefront a la vez.**
+
+Detalles en la [guía de actualización de 4.4 a 4.5](../upgrade/4-4-to-4-5.md).
+
+### Añadido
+
+- **module-checkout** — descriptor de pago v2: scripts de pasarela con Subresource Integrity, cabeceras
+  permitidas y alias de configuración, además de una página de handover por POST sin script inline. Los
+  descriptores v1 siguen funcionando.
+- **module-checkout** — API de extensión del checkout: `runQuoteMutation()`, un slot de revisión,
+  `useCheckoutExtension()` y una región de detalles en la página de éxito.
+- **module-storefront**, **module-google-analytics** — eventos tipados `analytics:*`, control de
+  consentimiento y un paquete aparte para Google Analytics 4 y Google Ads.
+- **module-storefront** — `feature()` en Twig, decoradores de imagen, contenedores de layout con nombres de
+  Luma y líneas en el pie del minicarrito para extensiones.
+- **module-customer**, **module-checkout** — atributos personalizados de cliente y dirección en los
+  formularios de cuenta y en el checkout.
+- **module-catalog**, **module-inventory-catalog** — una interfaz de mensajes de stock que no depende de MSI
+  y un adaptador MSI opcional con umbrales por variante.
+- **module-vault** — varios tipos de token por pasarela y datos de tarjeta de Payflow Pro.
+- **theme-base**, **theme-default** — correos de pedido con estilo, mensajes de regalo, opciones de bundle
+  agrupadas y la tienda de retiro.
+- **module-inventory-in-store-pickup** — retiro sin dirección personal, un mapa de las tiendas y la tienda
+  elegida recordada por carrito.
+- **module-modern-frontend** — fallback regional de idioma (por ejemplo `es_MX` a `es_ES`), orígenes CDN en
+  la Content Security Policy, handles de layout `mage_obsidian_*` e `isStoreObsidian()` para código REST,
+  cron y correo.
+- **module-modern-frontend** — `<covers>`, `<adopts>` y `<csp>` en el XML de compatibilidad, y una tabla de
+  cobertura de módulos en `mage-obsidian:frontend:doctor`.
+- **mage-obsidian** — `store()` lee la URL base, el código, el locale y el formato de moneda de la tienda;
+  `swapRegion()` reemplaza un fragmento de página de forma segura.
+
+### Cambiado
+
+- **module-checkout** — los métodos que el storefront no puede completar se retiran por defecto.
+- **module-checkout** — las redirecciones posteriores al pedido solo van a la tienda o a un host autorizado.
+- **module-modern-frontend** — el CSS de las clases escritas en contenido CMS se compila por cron, cada
+  minuto, en lugar de hacerlo al guardar.
+- **module-modern-frontend-cli** — `frontend:dev`, `frontend:critical-css` y `frontend:hmr --enable` se
+  niegan a ejecutarse en modo `production`.
+- **module-modern-frontend** — generar el contrato no necesita base de datos, y un deploy con
+  `MAGE_OBSIDIAN_SKIP_VITE_BUILD=1` falla si falta un archivo compilado.
+- **storefront** — los textos de la interfaz usan las frases originales de Magento ("Place Order",
+  "State/Province"), así que los paquetes de idioma estándar los traducen.
+- **storefront** — carrito, checkout, pedidos y correos arman sus totales con las mismas filas.
+- **storefront** — notificaciones, pasos del checkout y sugerencias de búsqueda accesibles (WCAG 2.2 AA).
+- **module-wishlist**, **module-review**, **module-catalog** — un número fijo de consultas por sección.
+
+### Obsoleto
+
+- **module-storefront** — el código integrado de Google Analytics y Google Ads. Se elimina en 5.0.0; usa
+  `module-google-analytics`.
+
+### Corregido
+
+- **module-customer** — el opt-in de Login as Customer se guarda. Las elecciones anteriores no se guardaron.
+- **module-inventory-in-store-pickup** — la búsqueda de tiendas funciona con MSI.
+- **module-storefront** — los precios usan los decimales de cada moneda (ninguno en CLP o JPY) y los precios
+  fijos de opciones personalizadas se convierten a la moneda mostrada.
+- **module-storefront** — Google recibe los eventos encolados antes de que cargue su librería. Las cifras de
+  los informes pueden subir.
+- **module-storefront** — un cupón se envía una sola vez con reCAPTCHA invisible, y un reto visible vacío
+  muestra un error.
+- **module-modern-frontend-twig** — las fechas guardadas se leen como UTC y se muestran en la zona horaria
+  de la tienda; las entidades HTML ya no se escapan dos veces.
+- **module-modern-frontend** — la cabecera Content Security Policy se mantiene por debajo de 8 KB, el tamaño
+  a partir del cual Varnish respondía 503.
+- **module-modern-frontend** — un tema hijo nunca sirve el bundle de su padre.
+- **module-modern-frontend**, **module-checkout** — los datos privados se mantienen al día entre pestañas,
+  con un dominio de cookie propio y tras iniciar sesión por un enlace; los visitantes anónimos ya no abren
+  una sesión PHP.
+- **module-storefront** — los selectores de tienda y moneda vuelven a la página en la que está el visitante.
+- **module-gift-message**, **module-instant-purchase**, **module-sales** — los mensajes de regalo conservan
+  sus extension attributes, Instant Purchase refresca el carrito y los pedidos `received` ocultan las
+  acciones que Magento rechaza.
+- **module-catalog** — el video de una variante se conserva al cambiar de opción.
+- **module-modern-frontend** — los datos estructurados omiten ofertas con precio oculto o cero.
+- **theme-base** — el diálogo de impresión espera a los estilos.
+
+### Seguridad
+
+- **module-checkout** — los scripts de pago, las redirecciones, los destinos de formulario y las cabeceras
+  se comprueban contra listas explícitas.
+- **mage-obsidian** — los fragmentos se analizan en un documento inerte, sin scripts ni manejadores de
+  eventos; desaparece la dependencia `deepmerge`.
+- **module-storefront** — las URL de cierre de sesión, tienda, moneda y checkout nunca se prerenderizan.
+- **theme-base** — incluye `NOTICE` y los textos de las licencias OSL-3.0 y AFL-3.0.
+
+---
+
 ## Framework 4.4.2 — 2026-12-12
 
 ### Corregido
@@ -44,7 +144,7 @@ pnpm_config_minimum_release_age_exclude='["mage-obsidian@4.4.0"]' pnpm --prefix 
 
 ---
 
-## Framework 4.4.0, storefront 4.4.0 y theme-default 4.3.0 — 2026-12-12
+## Framework 4.4.0, storefront 4.4.0 y theme-default 4.3.0 — 2026-12-12 { #4-4-0 }
 
 Una versión menor centrada en seguridad para el framework, el storefront y el tema por defecto, junto con TypeScript estricto en el motor de build, diccionarios `en_US`/`es_ES` completos en el storefront y personalización de marca del tema desde `etc/view.xml`.
 
@@ -125,7 +225,7 @@ Correcciones de seguridad. El framework y theme-default no cambian, y no hace fa
 
 ---
 
-## Framework 4.3.0 y storefront 4.3.0 — 2026-11-02
+## Framework 4.3.0 y storefront 4.3.0 — 2026-11-02 { #4-3-0 }
 
 **Bajo un tema MageObsidian, la política de seguridad de contenido del storefront pasa a enforce, con la política recomendada de MageObsidian encima: un script en línea escrito a mano, un atributo `on*=` en el marcado o un `eval` dejan de ejecutarse. Revisa el storefront en staging antes de actualizar. Para conservar el comportamiento anterior, un módulo desactiva la política recomendada por DI: `MageObsidian\ModernFrontend\Service\Csp\RecommendedPolicy`, con el argumento `enabled` en `false`.**
 

@@ -108,6 +108,21 @@ Sustituye el LESS por `view/frontend/web/css/module.extend.css`. Tailwind 4 es C
 
 El CSS del módulo se importa antes que el del tema, de modo que un tema todavía puede sobrescribir tus tokens. Más en [Configuración](configuration.md).
 
+## Tiendas multi-tema: handles de layout, consultas PHP y secciones privadas
+
+Cuando una instalación de Magento sirve store views con MageObsidian y con Luma en distintos websites, mantén el comportamiento portado acotado a las store views de MageObsidian:
+
+- **Handles de layout (`mage_obsidian_*`):** si la extensión usa `<universal>true</universal>` para participar en ambos temas, coloca las instrucciones de layout exclusivas de Obsidian en `view/frontend/layout/mage_obsidian_default.xml` o `view/frontend/layout/mage_obsidian_<full_action_name>.xml` (por ejemplo `mage_obsidian_cms_index_index.xml`). Esos handles se inyectan en `layout_load_before` únicamente cuando hay un tema MageObsidian activo. Consulta [XML de compatibilidad y contrato](../../reference/contract.md#obsidian-layout-handles).
+- **Consultas PHP independientes del área (`ObsidianThemeDetector`):** en endpoints REST, tareas cron, acciones del admin o plantillas de correo donde el área `frontend` no está cargada, inyecta `MageObsidian\ModernFrontend\Service\Theme\ObsidianThemeDetector` y llama a `isStoreObsidian((int)$storeId)` o `isThemeObsidian($themeCode)`. El resultado queda memoizado por ID de tienda y puede limpiarse con `reset()` en tests y workers PHP persistentes.
+- **Secciones privadas exclusivas de Obsidian (`obsidianOnlySections`):** si la extensión portada añade una sección de `customer-data` consumida solo por sus islas Vue, registra el nombre de la sección en `MageObsidian\ModernFrontend\Plugin\CustomerData\FilterObsidianSections` (argumento DI `obsidianOnlySections` en `etc/frontend/di.xml`). `SectionPool` omitirá esa sección en store views Luma sin siquiera instanciar su clase `SectionSourceInterface`; consulta [Hacer compatible un módulo](compatibility.md#filtering-obsidian-only-private-sections).
+
+## Extensiones que tocan la página de producto { #product-page }
+
+Dos costuras reemplazan los plugins habituales en la página de producto:
+
+- **El formulario de compra.** Una extensión que lee o serializa el formulario, como una compra rápida o un comparador propio, llama a `buyFormData(productId)` en lugar de seleccionar inputs, y envía sus propios formularios a su propio endpoint sin `data-buy-form`. Consulta [El formulario de compra canónico](../themes/components.md#buy-form). Un tipo de producto propio registra su plantilla de formulario en `ProductFormRegistry`.
+- **Stock e inventario.** Una extensión que cambia el mensaje de disponibilidad implementa `ProductStockMessageProviderInterface` en lugar de poner un plugin sobre `ProductStock`, y mantiene cualquier clase `Magento\Inventory*` fuera del paquete que debe instalarse sin MSI. Consulta [Mensajes de stock y MSI](inventory.md).
+
 ## Paso 5: generar el contrato y compilar
 
 ```bash

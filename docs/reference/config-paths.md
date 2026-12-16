@@ -84,6 +84,14 @@ These are the `core_config_data` paths the MageObsidian frontend reads. Edit the
 |---|---|---|---|
 | `mage_obsidian/appearance/enabled` | Enable the Appearance Selector | `0` | Store View |
 
+## CMS (CLI / `config:set`)
+
+| Path | Admin label | Default | Scope |
+|---|---|---|---|
+| `mage_obsidian/cms/tailwind_bin` | — (set via `config:set` or `env.php`) | `bin/tailwindcss` | Global |
+
+> `TailwindCli` resolves `mage_obsidian/cms/tailwind_bin` via `realpath` and requires the binary to reside **strictly inside the Magento root directory** (rejecting symlinks or `..` paths escaping the root).
+
 ## Speculative Loading
 
 | Path | Admin label | Default | Scope |
@@ -95,4 +103,26 @@ These are the `core_config_data` paths the MageObsidian frontend reads. Edit the
 | `mage_obsidian/speculation/exclude_extensions` | Exclude File Extensions | `pdf,zip` | Store View |
 | `mage_obsidian/speculation/exclude_selectors` | Exclude Selectors | `.no-prefetch`<br>*One token per line.* | Store View |
 | `mage_obsidian/navigation/retain` | Hold the Previous Page Until the Next Is Ready | `1` | Store View |
+
+> **Non-overridable Speculation Rules exclusions:** regardless of edits to `mage_obsidian/speculation/exclude_paths` or `exclude_selectors`, `SpeculationRules` always appends fixed exclusions for state-mutating and auth routes (`directory/currency/switch`, `stores/store/switch`, `customer/account/logout`, `customer/account/logoutSuccess`, and `checkout/*`) as well as `[rel=nofollow]` and `[target=_blank|_parent|_top]`.
+
+## Paths without an admin field
+
+| Path | Default | Scope |
+|---|---|---|
+| `checkout/mage_obsidian/withdraw_incompletable_methods` | `1` | Store View |
+
+`checkout/mage_obsidian/withdraw_incompletable_methods` has no field under **Stores → Configuration**: set it with `bin/magento config:set` (add `--scope=stores --scope-code=<code>` for one store view). It removes payment methods that have no renderer and cannot be completed generically from the payment step. A store upgraded from 4.4 also starts at `1`; to keep the 4.4 behaviour, set `0` before `setup:upgrade`. `mage-obsidian:frontend:doctor` warns while it is `0`. See [Payment methods](../guides/modules/payments.md#withdraw-incompletable).
+
+## Native Magento paths read or scoped by MageObsidian
+
+| Native path | How MageObsidian interacts with it |
+|---|---|
+| `dev/js/minify_exclude` | Extended with `web/generated/` so `dev/js/minify_files` never double-minifies Vite bundles during static-content deploy. |
+| `dev/template/minify_html` | Disabled automatically for MageObsidian themes via global `MinifyHtmlThemePlugin` across storefront, `crontab`, queue consumers, and email renders. |
+| `dev/css/use_css_critical_path` | Reused per store view to inline per-handle critical CSS without activating Magento's global `AsyncCssPlugin`. |
+| `web/unsecure/base_static_url`, `web/secure/base_static_url`, `web/unsecure/base_media_url`, `web/secure/base_media_url` | Read by the `DynamicCollector` CSP collector to authorize exact CDN origins in `style-src`, `font-src`, `img-src`, and `connect-src`/`media-src` (never `script-src`, no wildcards), and by `ViteResolver` / `Icon.vue` to switch from SVG `<use href>` sprites to same-origin/inline SVG when static assets live on a cross-origin CDN. |
+| `catalog/product_video/show_related`, `catalog/product_video/video_auto_restart` | Read by `VideoEmbed` to set `rel` and `loop` on YouTube and Vimeo embeds. `catalog/product_video/play_if_base` is deliberately ignored to protect LCP. See [Variant videos](../guides/themes/components.md#variant-videos). |
+| `web/cookie/cookie_domain` | Published in `SiteConfig` v2 (`#mage-obsidian-site-config`) and honored when `section-store.ts` re-arms `mage-cache-sessid`. |
+
 

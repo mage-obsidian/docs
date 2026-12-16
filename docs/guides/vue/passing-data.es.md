@@ -107,7 +107,7 @@ const region = shape({ region: text('') })(agreement)?.region ?? '';
 
 ---
 
-## La API de `js/payload`
+## La API de `js/payload` { #payload-api }
 
 Cada fábrica devuelve un decodificador, una función que recibe cualquier valor y nunca lanza.
 
@@ -120,14 +120,105 @@ Cada fábrica devuelve un decodificador, una función que recibe cualquier valor
 | `list(item)` | un array: decodifica cada elemento y descarta los que quedan en `null` | `[]` |
 | `map(item)` | un objeto o un array: decodifica cada valor y descarta los que quedan en `null` | `{}` |
 | `shape(campos)` | un objeto que no es un array: una copia con cada campo declarado decodificado, y los demás campos conservados | `null` |
+| `strictShape(campos)` | un objeto que no es un array: un objeto plano nuevo que contiene **solo** los campos declarados y decodificados (las claves no declaradas se descartan) | `null` |
 
 Un texto decimal son dígitos con un signo menos opcional y una parte fraccionaria opcional. No se usa `Number()`, porque acepta lo que la base de datos nunca envía: `""` y `"  "` dan `0`, `"0x1A"` da `26` y `"1e3"` da `1000`.
 
 El valor por defecto puede ser de otro tipo. `int(null)` da `number | null`, y dentro de `list` o de `map` los elementos `null` se descartan. `Decoded<typeof decodificador>` da el tipo que devuelve un decodificador.
 
-`shape` y `map` arman objetos nuevos y no tocan el valor que recibieron. Una clave `__proto__` en los datos queda como una clave más y nunca cambia el prototipo del resultado.
+Usa `shape(campos)` para objetos extensibles de ViewModels o sections donde un tema hijo puede volver a decodificar campos adicionales aportados por otro módulo. Usa `strictShape(campos)` para contratos cerrados del runtime (como `SiteConfig`) o payloads no confiables del cliente o del DOM donde cualquier clave no declarada debe descartarse en la frontera. `shape`, `strictShape` y `map` arman objetos nuevos sin modificar el valor recibido; una clave `__proto__` nunca altera `Object.prototype`.
 
 Para usar el módulo en un test unitario, mapea `MageObsidian_ModernFrontend::js/payload` en `vitest.config.js` igual que los demás módulos del framework.
+
+---
+
+## Contexto de tienda: `store()` y `resetStore()` { #store-context-store-and-resetstore }
+
+En lugar de leer variables globales `window.*` o analizar `#mage-obsidian-site-config` a mano, importa `store()` desde `mage-obsidian/runtime/store.ts`:
+
+```ts
+import { store } from 'mage-obsidian/runtime/store.ts';
+
+const context = store();
+const baseUrl = context?.baseUrl ?? '/';
+const locale = context?.locale ?? 'en_US';
+const currencyPattern = context?.currency.pattern ?? '%s';
+```
+
+- **Cero globales en `window.*` y cero hashes CSP.** `store()` lee `<script id="mage-obsidian-site-config" type="application/json">` directamente del DOM una sola vez, lo valida con `strictShape()` y memoiza el resultado en el ámbito del módulo sin leer ni escribir propiedades en `window.*`.
+- **Metadatos completos de formato de moneda.** Bajo [`SiteConfig` v2](../../reference/contract.md#siteconfig-v2), `context.currency` entrega `{ code, precision, decimalSymbol, groupSymbol, groupLength, pattern }` generados en el servidor desde `Magento\Framework\Locale\FormatInterface::getPriceFormat()`, junto con `baseUrl`, `storeCode`, `locale`, `websiteId`, `storeId`, `cookie` y `noCookiesUrl`.
+- **Retrocompatibilidad `v1` → `v2`.** Si durante un despliegue escalonado una página todavía incluye un payload `version: 1` (donde `currency` es un código de moneda en texto y `baseUrl`, `storeCode` y `locale` no existen), `store()` normaliza `currency` a `{ code, precision: 2, decimalSymbol: ".", groupSymbol: ",", groupLength: 3, pattern: "%s" }` y asigna `""` a `baseUrl`, `storeCode` y `locale` sin lanzar errores.
+- **Reinicio en tests (`resetStore()`).** Como `store()` memoiza el bloque leído del DOM, invoca `resetStore()` cada vez que un caso de Vitest reemplace `#mage-obsidian-site-config`:
+
+```ts
+import { afterEach, expect, it } from 'vitest';
+import { resetStore, store } from 'mage-obsidian/runtime/store.ts';
+
+afterEach(() => {
+    resetStore();
+    document.head.innerHTML = '';
+});
+
+it('reads the v2 store context from the DOM', () => {
+    document.head.innerHTML = `<script id="mage-obsidian-site-config" type="application/json">${JSON.stringify({
+        version: 2,
+        cookie: { domain: '', path: '/', lifetime: 3600, secure: true, sameSite: 'lax' },
+        websiteId: 1,
+        storeId: 2,
+        storeCode: 'es',
+        baseUrl: 'https://store.example/es/',
+        locale: 'es_ES',
+        currency: {
+            code: 'EUR',
+            precision: 2,
+            decimalSymbol: ',',
+            groupSymbol: '.',
+            groupLength: 3,
+            pattern: '%s €',
+        },
+        noCookiesUrl: 'https://store.example/es/cookie/index/noCookies/',
+    })}</script>`;
+
+    expect(store()?.currency.code).toBe('EUR');
+    expect(store()?.storeCode).toBe('es');
+});
+```
+
+---
+
+## Formatear dinero: `formatCurrency` { #formatting-money }
+
+!!! info "Novedad en 4.5"
+    `formatCurrency()` reproduce el algoritmo de precios de Magento y lee el formato de `store().currency`.
+
+El servidor formatea con `MoneyFormatter`; el navegador debe imprimir el mismo texto, porque un precio que cambia cuando se hidrata una isla es un error visible. `currency.ts` exporta el `PriceFormat` que ofrece `store().currency`, el resultado completo de `FormatInterface::getPriceFormat()`:
+
+```ts
+export interface PriceFormat {
+    pattern: string;
+    precision: number;
+    requiredPrecision: number;
+    decimalSymbol: string;
+    groupSymbol: string;
+    groupLength: number;
+    integerRequired: boolean;
+}
+```
+
+```ts
+import { formatCurrency } from 'MageObsidian_Storefront::js/currency';
+import { store } from 'mage-obsidian/runtime/store.ts';
+
+formatCurrency(1234.5);
+formatCurrency(store()?.currency, -42.5);
+formatCurrency('$%s', 12.5);
+```
+
+`formatCurrency(formatOrAmount, maybeAmount?)` sigue `Magento_Catalog/js/price-utils.js`: coloca el signo menos como lo hace el patrón, redondea a `precision` y `requiredPrecision`, agrupa los dígitos según `groupLength` con `groupSymbol`, usa `decimalSymbol` y sustituye el resultado en el `%s` de `pattern`. Con un número solo, o con un objeto `PriceFormat`, usa el formato de la tienda. La llamada antigua con patrón de texto, `formatCurrency('$%s', 12.5)`, sigue funcionando.
+
+### La misma salida en PHP y en JavaScript
+
+Ambas implementaciones se prueban contra un único archivo de fixtures JSON, compartido por `MoneyFormatterParityTest` (PHPUnit) y `currency.test.ts` (Vitest). Cubre `USD/en_US`, `EUR/de_DE`, `CLP/es_CL`, `JPY/ja_JP` y `BRL/pt_BR` con `0`, `12.5`, `1234.56`, `1234567.89`, `-42.5` y los bordes de redondeo `12.005` y `999.995`, y las dos suites comprueban cadenas idénticas byte a byte. Si añades una moneda o un locale a tu tienda, añade sus filas al fixture antes de confiar en un precio en pantalla.
 
 ---
 

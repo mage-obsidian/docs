@@ -118,6 +118,73 @@ Se espera que los temas nuevos se escriban en Twig; `.phtml` sigue soportado por
 
 ---
 
+## Comportamiento de accesibilidad que debes conservar { #accessibility }
+
+Los componentes incluidos cumplen WCAG 2.2 AA. Un tema que sobrescriba alguno conserva su comportamiento:
+
+- **Toasts** (`Toast.vue`). Errores y avisos persistentes, una duración de al menos `5000 + 60 × caracteres` ms para el resto, pausa al pasar el ratón, con foco y con la pestaña oculta, y `Escape` para descartar. Las reglas viven en `resolveToastPolicy()`; consulta la [política de notificaciones](../vue/events.md#notification-policy). Llama a la política en lugar de copiar números.
+- **Checkout** (`OnePageCheckout.vue`, `Checkout.vue`, `PaymentStep.vue`, `ShippingStep.vue`):
+    - El botón Place Order no está `disabled` de forma nativa mientras un método de pago lo bloquea. Recibe `aria-disabled="true"` y un `aria-describedby` que apunta al contenedor `[data-method-blocker]`, y su manejador de clic vuelve pronto y mueve el foco al bloqueador. Un botón deshabilitado de forma nativa no puede recibir el foco, así que un usuario de teclado nunca sabría por qué.
+    - Al cambiar de paso, el foco pasa al `<h2 tabindex="-1">` del nuevo paso y una región `role="status"` educada lo anuncia, por ejemplo "Paso 2 de 3: Pago".
+    - Los errores de validación se reúnen en un resumen `role="alert"` (`data-checkout-error-summary`) cuyas entradas son enlaces que enfocan el campo.
+- **Autocompletado de búsqueda** (`SearchAutocomplete.vue`). Una línea `role="status"` `aria-live="polite"` oculta visualmente anuncia "N sugerencias disponibles" o "Sin sugerencias" tras cada respuesta. Cada petición lleva la señal de un `AbortController`; una nueva pulsación, cerrar el panel y desmontar abortan la anterior, y un `AbortError` se ignora.
+- **Header** (`header.twig`, `AccountMenu.vue`). El hueco del disparador de la cuenta tiene un `min-width` y un `min-height` fijos en el `module.extend.css` de `module-customer`, definidos tanto para `:root[data-mo-auth="0"]` como para `:root[data-mo-auth="1"]`. Los esqueletos de invitado y de sesión iniciada que se pintan antes de que Vue monte ocupan la misma caja que el disparador montado, así que cambiar de estado no provoca desplazamiento de layout. Si cambias el estilo del disparador, cambia ambos estados a la vez.
+
+---
+
+## Contenedores y `child_html()` { #containers }
+
+El layout XML engancha bloques a contenedores con nombre, y la plantilla que posee un contenedor lo renderiza con `child_html()`. El storefront declara y renderiza los contenedores con nombres de Luma listados en [Puntos de extensión](../modules/extension-points.md#containers). En tu tema:
+
+- Conserva cada llamada `child_html('…')` de la plantilla que sobrescribas. Un contenedor que elimines quita en silencio los bloques que otros módulos engancharon a él.
+- No llames a `child_html()` con un alias que ningún layout declare. No renderiza nada y oculta un error tipográfico. La CI falla ante esas llamadas en el storefront y en `MageObsidian/default`; consulta [Alias `child_html()` muertos](../../reference/twig.md#dead-child-html).
+- `Magento_CatalogSearch/templates/result.twig` renderiza `block.getAdditionalHtml()` en su rama sin resultados, antes del enlace "Continue shopping". Ahí se enganchan los bloques `search_suggestions` ("Did you mean") y `search_recommendations` de Magento, así que conserva la llamada si sobrescribes la plantilla.
+
+---
+
+## El formulario de compra canónico { #buy-form }
+
+!!! info "Novedad en 4.5"
+    Wishlist, Instant Purchase y comparar adivinaban el formulario del producto a partir del DOM. Ahora leen un único formulario canónico.
+
+El formulario principal de compra de una página de producto está marcado como `form[data-buy-form][data-product-id="<id>"]`. Su `action` apunta a `checkout/cart/add`, lleva el `form_key` y sus controles son los nativos con nombre: `super_attribute[...]`, `options[...]`, `bundle_option[...]`, `links[]` y `qty`. Eso lo convierte en un formulario que funciona sin JavaScript.
+
+- **`buyFormData(productId)`.** Un módulo compartido de `module-catalog` encuentra el formulario de un ID de producto y serializa su `FormData` y las opciones actuales. `useWishlist.ts`, `useInstantPurchase.ts` y la lógica de comparar lo llaman, así que ninguno mantiene sus propios selectores. Úsalo en tu código en lugar de consultar los inputs.
+- **El interceptor del carrito es estrecho.** El listener de envío solo intercepta un formulario cuyo `action` resuelto sea `checkout/cart/add` (el pathname se normaliza antes de compararlo). Un formulario que envía a la wishlist, a una alerta de stock o a un endpoint propio se envía con normalidad. Marca con `data-buy-form` solo el formulario de compra real.
+- **`ProductFormRegistry`.** `MageObsidian\Catalog\Model\Product\ProductFormRegistry` asocia un tipo de producto con la plantilla que renderiza su formulario, mediante un mapa DI `templates` con un respaldo seguro. El `Magento_Catalog/templates/product/view.twig` de `theme-default` consulta el registro en lugar de encadenar `if/elseif` sobre `product.type_id`. Incluye `simple`, `configurable`, `grouped`, `bundle`, `virtual` y `downloadable`; añade tu propio tipo en `etc/di.xml`:
+
+```xml
+<type name="MageObsidian\Catalog\Model\Product\ProductFormRegistry">
+    <arguments>
+        <argument name="templates" xsi:type="array">
+            <item name="rental" xsi:type="string">Vendor_Rental::product/form/rental.twig</item>
+        </argument>
+    </arguments>
+</type>
+```
+
+- **Fixed Product Tax por variante (Magento 2.4.9).** Cada variante configurable lleva sus atributos y montos de FPT (Weee), respetando los ajustes de visualización de 2.4.9, y `ProductForm.vue` actualiza el precio y el bloque de FPT cuando el cliente cambia un swatch.
+
+---
+
+## Videos de variantes { #variant-videos }
+
+Un producto configurable puede tener un video en un producto hijo. Antes de 4.5, al cambiar de variante se perdía. Ahora:
+
+- **El video sobrevive al cambio.** `ProductForm.vue` conserva `video` (`embed`, `title`, `provider`) cuando asocia `config.images[id]` con los tiles de la galería. En `gallery.ts`, `buildThumb(tile, index)` rellena `data-video-embed` y `data-video-title` y conserva la insignia `[data-gallery-video-badge]`, y `onGalleryChange(detail)` llama a `offerVideo(mainTile.video?.embed, mainTile.video?.title)` después de reconstruir la tira.
+- **La CSP sigue a los hijos.** `ProductGallery::allowVideoFrames()` también lee los medios de los hijos del configurable, a partir de datos ya cargados. Si algún hijo tiene un video de YouTube o Vimeo, la página emite la política `frame-src` correspondiente, aunque el padre no tenga ninguno. Consulta [Política de seguridad de contenido](../features/content-security-policy.md).
+- **Videos privados de Vimeo.** `VideoEmbed` toma el hash de la ruta (`/<id>/<hash>`) o de `?h=<hash>` y añade `&h=<hash>` al embed de `player.vimeo.com`.
+- **Ajustes del core.** `catalog/product_video/show_related` fija `rel=1` o `rel=0`, y `catalog/product_video/video_auto_restart` fija `loop=1` (con `playlist=<id>` en YouTube).
+- **`play_if_base` se ignora a propósito.** Reproducir automáticamente el video base cargaría un tercero en el primer pintado y perjudicaría el LCP. La página de producto mantiene su garantía de cero peticiones a terceros al cargar; el video se carga cuando el cliente lo pide.
+
+---
+
+## Beacons de reportes { #report-beacons }
+
+`ReportBeacons` envía el reporte de "producto visto". Acepta cualquier `ProductInterface` y comprueba que exista la acción `reports/report_product/view` antes de devolver el payload. Magento 2.4.7 y 2.4.8 no la tienen, así que allí `productView()` devuelve `null` y la página no hace ningún `POST` que terminaría en un 404. El envío sigue diferido con `requestIdleCallback` y `navigator.sendBeacon`, con el `form_key`.
+
+---
+
 ## Añadir algo a una página existente
 
 Un componente que tiene que aparecer dentro de un bloque ajeno no obliga a editar ese bloque. Declara un bloque hijo en el layout XML y se renderiza donde la plantilla padre llama a `child_html`:

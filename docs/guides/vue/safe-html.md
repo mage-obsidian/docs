@@ -32,7 +32,7 @@ The storefront packages do not use `v-html` at all, and a test in their CI fails
 | Blocks | `p`, `div`, `h1`–`h6`, `ul`, `ol`, `li`, `dl`, `dt`, `dd`, `blockquote`, `pre`, `hr` |
 | Tables | `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `caption`, `colgroup`, `col` |
 
-On any of those tags, these attributes survive: `title`, `aria-label`, `hidden`, `role`, `lang`, `dir`, `class` and every `data-*`. A few tags keep a few more:
+On any of those tags, these attributes survive: `title`, `hidden`, `role`, `lang`, `dir`, `class`, `data-price-type` (and every `data-*`), plus accessible ARIA state, live-region, and relation attributes: `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-live`, `aria-hidden`, `aria-atomic`, `aria-current`, and `aria-sort`. A few tags keep a few more:
 
 | Tag | Attribute | Kept when |
 |---|---|---|
@@ -43,7 +43,8 @@ On any of those tags, these attributes survive: `title`, `aria-label`, `hidden`,
 | `li` | `value` | it is an integer |
 | `ol` | `start`, `reversed` | `start` is an integer, negative included |
 | `td`, `th` | `colspan`, `rowspan` | 1–1000 and 1–65534 |
-| `col` | `span` | 1–1000 |
+| `th` | `scope`, `headers` | accessible table header associations (`col`, `row`, `colgroup`, `rowgroup` / header cell tokens) |
+| `colgroup`, `col` | `span` | 1–1000 |
 
 ### Links
 
@@ -61,6 +62,30 @@ A link to another origin gets `noopener` and `noreferrer` added to its `rel`, wh
 - **Every other attribute** is dropped, and `id`, `name` and `style` always are: the first two can overwrite globals the page relies on, and inline styles can rearrange the page. Event handlers such as `onclick` never survive.
 
 Merchant content that relied on images, inline styles or ids loses them and has to be adjusted to the list.
+
+---
+
+## Extensible Sanitization Profiles { #custom-profiles }
+
+When a module needs opt-in attributes or tags beyond the default baseline for a specific surface, register a named profile via `registerSafeHtmlProfile(name, policyExtension)` from `MageObsidian_ModernFrontend::js/safe-html` rather than weakening the global default:
+
+```ts
+import { registerSafeHtmlProfile } from 'MageObsidian_ModernFrontend::js/safe-html';
+
+registerSafeHtmlProfile('catalog-specs', {
+    extraAttributes: {
+        abbr: ['data-unit'],
+    },
+});
+```
+
+```vue
+<template>
+    <div v-html-safe:catalog-specs="product.specTableHtml"></div>
+</template>
+```
+
+Named profiles apply **only** at call sites that specify the profile argument (`v-html-safe:<profile>`), leaving the default `v-html-safe` baseline untouched. Every profile still enforces inert-document parsing and refuses `<script>`, `on*` event handlers, and unsafe URL schemes (`javascript:`, `data:`).
 
 ---
 

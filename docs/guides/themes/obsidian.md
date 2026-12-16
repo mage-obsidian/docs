@@ -367,6 +367,18 @@ exposing the NPM packages you need (Pinia is exposed out of the box).
 
 ---
 
+## Header, footer and feature gates { #gates }
+
+!!! info "New in 4.5"
+    The `default` theme asks the storefront whether a feature exists instead of assuming it.
+
+- **Feature gates.** `header.twig`, `mobile-menu.twig`, the product cards and the account forms call `feature('wishlist')`, `feature('compare')`, `feature('registration')` and the other keys, so a link never points to a module that is disabled or switched off in configuration. See [Extension points](../modules/extension-points.md#feature-availability).
+- **Footer "More" column.** Links and lists that other modules contribute to the column (rendered with `getChildHtmlWithExclusions`) get the theme's stacked layout (`flex flex-col gap-2`), the footer text colors (`text-on-obsidian-soft`, `hover:text-on-obsidian`), the same font size as the other columns and a visible `:focus-visible` outline, so a contributed link looks native.
+- **Mini-cart footer.** The drawer renders the contributions registered in `footer`; see [Mini-cart footer](../modules/extension-points.md#mini-cart-footer).
+- **Account trigger.** The header reserves the trigger's box for both authentication states, so signing in or out does not move the page; see [Accessibility behavior to keep](components.md#accessibility).
+
+---
+
 ## What's included (Luma parity)
 
 The theme covers the same storefront surface as Luma, rebuilt in Twig + Vue:

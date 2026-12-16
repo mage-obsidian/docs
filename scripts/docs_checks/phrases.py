@@ -18,6 +18,22 @@ BANNED = [
     "core 2.6.0",
     "aún sin pruebas completas",
     "desde el core 2.6.0",
+    "openspec",
+    "release/4.",
+    "candidategate",
+    "releaseline",
+    "hotfix-sync",
+    "release-exit-gate",
+    "golden cell",
+    "celda dorada",
+    "maintainer fleet",
+    "zento-matrix",
+    "storefront-verification",
+    "not tagged yet",
+    "aún no tiene tag",
+    "integration tree",
+    "changes merged",
+    "cambios fusionados",
 ]
 
 ALLOWED = {
@@ -43,6 +59,28 @@ def find_banned(site_dir, banned, allowed):
             if SPACE.sub(" ", phrase.lower()) in text and relative not in allowed.get(phrase, []):
                 findings.append(f"{relative}: {phrase}")
     return findings
+
+
+DATA_DIR = Path("docs/data")
+
+
+def find_banned_in_data(data_dir, banned):
+    data_dir = Path(data_dir)
+    findings = []
+    if not data_dir.is_dir():
+        return findings
+    for source in sorted([*data_dir.rglob("*.yml"), *data_dir.rglob("*.yaml")]):
+        text = SPACE.sub(" ", source.read_text(encoding="utf-8", errors="ignore").lower())
+        for phrase in banned:
+            if SPACE.sub(" ", phrase.lower()) in text:
+                findings.append(f"{data_dir.name}/{source.relative_to(data_dir).as_posix()}: {phrase}")
+    return findings
+
+
+def find_published_data(site_dir):
+    site_dir = Path(site_dir)
+    published = [*site_dir.glob("data/**/*.yml"), *site_dir.glob("data/**/*.yaml")]
+    return [f"{path.relative_to(site_dir).as_posix()}: raw data file published" for path in sorted(published)]
 
 
 MIRRORS = [
@@ -72,4 +110,10 @@ def find_mirror_links(site_dir, mirrors, allowed):
 
 def run(args):
     site = Path(args[0] if args else "site")
-    return find_banned(site, BANNED, ALLOWED) + find_mirror_links(site, MIRRORS, MIRROR_ALLOWED)
+    data_dir = Path(args[1]) if len(args) > 1 else DATA_DIR
+    return (
+        find_banned(site, BANNED, ALLOWED)
+        + find_banned_in_data(data_dir, BANNED)
+        + find_published_data(site)
+        + find_mirror_links(site, MIRRORS, MIRROR_ALLOWED)
+    )

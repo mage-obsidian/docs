@@ -4,6 +4,7 @@ repo_url: https://github.com/mage-obsidian/framework
 repo_name: mage-obsidian/framework
 edit_uri: ""
 exclude_docs: |
+  data/
   project/security.md
   project/security.es.md
 theme:
@@ -97,6 +98,7 @@ plugins:
             Scaffolding: Generadores
             Deploy to production: Despliegue a producción
             Upgrade: Actualizar
+            From 4.4 to 4.5: De 4.4 a 4.5
             From 3.x to 4.0: De 3.x a 4.0
             Guides: Guías
             Themes: Temas
@@ -110,9 +112,15 @@ plugins:
             Make a module compatible: Hacer compatible un módulo
             Port an existing extension: Portar una extensión existente
             Module configuration: Configuración del módulo
+            Optional Magento modules: Módulos opcionales de Magento
+            Extension points: Puntos de extensión
             JavaScript & imports: JavaScript e imports
             JS interceptors: Interceptores JS
             In-store pickup: Recogida en tienda
+            Payment methods: Métodos de pago
+            Totals: Totales
+            Stock messages and MSI: Mensajes de stock y MSI
+            Transactional emails: Correos transaccionales
             Templates (.phtml): Plantillas (.phtml)
             Vue & interactivity: Vue e interactividad
             Vue components: Componentes Vue
@@ -128,6 +136,7 @@ plugins:
             SEO & head: SEO y head
             Structured data: Datos estructurados
             Images: Imágenes
+            Analytics: Analítica
             CMS content: Contenido CMS
             Performance & critical CSS: Rendimiento y CSS crítico
             Content Security Policy: Política de seguridad de contenido
@@ -211,6 +220,7 @@ nav:
     - Deploy to production: getting-started/deploy.md
   - Upgrade:
     - upgrade/index.md
+    - From 4.4 to 4.5: upgrade/4-4-to-4-5.md
     - From 3.x to 4.0: upgrade/3-to-4.md
   - Guides:
     - guides/index.md
@@ -222,14 +232,20 @@ nav:
       - CSS & Tailwind: guides/themes/css.md
       - Scripts and components: guides/themes/components.md
       - Navigation continuity: guides/themes/navigation.md
+      - Transactional emails: guides/themes/emails.md
     - Modules:
       - guides/modules/index.md
       - Make a module compatible: guides/modules/compatibility.md
       - Port an existing extension: guides/modules/porting.md
       - Module configuration: guides/modules/configuration.md
+      - Optional Magento modules: guides/modules/optional-modules.md
+      - Extension points: guides/modules/extension-points.md
       - JavaScript & imports: guides/modules/javascript.md
       - JS interceptors: guides/modules/interceptors.md
       - Templates (.phtml): guides/modules/phtml.md
+      - Payment methods: guides/modules/payments.md
+      - Totals: guides/modules/totals.md
+      - Stock messages and MSI: guides/modules/inventory.md
       - In-store pickup: guides/modules/in-store-pickup.md
     - Vue & interactivity:
       - guides/vue/index.md
@@ -247,6 +263,7 @@ nav:
       - SEO & head: guides/features/seo-head.md
       - Structured data: guides/features/structured-data.md
       - Images: guides/features/images.md
+      - Analytics: guides/features/analytics.md
       - CMS content: guides/features/cms.md
       - Performance & critical CSS: guides/features/performance.md
       - Content Security Policy: guides/features/content-security-policy.md

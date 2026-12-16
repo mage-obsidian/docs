@@ -8,7 +8,7 @@ Everything MageObsidian publishes, with its registry, release train and role. Th
 
 ## Framework
 
-The framework train is at 4.4.2. All five packages carry the same version.
+The framework train is at 4.5.0. All five packages carry the same version.
 
 | Package | Registry | Train | Required / optional | Source |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ The framework train is at 4.4.2. All five packages carry the same version.
 
 ## Storefront
 
-The storefront train is at 4.4.0. All twenty packages carry the same version. `theme-base` is pulled in by `theme-default`; the modules that `theme-base` requires come with it.
+The storefront train is at 4.5.0. All twenty-two packages carry the same version. `theme-base` is pulled in by `theme-default`; the modules that `theme-base` requires come with it.
 
 | Package | Registry | Train | Required / optional | Source |
 |---|---|---|---|---|
@@ -30,7 +30,9 @@ The storefront train is at 4.4.0. All twenty packages carry the same version. `t
 | `mage-obsidian/module-customer` | Packagist | Storefront | Required by `theme-base` | [`module-customer`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-customer) |
 | `mage-obsidian/module-downloadable` | Packagist | Storefront | Required by `theme-base` | [`module-downloadable`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-downloadable) |
 | `mage-obsidian/module-gift-message` | Packagist | Storefront | Required by `theme-base` | [`module-gift-message`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-gift-message) |
+| `mage-obsidian/module-google-analytics` | Repository only, Packagist pending | Storefront | Optional (suggested by `module-storefront`; the GA4 and Google Ads consumer of the [analytics bus](../guides/features/analytics.md#google-analytics)) | [`module-google-analytics`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-google-analytics) |
 | `mage-obsidian/module-instant-purchase` | Packagist | Storefront | Required by `theme-base` | [`module-instant-purchase`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-instant-purchase) |
+| `mage-obsidian/module-inventory-catalog` | Repository only, Packagist pending | Storefront | Optional (suggested by `module-catalog`; the [MSI stock message adapter](../guides/modules/inventory.md#msi-adapter)) | [`module-inventory-catalog`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-inventory-catalog) |
 | `mage-obsidian/module-inventory-in-store-pickup` | Packagist | Storefront | Optional (suggested by `theme-base`; requires the MSI pickup modules — see [In-store pickup](../guides/modules/in-store-pickup.md)) | [`module-inventory-in-store-pickup`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-inventory-in-store-pickup) |
 | `mage-obsidian/module-multishipping` | Packagist | Storefront | Required by `theme-base` | [`module-multishipping`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-multishipping) |
 | `mage-obsidian/module-persistent` | Packagist | Storefront | Required by `theme-base` | [`module-persistent`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-persistent) |
@@ -45,13 +47,22 @@ The storefront train is at 4.4.0. All twenty packages carry the same version. `t
 | `mage-obsidian/module-wishlist` | Packagist | Storefront | Required by `theme-base` | [`module-wishlist`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-wishlist) |
 | `mage-obsidian/theme-base` | Packagist | Storefront | Required (the base theme) | [`theme-base`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/theme-base) |
 
+!!! warning "Two packages are not on Packagist yet"
+    `module-google-analytics` and `module-inventory-catalog` are tagged `4.5.0` in their repositories but are not registered on Packagist yet, so a plain `composer require` cannot find them. Until the registration is confirmed, add the repository first, for example `composer config repositories.mage-obsidian-google-analytics vcs https://github.com/mage-obsidian/module-google-analytics`, and then require the package.
+
 ## Outside the two trains
 
 Versioned on their own.
 
 | Package | Registry | Train | Required / optional | Source |
 |---|---|---|---|---|
-| `mage-obsidian/theme-default` (4.3.0) | Packagist | Own versioning | Required for the OBSIDIAN skin; optional if you write your own theme | [`theme-default`]({{ config.extra.gh_theme_default_url }}) |
+| `mage-obsidian/theme-default` (4.5.0) | Packagist | Own versioning | Required for the OBSIDIAN skin; optional if you write your own theme | [`theme-default`]({{ config.extra.gh_theme_default_url }}) |
 | `mage-obsidian/module-inventory-stock-visualizer` (2.0.0) | Private repository, not on Packagist | Own versioning | Optional | Private repository |
 
 `module-showcase` is the feature switchboard of the demo store. Install it from its repository, not with `composer require`. `module-inventory-stock-visualizer` adapts a panel of the MSI fork `jeanmarcos/inventory` and does not apply to Adobe Commerce.
+
+## Licensing & distribution artifacts { #licensing-and-distribution-artifacts }
+
+- **`mage-obsidian/theme-base`:** ships a `NOTICE` file that lists the 12 templates and layout files derived from Magento Open Source under OSL-3.0 / AFL-3.0, next to the license texts in `licenses/OSL-3.0.txt` and `licenses/AFL-3.0.txt`.
+- **`mage-obsidian` (`js-package-utils`):** merges module and theme configuration with its own `core/mergeConfig.ts`, which discards `__proto__`, `constructor` and `prototype` keys. The `deepmerge` dependency is gone.
+- **`mage-obsidian/component-modern-frontend`:** the Vite build keeps the license notices of the bundled runtime libraries (`vue`, `pinia`, `@vueuse/core` and `@heroicons/vue`) under `web/generated/`.

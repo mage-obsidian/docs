@@ -41,7 +41,7 @@ Los archivos JavaScript pueden ser sobrescritos en los temas para proporcionar f
     Todos los archivos JavaScript son procesados y compilados por **Vite**, lo que resulta en una salida optimizada. Esto garantiza:
     - Rendimiento mejorado a través de técnicas modernas de empaquetado.
     - Tree-shaking para incluir solo el código necesario en el paquete final.
-    - Compilaciones más rápidas y reemplazo en caliente de módulos (HMR) durante el desarrollo.
+    - Compilaciones más rápidas y reemplazo en caliente de módulos (HMR) durante el desarrollo, con `server.fs.allow` confinado mediante `fs.realpathSync` estrictamente al directorio `view/frontend/web` de cada módulo (sin exponer nunca archivos PHP ni XML fuera de `web/`).
 
 2. **Descargas Optimizadas**  
     **{{ config.extra.components_name }}** adopta un enfoque centrado en el rendimiento:
@@ -286,7 +286,7 @@ El mapa de herencia se calcula una vez al arrancar el dev server y se cachea. Ag
 Un watcher solo de desarrollo lo soluciona. Cuando **creas o eliminas** un componente o fuente JS bajo un directorio vigilado (el dir `web` de cada módulo adherido, más el tema y su cadena de padres), este:
 
 1. Invalida el mapa de herencia cacheado del tema.
-2. Invalida el conjunto de interceptores compilado, para que un plugin agregado o reapuntado con el servidor levantado tenga efecto en el build siguiente.
+2. Invalida y regenera los wrappers compilados de [interceptores JS](interceptors.md) cada vez que se añaden, modifican o eliminan interceptores o módulos destino durante `vite dev`, invalidando los módulos afectados en el grafo de Vite sin reiniciar el dev server. (`generateInterceptors` admite además exportaciones con múltiples declaradores separados por coma como `export const a = 1, b = 2` y reexportaciones mixtas de valores y tipos como `export { calc, type Foo }`, excluyendo los especificadores `type` de TypeScript en runtime.)
 3. Reescribe el mapa de resolución persistido (para que `Vendor_Module::` resuelva el archivo nuevo en runtime).
 4. Regenera el `jsconfig.json` del tema (para que el editor también lo vea).
 
@@ -333,4 +333,61 @@ Y cuando no hay nada registrado bajo el namespace, te recuerda habilitar el mód
 - El `jsconfig.json` es generado, está en el git-ignore y no debe editarse a mano.
 - Usa `Restart TS Server` tras el primer build para activar el autocompletado.
 - Un import `::` roto rompe el build con sugerencias —nunca se publica en silencio.
-- El watcher de desarrollo mantiene sincronizados el autocompletado y la resolución de runtime a medida que agregas/eliminas archivos, sin reinicios.
+- El watcher de desarrollo mantiene sincronizados el autocompletado, la resolución de runtime y los wrappers de interceptores JS a medida que agregas, editas o eliminas archivos, sin reinicios.
+
+## Primitivas de Runtime para Fragmentos, Peticiones de Secciones y Scripts Diferidos { #runtime-primitives }
+
+Al desarrollar módulos para el storefront, utiliza las primitivas del runtime seguras para CSP y FPC en lugar de mutar `innerHTML` a mano o parchear globales:
+
+- **Actualización de fragmentos (`mountIslands`, `swapRegion`, `createFragmentStyleAdopter`):** analiza fragmentos HTML renderizados en servidor dentro de un documento inerte, elimina etiquetas `<script>` y manejadores `on*`, adopta reglas `[data-mage-obsidian-style]` mediante `CSSStyleSheet` (`document.adoptedStyleSheets`) y monta nuevos marcadores `[data-mage-island]` de forma idempotente sin volver a montar islas existentes; consulta [Islas Vue](../vue/islands.md#dynamic-fragments).
+- **Decoración de peticiones de secciones (`registerRequestDecorator`):** añade cabeceras personalizadas u opciones `RequestInit` a las peticiones `customer/section/load` (resueltas respecto a `store().baseUrl` de `SiteConfig` v2) mediante `registerRequestDecorator(fn)` en vez de modificar `window.fetch`; consulta [Estado compartido](../vue/state.md).
+- **Bus de analítica tipado y compuerta de consentimiento (`analytics-events.ts`, `consent.ts`):** emite y observa eventos `analytics:*` neutros respecto al proveedor con `emitAnalytics` / `onAnalytics(handler, { replay: true })`, y protege cualquier código de proveedor con `consentGate("analytics" | "ads")`; consulta [Analítica](../features/analytics.md). El shim de Google Analytics y Google Ads de `analytics.ts` está obsoleto desde 4.5.0 y se elimina en 5.0.0.
+- **Endurecimiento de scripts diferidos y analítica (`deferred-scripts.ts`, `analytics.ts`):** `loadDeferredScript()` bloquea atributos reservados de `<script>` (`src`, `type`, `nomodule`, `integrity` y `crossorigin`, sin distinguir mayúsculas) además de manejadores `on*` dentro del JSON `data-attributes`, evitando que el marcado sobrescriba el `data-src` validado o los metadatos de integridad SRI. Del mismo modo, `[data-google-ads]` exige `https:` y una lista explícita de hosts permitidos de Google Ads / Google Tag Manager antes de inyectar cualquier `<script>`; consulta [Política de seguridad de contenido](../features/content-security-policy.md).
+
+## Guarda de envío de reCAPTCHA { #recaptcha-guard }
+
+!!! info "Novedad en 4.5"
+    Una única guarda en fase de captura cubre reCAPTCHA invisible y visible, y un envío protegido se publica una sola vez.
+
+`guardReCaptchaSubmits(root, doc)` en `recaptcha.ts` escucha en fase de **captura** sobre `document`, de modo que se ejecuta antes que cualquier listener que envíe el formulario con `fetch()`.
+
+- **reCAPTCHA invisible.** La guarda cancela el envío con `preventDefault()` **y** `stopImmediatePropagation()`, espera a `tokenFor(settings.formKey, doc)`, marca `form.dataset.recaptchaCleared = "1"`, llama a `form.requestSubmit()` y quita la marca en un `finally`. El envío redespachado ve la marca y pasa. Si no se puede obtener el token, la marca se quita y el error se anuncia en el contenedor `aria-live` del widget. Antes de 4.5, otros listeners de envío se ejecutaban sobre el mismo evento con un token vacío, lo que publicaba un cupón del carrito dos veces y dejaba la marca atascada en el formulario.
+- **reCAPTCHA v2 visible.** Si `[name="g-recaptcha-response"]` está vacío, la guarda cancela el envío, escribe el mensaje localizado del `data-err-required` del widget en `[data-recaptcha-error]` (`role="alert"`, `aria-live="assertive"`) y mueve el foco allí. Resolver el desafío borra el mensaje. No se envía nada al servidor por un desafío sin resolver.
+
+Un listener de envío propio debería hacer lo que hace ahora la página del carrito y volver pronto si el evento fue cancelado:
+
+```ts
+document.addEventListener("submit", (event) => {
+    if (event.defaultPrevented) {
+        return;
+    }
+    handleSubmit(event);
+});
+```
+
+---
+
+## Validadores de atributos { #attribute-validators }
+
+`registerAttributeValidator(code, validator)` asocia un validador del lado del cliente a un atributo personalizado de cliente o de dirección sin modificar los enhancers de formularios del core. Devuelve una función que quita el validador:
+
+```ts
+import { registerAttributeValidator } from "MageObsidian_Storefront::js/form-validation";
+import { validateTaxId } from "Vendor_Module::js/validate-tax-id";
+
+const unregister = registerAttributeValidator("tax_id", validateTaxId);
+```
+
+`code` es el código del atributo, el mismo que [`CustomerFormFields`](configuration.md#account-form-fields) pone en el campo. Las restricciones `minlength` y `maxlength` definidas en el admin ya se renderizan como atributos HTML; un validador sirve para reglas que el navegador no puede expresar.
+
+---
+
+## Valores de decisión de Login as Customer { #login-as-customer-values }
+
+`shopping-assistance.ts` ya no contiene las cadenas `"allowed"` y `"denied"`. Lee `field.dataset.assistanceAllowedValue` y `field.dataset.assistanceDeniedValue` del input oculto que renderizó el servidor (`2` y `1`; consulta [Configuración del módulo](configuration.md#login-as-customer)). Si falta alguno de los dos atributos, el script no toca el campo en lugar de escribir un valor que Magento rechazaría. Un tema que sobrescriba `shopping-assistance.twig` debe conservar ambos atributos.
+
+---
+
+## Formato de dinero { #money-formatting }
+
+`formatCurrency()` en `currency.ts` sigue el algoritmo de precios de Magento y lee el formato de `store().currency`; consulta [Pasar datos a las islas](../vue/passing-data.md#formatting-money). No formatees precios con `toFixed()` ni con `Intl.NumberFormat` en un componente: discrepan del servidor en decimales y en agrupación.

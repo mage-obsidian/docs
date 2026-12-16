@@ -41,10 +41,26 @@ In the `framework` and `storefront` monorepos:
 vendor/bin/phpunit
 ```
 
+To run the `storefront` suites against a local `framework` checkout, set `MAGE_OBSIDIAN_FRAMEWORK_DIR` to its path (it defaults to `../framework`).
+
 In `packages/js-package-utils`:
 
 ```bash
 npm test
+```
+
+For the Vite harness fixture build (installs from the locked `pnpm-lock.yaml` and compiles two themes in parallel without Magento):
+
+```bash
+node tools/fixture-build.mjs
+node --test tools/tests/fixture-build.test.mjs
+```
+
+In `theme-default` (also enforced in CI on pushes and pull requests):
+
+```bash
+pnpm install --frozen-lockfile
+pnpm test
 ```
 
 In this documentation repository:
@@ -53,6 +69,42 @@ In this documentation repository:
 pytest scripts/tests
 mkdocs build --strict
 ```
+
+---
+
+## Supply-chain audits { #supply-chain-audits }
+
+CI workflows across `framework`, `storefront` and `theme-default` enforce dependency audits on locked manifests:
+
+```bash
+composer audit --locked
+pnpm audit --prod
+```
+
+Temporary exceptions for upstream advisories without a fix yet are tracked in `.github/audit-exceptions.json` in each repository:
+
+```json
+{
+    "composer": [
+        {
+            "advisory": "PKSA-xxxx-xxxx-xxxx",
+            "package": "vendor/package",
+            "reason": "Upstream fix scheduled; code path unused in MageObsidian.",
+            "expiresAt": "2027-01-15"
+        }
+    ],
+    "pnpm": [
+        {
+            "advisory": "GHSA-xxxx-xxxx-xxxx",
+            "package": "example-pkg",
+            "reason": "Transitive CLI dependency not shipped to storefronts.",
+            "expiresAt": "2027-01-15"
+        }
+    ]
+}
+```
+
+Every entry requires a non-empty `reason` and an ISO `expiresAt` date (`YYYY-MM-DD`, kept short — typically 30 days or less). The CI audit runner fails immediately if any entry lacks `reason`, if `expiresAt` is on or before the current UTC date, or if an advisory reported by Composer or pnpm has no active exception.
 
 ---
 

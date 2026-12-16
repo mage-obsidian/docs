@@ -41,7 +41,7 @@ JavaScript files can be overridden in themes to provide custom functionality or 
     All JavaScript files are processed and compiled by **Vite**, resulting in an optimized output. This ensures:
     - Improved performance through modern bundling techniques.
     - Tree-shaking to include only the code necessary for the final bundle.
-    - Faster builds and hot module replacement (HMR) during development.
+    - Faster builds and hot module replacement (HMR) during development, with `server.fs.allow` confined via `fs.realpathSync` strictly to each module's `view/frontend/web` directory (never exposing PHP or XML files outside `web/`).
 
 2. **Optimized Downloads**  
     **{{ config.extra.components_name }}** takes a performance-first approach:
@@ -286,7 +286,7 @@ The inheritance map is computed once when the dev server starts and cached. Addi
 A dev-only watcher fixes that. When you **create or delete** a component or JS source under a watched directory (every opted-in module's `web` dir, plus the theme and its parent chain), it:
 
 1. Invalidates the cached inheritance map for the theme.
-2. Invalidates the compiled interceptor set, so a plugin added or retargeted while the server is up takes effect on the next build.
+2. Invalidates and regenerates compiled [JS interceptor](interceptors.md) wrappers whenever interceptor or target module files are added, modified, or deleted during `vite dev`, invalidating affected modules in Vite's module graph without a dev server restart. (`generateInterceptors` also supports comma-separated multi-declarator exports like `export const a = 1, b = 2` and mixed value/type re-exports like `export { calc, type Foo }`, stripping TypeScript `type`-only specifiers from runtime bindings.)
 3. Rewrites the persisted resolution map (so `Vendor_Module::` resolves the new file at runtime).
 4. Regenerates the theme `jsconfig.json` (so the editor sees it too).
 
@@ -333,4 +333,61 @@ And when nothing is registered under the namespace at all, it reminds you to ena
 - `jsconfig.json` is generated, git-ignored, and must not be hand-edited.
 - Use `Restart TS Server` after the first build to pick up autocomplete.
 - A broken `::` import fails the build with suggestions — it never silently ships.
-- The dev watcher keeps autocomplete and runtime resolution in sync as you add/remove files, no restart needed.
+- The dev watcher keeps autocomplete, runtime resolution, and JS interceptor wrappers in sync as you add, edit, or remove files, no restart needed.
+
+## Runtime Primitives for Fragments, Section Requests, and Deferred Scripts { #runtime-primitives }
+
+When writing storefront modules, prefer the framework's CSP- and FPC-safe runtime primitives over ad-hoc DOM mutation or global monkey-patching:
+
+- **Fragment updates (`mountIslands`, `swapRegion`, `createFragmentStyleAdopter`):** parse server-rendered HTML fragments inside an inert document, strip `<script>` and `on*` handlers, adopt `[data-mage-obsidian-style]` rules via `CSSStyleSheet` (`document.adoptedStyleSheets`), and mount new `[data-mage-island]` markers idempotently without re-mounting existing islands; see [Vue Islands](../vue/islands.md#dynamic-fragments).
+- **Section request decoration (`registerRequestDecorator`):** attach custom headers or `RequestInit` options to `customer/section/load` requests (resolved relative to `store().baseUrl` from `SiteConfig` v2) via `registerRequestDecorator(fn)` instead of patching `window.fetch`; see [Shared State](../vue/state.md).
+- **Typed analytics bus and consent gate (`analytics-events.ts`, `consent.ts`):** emit and observe vendor-neutral `analytics:*` events with `emitAnalytics` / `onAnalytics(handler, { replay: true })`, and gate any vendor code behind `consentGate("analytics" | "ads")`; see [Analytics](../features/analytics.md). The Google Analytics and Google Ads shim in `analytics.ts` is deprecated since 4.5.0 and removed in 5.0.0.
+- **Deferred scripts & analytics hardening (`deferred-scripts.ts`, `analytics.ts`):** `loadDeferredScript()` rejects reserved `<script>` attributes (`src`, `type`, `nomodule`, `integrity`, and `crossorigin`, matched case-insensitively) alongside `on*` event handlers inside `data-attributes` JSON so caller markup can never overwrite the validated `data-src` or SRI integrity metadata. Similarly, `[data-google-ads]` enforces `https:` and an explicit Google Ads / Google Tag Manager host allowlist before injecting any `<script>` element; see [Content Security Policy](../features/content-security-policy.md).
+
+## reCAPTCHA submit guard { #recaptcha-guard }
+
+!!! info "New in 4.5"
+    One capture-phase guard now covers invisible and visible reCAPTCHA, and a guarded submit is posted once.
+
+`guardReCaptchaSubmits(root, doc)` in `recaptcha.ts` listens in the **capture** phase on `document`, so it runs before any listener that submits the form with `fetch()`.
+
+- **Invisible reCAPTCHA.** The guard cancels the submit with `preventDefault()` **and** `stopImmediatePropagation()`, waits for `tokenFor(settings.formKey, doc)`, marks `form.dataset.recaptchaCleared = "1"`, calls `form.requestSubmit()` and removes the mark in a `finally`. The re-dispatched submit sees the mark and passes through. If the token cannot be obtained, the mark is removed and the error is announced in the widget's `aria-live` container. Before 4.5 other submit listeners ran on the same event with an empty token, which posted a cart coupon twice and left the mark stuck on the form.
+- **Visible reCAPTCHA v2.** If `[name="g-recaptcha-response"]` is empty, the guard cancels the submit, writes the localized message from the widget's `data-err-required` into `[data-recaptcha-error]` (`role="alert"`, `aria-live="assertive"`) and moves focus there. Solving the challenge clears the message. Nothing is sent to the server for an unsolved challenge.
+
+A submit listener of your own should do what the cart page now does and return early when the event was cancelled:
+
+```ts
+document.addEventListener("submit", (event) => {
+    if (event.defaultPrevented) {
+        return;
+    }
+    handleSubmit(event);
+});
+```
+
+---
+
+## Attribute validators { #attribute-validators }
+
+`registerAttributeValidator(code, validator)` attaches a client-side validator to a user-defined customer or address attribute without patching the core form enhancers. It returns a function that removes the validator:
+
+```ts
+import { registerAttributeValidator } from "MageObsidian_Storefront::js/form-validation";
+import { validateTaxId } from "Vendor_Module::js/validate-tax-id";
+
+const unregister = registerAttributeValidator("tax_id", validateTaxId);
+```
+
+`code` is the attribute code, the same one [`CustomerFormFields`](configuration.md#account-form-fields) puts on the field. The `minlength` and `maxlength` constraints set in the admin are already rendered as HTML attributes; a validator is for rules the browser cannot express.
+
+---
+
+## Login as Customer decision values { #login-as-customer-values }
+
+`shopping-assistance.ts` no longer contains the strings `"allowed"` and `"denied"`. It reads `field.dataset.assistanceAllowedValue` and `field.dataset.assistanceDeniedValue` from the hidden input the server rendered (`2` and `1`, see [Module configuration](configuration.md#login-as-customer)). If either attribute is missing, the script leaves the field alone rather than writing a value Magento would reject. A theme that overrides `shopping-assistance.twig` must keep both attributes.
+
+---
+
+## Money formatting { #money-formatting }
+
+`formatCurrency()` in `currency.ts` follows Magento's own price algorithm and reads the format from `store().currency`; see [Passing data to islands](../vue/passing-data.md#formatting-money). Do not format prices with `toFixed()` or `Intl.NumberFormat` in a component: they disagree with the server on decimals and grouping.

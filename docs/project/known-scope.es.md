@@ -48,10 +48,14 @@ Dos entradas están bloqueadas. Ninguna es una función faltante que nadie haya 
 | 2 | Ajustes sin formulario en el storefront | reCAPTCHA para PayPal Payflow Pro, que el checkout no ofrece, y para el reenvío de la confirmación, que el core protege solo mediante su API. |
 | 7 | Reemplazos individuales | La ruta de la galería de producto, el layout de página del checkout del core, un handle del carrito que la plataforma no enruta, un handle que ningún controlador del core carga, una plantilla de descripción de categoría de Page Builder, el endpoint del listado de reseñas, y la primera búsqueda no cacheable, que es comportamiento del core. |
 
+## Swagger UI (`/swagger`) { #swagger-ui }
+
+`/swagger` (`Magento_Swagger`) es el explorador de API para desarrollo de Magento, servido únicamente fuera del modo `production` con su propio paquete independiente de JavaScript y CSS de Swagger UI. Permanece de forma intencional fuera de la capa de temas del storefront de MageObsidian: ni se envuelve en un módulo de compatibilidad ni se adopta mediante `<adopts>` en el pipeline de Vue/Vite. En entornos de desarrollo sigue sirviendo la interfaz independiente de Swagger UI de Magento; en modo `production`, Magento deshabilita la ruta de forma nativa.
+
 ## Pasarelas de pago
 
 Ninguna pasarela de pago comercial ha sido verificada. El punto de extensión sí: un método de pago puede renderizar su propia interfaz dentro del checkout, pedir sus propios campos y entregar al comprador a una pasarela y recuperarlo, y ese mecanismo se ejercita con un método de sonda construido para ello. Una pasarela real necesita su propia verificación.
 
 ## Adobe Commerce
 
-Adobe Commerce es detectado e inventariado por `mage-obsidian:frontend:doctor`, que informa qué familias del storefront exclusivas de Commerce tiene habilitadas una tienda. No está en la matriz de compatibilidad. La suite de verificación de extremo a extremo completa corre sobre Adobe Commerce 2.4.9 (659 pruebas aprobadas el 2026-10-13, cada fallo con causa conocida); Adobe Commerce Cloud, las pasarelas de pago y las funciones exclusivas de Commerce no están verificadas. Consulta [Adobe Commerce](../getting-started/adobe-commerce.md).
+Adobe Commerce es detectado e inventariado por `mage-obsidian:frontend:doctor`, que imprime la **matriz de cobertura de módulos del storefront** (`native-obsidian`, `covered`, `adopted` y `uncovered`) e informa qué familias del storefront exclusivas de Commerce tiene habilitadas una tienda. No está en la matriz de compatibilidad. La suite de verificación de extremo a extremo completa corre sobre Adobe Commerce 2.4.9 (659 pruebas aprobadas el 2026-10-13, cada fallo con causa conocida); la infraestructura real de Adobe Commerce Cloud, las pasarelas de pago y las funciones exclusivas de Commerce no están verificadas. Consulta [Adobe Commerce](../getting-started/adobe-commerce.md).

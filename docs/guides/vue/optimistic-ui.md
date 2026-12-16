@@ -236,12 +236,36 @@ The result is still fully functional: rows disappear, numbers change, states are
 
 ---
 
+## Quote mutations at checkout { #quote-mutations }
+
+!!! info "New in 4.5"
+    The checkout serializes every quote change and refuses to place an order on top of one that is still running.
+
+The checkout does **not** project totals optimistically: tax, discounts and the grand total are the server's answer. What it guarantees instead is order.
+
+**`runQuoteMutation()`.** `useCheckout.ts` exposes `runQuoteMutation<T>(task: () => Promise<T>): Promise<T>`, the public form of what used to be a private `syncChain`. Every change to the quote goes through it: address, shipping method, coupon, payment data and the mutations of checkout extensions. They run one after another, in the order they were queued.
+
+```ts
+await runQuoteMutation(() => applyCoupon(code));
+```
+
+**`placeOrder()` waits.** Before it sends `POST payment-information`, `placeOrder()` awaits `waitForQuoteMutations()`, which drains the queue. A shopper who clicks **Place order** while a shipping or coupon request is in flight no longer gets an order built from the quote as it was before that request.
+
+**`refreshQuote()`.** After a coupon or an extension mutation, `refreshQuote()` calls `GET payment-information` to refresh `totals` and `paymentMethods`. If `totals.grand_total` is `0` or less and `free` is among the available methods, it selects `free`. A 100% coupon therefore does not leave the shopper on a card form that no longer applies.
+
+Instant Purchase has its own `etc/frontend/sections.xml`, which maps `instantpurchase/button/placeOrder` to the `cart`, `checkout-data` and `instant-purchase` sections, so a purchase made from the product page refreshes the bag and the saved checkout data.
+
+See [Checkout extension slots](../modules/extension-points.md#checkout-slots) for the version of `runQuoteMutation()` that extensions receive.
+
+---
+
 ## Key Notes
 
 - Motion class names are written as plain CSS selectors in `module.extend.css`, not Tailwind utilities. Nothing references them statically, so the tree-shaker would drop them.
 - That file lives in `view/frontend/web/css/`, not `view/frontend/web/` — anywhere else and the theme does not build it.
 - `patch` never persists. The canonical customer-data cache stays Magento's.
 - Only project what the server can confirm. The mini-cart projects `items` and `summary_count`; it does not recompute the subtotal, because tax, discounts and totals rules are the server's answer to give.
+- Checkout mutations are serialized, not projected. Queue them with `runQuoteMutation()`; `placeOrder()` drains the queue first.
 - Optimistic does not mean silent. A refused mutation always reverts *and* says so.
 
 ---

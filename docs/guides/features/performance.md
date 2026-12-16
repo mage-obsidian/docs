@@ -34,7 +34,7 @@ The critical CSS is extracted from the **real rendered page** (so it reflects th
 bin/magento mage-obsidian:frontend:critical-css --handle cms_index_index
 ```
 
-The command renders the URL, extracts the critical subset, rewrites the `@font-face` `url(...)` to an absolute (root-relative) static URL so the self-hosted fonts resolve once inlined in `<head>`, and writes `web/generated/critical/<handle>.css` in the active theme. Run it **after** the theme build and `setup:static-content:deploy`, because it reads the built stylesheet and resolves the deployed static URLs.
+The command renders the URL, extracts the critical subset, rewrites the `@font-face` `url(...)` to an absolute (root-relative) static URL so the self-hosted fonts resolve once inlined in `<head>`, and writes `<theme>/web/critical/<handle>.css` (deployed with the theme's static assets). Note that `mage-obsidian:frontend:critical-css` is guarded by `DevelopmentOnly` and refuses to run when Magento is in `production` mode — extract critical CSS in a development/staging environment and commit the generated files with your theme, or run it before switching deploy mode to `production`.
 
 | Option | Default | Purpose |
 |---|---|---|
@@ -94,18 +94,26 @@ Critical CSS is a trade-off: it inlines CSS into every cached page (more HTML) t
 
 ## Native build-config flags
 
-### JS/CSS merge & minify — inert
+### JS/CSS merge & minify — inert (and `web/generated/` excluded)
 
-`dev/js/merge_files`, `dev/js/minify_files`, `dev/css/merge_css_files`, `dev/css/minify_files` have **no effect** on an Obsidian theme. Those flags act on Magento's `AssetCollection`; MageObsidian emits its CSS and JS straight from Vite output (the importmap, the `<link>`, the `<script type="module">`), which never enters that collection. You can leave them at any value — minification and bundling are already handled by the Vite build.
+`dev/js/merge_files`, `dev/js/minify_files`, `dev/css/merge_css_files`, `dev/css/minify_files` have **no effect** on an Obsidian theme's asset tags. Those flags act on Magento's `AssetCollection`; MageObsidian emits its CSS and JS straight from Vite output (the importmap, the `<link>`, the `<script type="module">`), which never enters that collection. In addition, `MageObsidian_ModernFrontend` registers `web/generated/` under `dev/js/minify_exclude` so Magento's static-content deploy never re-minifies Vite bundles when `dev/js/minify_files` is enabled for legacy themes.
 
-### HTML minification — disabled per theme
+### HTML minification — disabled globally for Obsidian themes
 
-`dev/template/minify_html` is **turned off for Obsidian themes** (admin and legacy themes still minify). Two reasons:
+`dev/template/minify_html` is **turned off for Obsidian themes** via `MinifyHtmlThemePlugin` wired in **global** `etc/di.xml` (admin and legacy themes still minify, while Obsidian/Twig templates stay protected across storefront requests, `crontab`, queue consumers, and transactional emails). Two reasons:
 
-- In production, with neither `force_html_minification` nor SCD-on-demand set, Magento returns the path to a pre-generated `.min` template **without creating it**; that file never exists for the Vite/Twig pipeline, so the include fails with HTTP 500.
-- The regex minifier can corrupt the inline JSON the runtime emits — island `data-props`, the importmap, JSON-LD — which is risky for no real gain (Varnish + gzip/brotli already collapse whitespace; the post-compression delta is ~1–3%).
+- In production, with neither `force_html_minification` nor SCD-on-demand set, Magento returns the path to a pre-generated `.min` template **without creating it**; that file never exists for the Vite/Twig pipeline (and corrupts `@parent` resolution in background areas if left unscoped), so the include would fail with HTTP 500.
+- The regex minifier can corrupt the inline JSON the runtime emits — island `data-props`, `SiteConfig` v2, the importmap, JSON-LD — which is risky for no real gain (Varnish + gzip/brotli already collapse whitespace; the post-compression delta is ~1–3%).
 
-You can leave the flag on globally; the storefront is unaffected.
+You can leave the flag on globally; the storefront and queued Obsidian emails are unaffected.
+
+---
+
+## Runtime network & DOM efficiency
+
+- **Zero cold `customer/section/load` requests:** when a visitor has no `private_content_version` cookie (and no module declares `requiredSections`), both head prefetch and `hydrate()` skip `GET customer/section/load` completely. On the server, an `afterCheck` plugin on `SessionStartChecker` ensures any cookieless `GET`/`HEAD customer/section/load` returns without opening a PHP session; see [Shared State](../vue/state.md).
+- **Zero-reflow fragment swaps & CSSOM style adoption:** dynamic HTML updates (catalog filter/pagination fragments and ESI blocks) run through `swapRegion(target, source)` and `createFragmentStyleAdopter()`, parsing markup in an inert document, adopting `[data-mage-obsidian-style]` payloads via `CSSStyleSheet` (`document.adoptedStyleSheets`), and mounting new markers idempotently via `mountIslands(target)`; see [Vue Islands](../vue/islands.md#dynamic-fragments).
+- **Pre-importmap `head.critical` slot:** `theme-base` renders `$block->getChildHtml('head.critical')` strictly before `<script type="importmap">` so early RUM/APM instrumentation (such as New Relic Browser) initializes without blocking or delaying module specifier resolution.
 
 ## Varnish and the back/forward cache
 
@@ -172,5 +180,46 @@ by PHP on every view. Dropping `|| req.url ~ "/checkout"` restores it. The cart
 and the success page are not cached either way: they answer with `no-store`
 themselves and Varnish passes them on that basis, which is the check that
 actually protects a shopper.
+
+---
+
+## Edge cache capabilities and request boundaries { #edge-cache-and-boundaries }
+
+### Vendor-neutral `EdgeCacheCapabilitiesInterface`
+
+Core packages check edge cache capabilities exclusively through `MageObsidian\ModernFrontend\Api\EdgeCacheCapabilitiesInterface`, whose six boolean methods answer whether an edge cache is configured (`isEdgeCacheConfigured()`) and active (`isEdgeCacheActive()`), whether the built-in cache is configured (`isBuiltinCacheConfigured()`), whether the edge handles `Vary` (`handlesVaryAtEdge()`), and whether it supports ESI (`supportsEsi()`) and tag purge (`supportsTagPurge()`). Core ships built-in and Varnish implementations with **zero Fastly class names or constants in core**; stores using Fastly or another CDN plug in an adapter implementing `EdgeCacheCapabilitiesInterface`.
+
+### Cache safety across endpoints and Speculation Rules
+
+- **Search JSON fragments (`module-search`):** emit explicit `Vary` headers aligned with store, currency, customer-group (`X-Magento-Vary`), and fragment differentiation so edge or browser caches never mix responses across store views or customer segments.
+- **Recently viewed/compared cards (`/mageobsidian-catalog/recent/cards`):** omits unvaried browser `Cache-Control: public, max-age` on HTML containing customer-group- and currency-dependent prices.
+- **CMS delta stylesheet (`/mage-obsidian/cms/css`):** marked `NotCacheable` for Full Page Cache / Varnish (avoiding `X-Magento-Vary` corruption and stale cross-store CSS) while revalidating browsers conditionally via `ETag`.
+- **ESI switchers (`CurrencySwitcher`, `StoreSwitcher`, `switcher.ts`):** compute `uenc` client-side from `window.location.href` rather than embedding one request's `uenc` inside shared ESI HTML.
+- **Speculation Rules hard exclusions:** `SpeculationRules` always enforces fixed non-overridable exclusions for state-mutating and auth routes (`directory/currency/switch`, `stores/store/switch`, `customer/account/logout`, `customer/account/logoutSuccess`, and `checkout/*`), preventing speculative prefetch or prerender from flipping currency/store views or logging out a shopper regardless of admin configuration.
+- **Staging, cache tags, dimensions, and request boundaries:**
+  - `MenuTree` honors `BlockCacheGuard` so Content Staging previews and non-cacheable states are never persisted into the navigation block cache.
+  - Web App Manifest responses carry Magento cache identity tags, and `PageBuilder\ImageDimensions` caches probed image dimensions in Magento cache.
+  - `etc/webrestrictions.xml` covers MageObsidian endpoints under Magento Website Restrictions; `RequireJsonContentType` runs strictly after `StoreProcessor` in `etc/graphql/di.xml` so `Store` HTTP headers resolve before content-type enforcement (`HTTP 415`); storefront shell gating routes consistently through `passesPath`; and legacy Luma `extra_actions` HTML is stripped from the `cart` section.
+
+---
+
+## Catalog query budgets { #catalog-query-budgets }
+
+!!! info "New in 4.5"
+    Four catalog paths that used to grow with the size of the data now have a fixed cost.
+
+- **Wishlist section.** `WishlistSection` no longer hydrates every wishlist item. It runs a light query (`wishlist_item_id`, `product_id`) over `wishlist_item` joined to the product, limited to the wishlist's shared store IDs and to products visible in catalog or search. The private section carries `ids` (the product IDs), `itemIds` (a map `product_id => wishlist_item_id`), `saved` (kept for compatibility) and a `count` that matches the filtered set. The cost does not depend on how many items the wishlist holds.
+- **Product reviews.** `ProductReviews` paginates in the collection (`setPageSize` and `setCurPage`) and loads the votes of the reviews on the current page only. The average and the total come from Magento's aggregated review summary, not from iterating every review. Page links are plain `<a href>` with `?review_page=N`, so paging works without JavaScript.
+- **Category landing.** `CategoryLanding::getItems()` runs at most **two queries**, however many subcategories there are: the active subcategories included in the menu, ordered by position, and one aggregated query over the visible, salable products of the current website that returns the product count and a representative image per subcategory. The result is cached per store, category and customer group, tagged `Category::CACHE_TAG_<id>` and `Product::CACHE_TAG_<id>` of the representative product, so a catalog change invalidates it.
+- **Search fragments.** `MageObsidian\Search\Api\Fragment\SectionGateInterface` decides whether a fragment section may be built:
+
+```php
+interface SectionGateInterface
+{
+    public function isAllowed(string $sectionName, RequestInterface $request): bool;
+}
+```
+
+Gates are injected as a pool into `SectionPool` and `Renderer`. The gate for the listing section denies it when the current category has `display_mode = PAGE` (`Category::DM_PAGE`), so the JSON fragment of a static-block category returns no listing and runs no product collection query. A module that needs the same rule for its own section registers a gate in that pool.
 
 {% endraw %}

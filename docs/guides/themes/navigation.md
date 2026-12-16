@@ -93,7 +93,7 @@ hold, and they belong to a change of their own:
 
 ## How it is verified
 
-`storefront-verification` walks the storefront by clicking — home, a listing from the menu, a
+The end-to-end suite walks the storefront by clicking — home, a listing from the menu, a
 product card, another listing, the logo, a search, the cart — on desktop and on a Pixel 7 profile
 with the CPU throttled 6×, and records the screen while doing it
 (`specs/navigation-continuity.paint.spec.ts`). Every frame between a click and the finished page is

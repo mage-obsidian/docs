@@ -11,4 +11,6 @@ Everything about building and configuring a MageObsidian theme.
 - **[Scripts and components](components.md)** — where theme scripts and Vue components live.
 - **[Navigation continuity](navigation.md)** — keep the page chrome steady between navigations.
 
+- **[Transactional emails](emails.md)** — token-based email stylesheets and order communications.
+
 </div>

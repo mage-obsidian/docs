@@ -102,7 +102,9 @@ Page Builder escribe **dos** hojas de estilo, y no se parecen en nada. Lo que el
 
 Las dos son inline por construcción, así que una política que prohíbe estilos inline las descarta y la página se renderiza sin diseño, sin nada en consola que lo diga. MageObsidian entrega ambas a la plataforma para que las hashee.
 
-La del fondo necesita un paso más. Page Builder construye su clase con `uniqid()`, así que la hoja es una cadena distinta en cada render y ningún hash sobrevive al siguiente. La clase se sustituye por una derivada de las reglas que contiene — en la hoja y en el elemento que la lleva — antes de entregar nada. Dos renders del mismo contenido producen entonces la misma clase, y el hash describe lo que el navegador recibe.
+La del fondo necesita un paso más. Page Builder construye su clase con `uniqid()`, así que la hoja es una cadena distinta en cada render y ningún hash sobrevive al siguiente. La clase se sustituye por una derivada de las reglas que contiene — en la hoja y en el elemento que la lleva — antes de entregar nada. Dos renders del mismo contenido producen entonces la misma clase, y el hash describe lo que el navegador recibe. `StyleBlock::GENERATED_SELECTOR` acepta los selectores válidos generados por Page Builder —incluidos `[data-element="inner"]`, `[data-appearance="…"]` y combinadores de hijo directo (`> *`)— y rechaza construcciones de inyección CSS (`@import`, `url(javascript:…)`, `expression(` o llaves desbalanceadas).
+
+Los atributos `style="…"` en línea escritos directamente sobre elementos HTML de CMS o Page Builder los procesa `SecureInlineHtml` sin emitir jamás `'unsafe-hashes'` ni `'unsafe-inline'`: analiza el fragmento mediante DOM, normaliza las declaraciones, reemplaza `style="…"` por un atributo determinista `data-mo-style="<hash>"` y agrupa las reglas `[data-mo-style="<hash>"] { … }` en una única etiqueta `<style>` deduplicada y autorizada por un solo hash `sha256-…` en `style-src`.
 
 Un `<style>` que un administrador escribió en un content type HTML se deja exactamente donde estaba. Ampliar la política a texto arbitrario del administrador es decisión del comerciante, no del tema.
 
@@ -222,7 +224,7 @@ Todo widget que el core ofrece a un editor para el catálogo, los informes y las
 |---|---|
 | Lista de productos | La tarjeta del listado, con muestras cuando la tienda las muestra. |
 | Productos nuevos | La tarjeta del listado en una cuadrícula; la plantilla de lista se renderiza como la cuadrícula, y las tres plantillas de barra lateral como una lista compacta de nombres, imágenes o ambos. |
-| Vistos recientemente, comparados recientemente | Una sección que permanece oculta hasta que el comprador tiene historial. Los ids viven en el almacenamiento local del navegador; las tarjetas llegan con una sola petición a `/mageobsidian-catalog/recent/cards`, que renderiza la misma tarjeta sin estilos en línea. |
+| Vistos recientemente, comparados recientemente | Una sección que permanece oculta hasta que el comprador tiene historial. Los ids viven en el almacenamiento local del navegador; las tarjetas llegan con una sola petición a `/mageobsidian-catalog/recent/cards`, que renderiza la misma tarjeta sin estilos en línea y sin cabeceras `Cache-Control: public, max-age` sin variar sobre HTML con precios. |
 | Pedidos y devoluciones | La misma isla de la página de consulta de invitado, visible solo para un visitante que no ha iniciado sesión. |
 | Enlace a página CMS, bloque CMS, enlace a categoría, enlace a producto | Las plantillas de servidor del propio core, que no llevan script. |
 
@@ -281,14 +283,21 @@ chmod +x tailwindcss-linux-x64
 mv tailwindcss-linux-x64 bin/tailwindcss
 ```
 
-Usa `-musl` en Alpine y `-arm64` en ARM. Se puede configurar otra ruta en `mage_obsidian/cms/tailwind_bin`.
+Usa `-musl` en Alpine y `-arm64` en ARM. Se puede configurar otra ruta en `mage_obsidian/cms/tailwind_bin`. `TailwindCli::getBinaryPath()` resuelve el binario mediante `realpath` y exige que resida **estrictamente dentro del directorio raíz de Magento**: los enlaces simbólicos o rutas con `..` que salgan de la raíz se rechazan, y PHP nunca descarga binarios por red. `bin/magento mage-obsidian:frontend:doctor` compara la versión del binario con la versión instalada de `@tailwindcss/oxide` en `vite/` y avisa si difieren.
 
 Como es el compilador de verdad, los valores arbitrarios funcionan: `p-[13px]` y `text-[17px]` compilan igual que `p-4`.
 
-Corre cuando un autor guarda, y un cron cada quince minutos alcanza el contenido que llegó por otra vía —un import, la API REST, un data patch—. `bin/magento mage-obsidian:cms:jit` lo fuerza, y `--show` reporta el estado sin reconstruir.
+### Compilación asíncrona del delta y orígenes de contenido extensibles
+
+Guardar en el admin nunca queda bloqueado esperando a Tailwind CLI:
+
+- **Marca pendiente en `FlagManager` al guardar:** cuando un autor guarda una página o bloque CMS, `Observer\Cms\RegenerateDelta` registra un flag pendiente mediante `FlagManager` de Magento y retorna de inmediato sin lanzar un subproceso síncrono durante la petición HTTP del admin.
+- **Cron por minuto y CLI `--pending`:** una tarea cron por minuto (`* * * * *`) comprueba el flag pendiente, compila el delta a partir de todos los orígenes registrados y limpia el flag solo cuando la compilación termina con éxito. Los operadores y hooks de despliegue pueden drenar deltas pendientes de forma explícita con `bin/magento mage-obsidian:cms:jit --pending` (que termina con `0` sin hacer trabajo si no hay nada pendiente), forzar una reconstrucción completa con `bin/magento mage-obsidian:cms:jit` o consultar el estado sin reconstruir mediante `--show`.
+- **Pool extensible `ContentSourceInterface`:** `mage-obsidian:cms:jit` recolecta fragmentos HTML desde un pool configurable por DI de proveedores `MageObsidian\ModernFrontend\Service\Cms\ContentSourceInterface` (páginas CMS y bloques CMS por defecto). Los módulos de terceros añaden sus propias entidades registrando una implementación en el pool DI de `ContentSourceInterface`.
+- **Extracción endurecida en `ClassCandidates`:** `ClassCandidates` descarta automáticamente tokens que contengan `\` o `::` (referencias a clases PHP) así como las clases estructurales maestras de Page Builder (`pagebuilder-*` y tokens auxiliares de `data-content-type`) para que selectores ajenos nunca contaminen la hoja CSS generada del CMS.
 
 !!! warning "Sin el binario"
-    No se rompe nada: guardar funciona, el storefront sirve lo que produjo el build, y las clases escritas desde entonces simplemente no se aplican. `mage-obsidian:frontend:doctor` lo reporta y nombra las clases que no pudo generar.
+    No se rompe nada: guardar funciona, el storefront sirve lo que produjo el build, y las clases escritas desde entonces simplemente no se aplican. `mage-obsidian:frontend:doctor` lo reporta, avisa ante desviaciones de versión frente a `@tailwindcss/oxide` y nombra las clases que no pudo generar.
 
 ### Excluir contenido
 
@@ -306,7 +315,7 @@ El delta es una hoja de estilos bajo `pub/media`, pero se sirve por un controlad
 
 La config estándar de nginx de Magento manda `expires +1y` para cualquier `.css` bajo `/media/`, así que una URL estable ahí no se podría invalidar en un año — y una versionada pondría un `href` cambiante en el head de todas las páginas, invalidando la FPC entera cada vez que un autor escribe una clase nueva.
 
-Aquí el href no cambia nunca y el trabajo lo hace el **ETag**: un cliente revalida dentro de los cinco minutos y recibe los bytes nuevos apenas cambia el contenido, mientras la caché de páginas queda intacta. El `<link>` se emite sólo mientras hay delta, así que la transición vacío↔no-vacío es lo único que cambia el HTML de una página.
+Aquí el href no cambia nunca y el trabajo lo hace el **ETag**: `Controller\Cms\Css` marca la respuesta como `NotCacheable` ante Full Page Cache / Varnish de Magento (evitando corrupción de `X-Magento-Vary` o cacheo cruzado de CSS entre tiendas), mientras los clientes revalidan de forma condicional con `ETag` y reciben los bytes nuevos apenas cambia el delta, dejando intactas las páginas HTML cacheadas. El `<link>` se emite solo mientras hay delta, así que la transición vacío↔no-vacío es lo único que cambia el HTML de una página.
 
 ---
 

@@ -26,11 +26,18 @@ What that does **not** cover:
 
 - **Commerce-only storefront features** — gift cards, store credit, reward points, gift
   registry, order by SKU, invitations and the rest — have no MageObsidian storefront yet. Run
-  `bin/magento mage-obsidian:frontend:doctor` to see which of them your store has enabled.
-- **Adobe Commerce Cloud** has not been run on a real project. Builds without a database are
-  supported and tested ([next section](#building-without-a-database)); what remains unverified is
-  ece-tools carrying the contract from build to deploy, Node.js on the build image's `PATH`, and
-  the build container's memory.
+  `bin/magento mage-obsidian:frontend:doctor` to inspect the **module coverage matrix**
+  (`native-obsidian`, `covered`, `adopted`, and `uncovered`) for your store. Core packages carry
+  zero Adobe Commerce EE classes; Commerce product types (such as `giftcard`) integrate with
+  Product JSON-LD by registering a `PriceRangeProviderInterface` entry in `di.xml`.
+- **Adobe Commerce Cloud (live infrastructure unverified).** No-DB contract generation,
+  read-only `app/etc/` handling in `RecurringData`, child-theme `web/generated/` isolation, and
+  `MAGE_OBSIDIAN_SKIP_VITE_BUILD=1` deep manifest verification are implemented and automated in
+  the test suite ([Building without a database](#building-without-a-database)), **but this guide
+  has not yet been verified end to end on live Adobe Commerce Cloud infrastructure** — specifically
+  `ece-tools` artifact transfer from build to deploy, Node.js and pnpm on the Cloud build image
+  `PATH`, and Cloud build container memory limits. See the [verified recipe](#verified-recipe) for
+  what has and has not been run, and [roll back a failed deployment](#rollback) if one goes wrong.
 - **Payment gateways.** Only Check / Money order was exercised.
 
 ## Requirements
@@ -76,6 +83,14 @@ bin/magento mage-obsidian:frontend:dev --up
 
 ## Building without a database
 
+!!! warning "Live Adobe Commerce Cloud status"
+    While no-database contract generation (`ConfigManager::generate()`), read-only `app/etc/`
+    tolerance during `setup:upgrade` (`RecurringData`), and fail-fast manifest verification
+    (`ViteOutputVerifier`) are covered by automated tests, the `ece-tools` and `.magento.app.yaml`
+    workflow below remains **unverified on a live Adobe Commerce Cloud environment**. Validate
+    Node.js/pnpm availability, build-to-deploy file transfer, and container memory in an
+    integration branch before promoting to production.
+
 Adobe Commerce Cloud, and any pipeline that builds an artifact and copies it to the server, runs
 `setup:static-content:deploy` in a phase with no database and under a different root path.
 MageObsidian supports that:
@@ -84,22 +99,32 @@ MageObsidian supports that:
   sections: `bin/magento app:config:dump scopes themes`.
 - Node.js 22.13 or later and pnpm must be available in the build phase, and the Vite harness
   installed with `pnpm --prefix vite install --frozen-lockfile`.
-- `setup:static-content:deploy` regenerates the frontend contract from the filesystem before it
-  builds, so a contract committed from another machine is never used. Paths inside the Magento
-  root are written relative to it, so the built tree can be moved.
+- `ConfigManager::generate()` (`mage-obsidian:frontend:config --generate` and
+  `setup:static-content:deploy`) discovers enabled modules and themes directly from
+  `app/etc/config.php` and filesystem descriptors (`ComponentRegistrar`, `theme.xml`, and
+  `etc/mage_obsidian_compatibility.xml`) with zero MySQL queries, failing fast with
+  `CONTRACT_SOURCE_MISSING` if any declared `src` path is missing on disk. Paths inside the
+  Magento root are written relative to it, so the built tree can be moved.
+- During the deploy phase (`setup:upgrade`), if `app/etc/` is mounted read-only and a valid
+  pre-built contract already exists on disk, `RecurringData` logs a warning and continues cleanly;
+  if no valid contract exists, it throws an exception to block an incomplete deploy.
+- Every child theme builds and deploys its own `web/generated/` assets without inheriting parent
+  `web/generated/` bundles.
 
 | Variable | Use |
 |---|---|
-| `MAGE_OBSIDIAN_SKIP_VITE_BUILD=1` | Regenerate the contract but skip the Vite build, when an earlier step already built the themes. Pair it with `MAGE_OBSIDIAN_STRICT_DEPLOY=1`. |
-| `MAGE_OBSIDIAN_STRICT_DEPLOY=1` | Fail the deploy when a theme has no Vite build, instead of reporting it. |
-| `MAGE_OBSIDIAN_BUILD_CONCURRENCY=<n>` | Themes built in parallel. Defaults to one less than the CPU count; lower it when the build container runs out of memory. |
+| `MAGE_OBSIDIAN_SKIP_VITE_BUILD=1` | Skip spawning Vite during `setup:static-content:deploy` when an earlier build step already compiled `web/generated/`, and **unconditionally** run `ViteOutputVerifier` (deep manifest graph check across every entry, import, dynamic import, CSS file, and asset) to fail fast if any output is missing. |
+| `MAGE_OBSIDIAN_STRICT_DEPLOY=1` | Fail standard `setup:static-content:deploy` runs when `ViteOutputVerifier` detects a missing build or SRI hash mismatch instead of logging a warning. |
+| `MAGE_OBSIDIAN_BUILD_CONCURRENCY=<n>` | Themes built in parallel (positive integer `>= 1`; invalid values log a warning and fall back to one less than the CPU count). Lower it when the build container has limited memory. |
 
 **CMS content.** Without a database the build cannot read CMS content, so the themes are built
-with an empty class baseline and every class written in CMS content is generated at runtime. Two
-steps make that work:
+with an empty class baseline and classes written in CMS content are compiled into the CMS delta:
 
-1. Install the Tailwind standalone CLI at `bin/tailwindcss` during the build, in the version the
-   harness uses:
+1. Install the Tailwind standalone CLI at `bin/tailwindcss` (strictly inside the Magento root —
+   `TailwindCli` resolves the binary with `realpath` and rejects any path escaping the Magento
+   root, and PHP never downloads binaries over the network) in the version matching the Vite
+   harness (`frontend:doctor` warns if the Tailwind binary version drifts from
+   `@tailwindcss/oxide`):
 
     ```bash
     V=$(node -p "require('./vite/node_modules/tailwindcss/package.json').version")
@@ -108,7 +133,9 @@ steps make that work:
     ```
 
 2. Run `bin/magento mage-obsidian:cms:jit` in the first phase that has a database, before the
-   store takes traffic: `post_deploy` on Cloud, after `setup:upgrade` in your own pipeline.
+   store takes traffic (`post_deploy` on Cloud, or after `setup:upgrade` in your own pipeline).
+   Subsequent CMS edits in the admin mark a pending flag via `FlagManager` and compile
+   asynchronously via Magento cron (or on demand with `bin/magento mage-obsidian:cms:jit --pending`).
 
 The **CMS baseline** row of `bin/magento mage-obsidian:frontend:doctor` reports each theme's
 baseline.
@@ -137,6 +164,79 @@ hooks:
         php ./vendor/bin/ece-tools run scenario/post-deploy.xml
         php bin/magento mage-obsidian:cms:jit
 ```
+
+## Configure `.magento.env.yaml` { #magento-env-yaml }
+
+`ece-tools` reads `.magento.env.yaml` from the project root. Its static-content variables decide **when** `setup:static-content:deploy` runs, and the MageObsidian Vite build runs inside that command (`DeployViteContentPlugin`, before Magento deploys the files). So the same variables decide when Vite runs. Vite writes to `vite/` and to each theme's `web/generated/`, and on Cloud only the build phase can write to the code tree; the deploy phase is read-only.
+
+| Variable | Stage | Default | With MageObsidian |
+|---|---|---|---|
+| `SCD_ON_BUILD` | none: a mode, not a key | | The name used for generating static content in the build phase, the case `ece-tools` validates as `ScdOnBuild`. It holds when `SCD_ON_DEMAND` and `stage.build.SKIP_SCD` are both off and `app/etc/config.php` is committed with its modules, scopes and themes. **Recommended**: Vite runs once, in the phase that can write. `ece-tools` defines no key called `SCD_ON_BUILD` (checked in version 2002.2.12 and in Adobe's variable reference), so there is nothing to set; MageObsidian's "not writable" error refers to this mode. |
+| `SCD_ON_DEMAND` | `global` | `false` | Skips static content in **both** build and deploy and generates files when a visitor requests them. `setup:static-content:deploy` never runs, so the Vite build never runs and `web/generated/` is missing: every island and stylesheet answers 404. Do not use it for a MageObsidian theme. At most it is a fallback for non-Vite static files, and only after an earlier build step compiled every MageObsidian theme; nothing verifies that output in this mode. |
+| `SKIP_SCD` | `global`, `build`, `deploy` | `false` | `stage.build.SKIP_SCD: true` removes SCD, and the Vite build with it, from the build phase. `stage.deploy.SKIP_SCD: true` is the safe setting once the build phase generated the files: the deploy phase never tries to build Vite on a read-only tree. Pair it with `MAGE_OBSIDIAN_SKIP_VITE_BUILD=1` only when an earlier step already built Vite. |
+| `SCD_MATRIX` | `global`, `build`, `deploy` | `{}` | Lists each theme with the locales to deploy. `ece-tools` first runs one SCD command for every theme **not** in the matrix, in the default locales, then one command per listed theme (`--theme <theme> <locales>`). A theme with an empty value (`"Magento/luma": []`) is left out. Every SCD command that includes a MageObsidian theme runs the Vite build for it, so list the MageObsidian theme with the locales you serve and leave out the themes you do not use, such as Luma. |
+
+A starting point for a store that builds everything in the build phase:
+
+```yaml
+stage:
+  global:
+    SCD_ON_DEMAND: false
+  build:
+    SKIP_SCD: false
+    SCD_MATRIX:
+      MageObsidian/default:
+        language:
+          - en_US
+      Magento/luma: []
+  deploy:
+    SKIP_SCD: true
+```
+
+Use the theme code exactly as **Content → Design → Themes** shows it, and add every locale the store serves. Keep `Magento/backend` out of the exclusions if the project uses the admin.
+
+The two MageObsidian variables from [the table above](#building-without-a-database) are environment variables, not `ece-tools` keys. Set them where the build and deploy hooks can read them, for example in `.magento.app.yaml`:
+
+```yaml
+variables:
+    env:
+        MAGE_OBSIDIAN_STRICT_DEPLOY: "1"
+```
+
+| Setup | Variables | Result |
+|---|---|---|
+| **Recommended.** SCD in the build phase | `stage.build.SKIP_SCD: false`, `stage.deploy.SKIP_SCD: true`, `MAGE_OBSIDIAN_STRICT_DEPLOY=1` | Vite runs inside the build SCD; a missing or broken output fails the deploy instead of logging a warning. |
+| Vite built by an earlier step | The same, plus `MAGE_OBSIDIAN_SKIP_VITE_BUILD=1` | SCD skips spawning Vite and verifies every manifest, chunk and asset of every enabled MageObsidian theme; it fails fast when one is missing. `MAGE_OBSIDIAN_STRICT_DEPLOY=1` is then implied. |
+| SCD skipped in the build phase | `stage.build.SKIP_SCD: true` or `SCD_ON_DEMAND: true` | Not supported for a MageObsidian theme unless an earlier step compiled it. |
+
+Lower `MAGE_OBSIDIAN_BUILD_CONCURRENCY` if the build container runs out of memory, and `MAGE_OBSIDIAN_VITE_BUILD_TIMEOUT` (seconds, `1800` by default, `0` for no limit) bounds a stuck build. See [Environment variables](../reference/env.md).
+
+## Verified recipe { #verified-recipe }
+
+Every row is a run that happened, with its date, its environment and what it covered. Nothing here comes from a live Adobe Commerce Cloud project.
+
+| Date | Environment / version | Scope | Result |
+|---|---|---|---|
+| 2026-10-06 | Adobe Commerce 2.4.9, PHP 8.5, `default` mode (not Cloud) | Storefront walked end to end with the published 4.x packages: home, search, category, product, cart, guest checkout to a placed order, account | ✅ Passed |
+| 2026-10-13 | Adobe Commerce 2.4.9 (not Cloud) | Full end-to-end suite | ✅ 659 tests passed; every failure has a known cause |
+| Not run | Local simulation of the Cloud build phase | No-database contract generation and Vite build with the database stopped | ⏳ Not run |
+| Not run | Adobe Commerce Cloud project with `ece-tools` | Build, transfer, deploy and `post_deploy` with the recipe on this page | ⏳ Not run |
+
+!!! warning "Not verified on live Adobe Commerce Cloud"
+    The `.magento.env.yaml` and `.magento.app.yaml` recipe on this page has **not** been run on a real Adobe Commerce Cloud environment, and the local no-database simulation has not been run. What is covered is the code that supports it: no-database contract generation, read-only `app/etc/` tolerance and the Vite output verifier are tested in the package suites. Run the recipe on an integration branch first. When it runs on Cloud, a dated row with the exact Cloud and `ece-tools` versions and the outcome is added here before this notice is removed.
+
+## Roll back a failed deployment { #rollback }
+
+Do this on the environment that failed, in this order. Never force-push to undo a deploy; add a commit.
+
+1. **Find the failing phase.** `magento-cloud activity:list -e <environment>` shows the last activities and `magento-cloud log -e <environment> deploy` shows the deploy log (use `build` or `post_deploy` for the others). A failed **build** never replaced the running release, so the storefront still serves the previous one: fix the cause and push, and skip to step 6.
+2. **Take a snapshot** before changing anything else, so the data can be restored: `magento-cloud snapshot:create -e <environment>`. A failed deploy may already have run `setup:upgrade`.
+3. **Revert the change that introduced the failure** and push it: `git revert <commit>` for the commit that upgraded MageObsidian or changed `.magento.env.yaml`, `composer.lock`, `vite/package.json` or `vite/pnpm-lock.yaml`, then `git push`. Reverting `composer.lock` and the lockfiles together returns the packages and the Vite harness to the previous versions. Cloud builds and deploys the reverted tree.
+4. **Restore the theme assignment** if it changed. Under **Content → Design → Configuration**, assign the previous theme again to the affected scopes, or revert the commit that changed `app/etc/config.php`. A missing `web/generated/` shows as `404` on `…/vite_generated/…`; the reverted build generates it again.
+5. **Restore the data only if the deploy changed it** and the storefront is still broken after the revert: `magento-cloud snapshot:restore <snapshot-id> -e <environment>`. A configuration value that the upgrade changed, such as `withdraw_incompletable_methods`, needs no restore: set it again with `config:set`.
+6. **Clear the caches and validate.** Run `bin/magento cache:flush` (and purge the CDN for the environment). Then check the home page, a category, a product, the cart and the checkout; `bin/magento mage-obsidian:frontend:doctor` must show no new failure; `var/log/exception.log` must not grow; no asset may answer `404` under `…/vite_generated/…`; and `bin/magento mage-obsidian:frontend:hmr --disable` must have been applied if the page loads from a dev server.
+
+If the same failure repeats, keep the reverted state, reproduce the build locally with `MAGE_OBSIDIAN_SKIP_VITE_BUILD=1` unset and `MAGE_OBSIDIAN_STRICT_DEPLOY=1` set, and fix it on an integration branch before you merge again.
 
 ## Packages that do not apply
 

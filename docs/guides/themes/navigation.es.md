@@ -98,7 +98,7 @@ condiciones, y eso corresponde a un cambio propio:
 
 ## Cómo se verifica
 
-`storefront-verification` recorre el escaparate haciendo clic —portada, un listado desde el menú, una
+La suite de extremo a extremo recorre el escaparate haciendo clic —portada, un listado desde el menú, una
 tarjeta de producto, otro listado, el logo, una búsqueda, el carrito— en escritorio y con un perfil
 Pixel 7, con la CPU limitada a 6×, y graba la pantalla mientras tanto
 (`specs/navigation-continuity.paint.spec.ts`). Cada frame entre un clic y la página terminada se

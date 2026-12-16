@@ -49,17 +49,18 @@ const cartCount = computed(() => customerData.section('cart')?.summary_count ?? 
 </template>
 ```
 
-It is **read-mostly**: Magento's native `customer-data.js` stays the owner of the canonical store (`localStorage['mage-cache-storage']`) and the `/customer/section/load/` endpoint. The bridge reads that cache, re-syncs when Magento broadcasts an update, and exposes `reload()` for an explicit refresh — so it never breaks Full Page Cache.
+It is **read-mostly**: MageObsidian's section runtime (`section-store.ts` / `sectionStoreCore.ts`) reads and updates Magento's canonical browser cache (`localStorage['mage-cache-storage']`) and `/customer/section/load/` endpoint while keeping Full Page Cache intact.
 
 | Member | Purpose |
 |---|---|
 | `sections` | Reactive map of all sections. |
 | `section(name)` | A single section, or `null`. |
-| `sync()` | Re-read the canonical store (called automatically on Magento updates). |
-| `reload(names = [], { force })` | Fetch sections from `/customer/section/load/` and merge. |
+| `sync()` | Re-read the canonical store (called automatically on storage and lifecycle updates). |
+| `reload(names = [], { force })` | Fetch sections from `<store().baseUrl>customer/section/load/` and merge. |
 | `patch(name, partial)` | Merge a partial section into the reactive map, in memory only. |
 | `snapshot()` | The current map, to go back to. |
 | `restore(snapshot)` | Put it back. |
+| `registerRequestDecorator(fn)` | Register `(init, url) => RequestInit \| void` on section-load fetches to add headers or options without monkey-patching `window.fetch`. |
 
 ## Projecting a change before the server confirms it
 
@@ -78,9 +79,15 @@ if (!(await addToCart()).ok) {
 
 A flow that reloads the section afterwards needs no rollback at all — the reload overwrites the projection with the truth. See [Optimistic UI & Motion](optimistic-ui.md) for the full pattern and the admin flag that governs it.
 
-## How it stays FPC-safe
+## How it stays FPC-safe and race-free
 
-Magento serves cached pages and loads private content client-side after render (via `/customer/section/load/`, a never-cached endpoint), so per-user data is never baked into the cached HTML. The bridge observes that flow instead of fighting it: it reads `mage-cache-storage`, subscribes to Magento's update broadcasts, and only the explicit `reload()` ever hits the network.
+Magento serves cached HTML pages and hydrates private content client-side via `customer/section/load/`. MageObsidian hardens both ends of that lifecycle so anonymous traffic never spawns stray sessions and active shoppers never hit cookie or multi-tab races:
+
+- **Cookieless GET guard (`SessionStartChecker`):** on MageObsidian store views, an `afterCheck` plugin on `Magento\Framework\Session\SessionStartChecker` returns `false` for `GET` and `HEAD` requests to `customer/section/load` that carry neither the PHP session cookie nor `persistent_shopping_cart`. Cold anonymous requests never open a fresh PHP session or emit a racing `Set-Cookie` header.
+- **Cold-visitor skip, `store().baseUrl`, and `requiredSections`:** when the `private_content_version` cookie is absent and `requiredSections` is empty, both head prefetch and `hydrate()` skip calling `customer/section/load`. When a fetch runs, its URL resolves against `store().baseUrl` (`SiteConfig` v2) so subdirectory store views (such as `/es/`) hit `/es/customer/section/load/`. Modules that genuinely require an initial fetch without a prior version cookie declare `requiredSections` in `SectionStoreConfig`, and integrations attach headers through `registerRequestDecorator(fn)` instead of patching `window.fetch`.
+- **Race-free `mage-cache-sessid` re-arming and `cookie_domain`:** on both full `hydrate()` and direct partial `reload(names)` calls (such as `customerData.reload(['obsidian-checkout'])`), `section-store.ts` re-arms `mage-cache-sessid` **strictly before** calling `writeStorage()` and before emitting `SectionReloadAfter`, inheriting `web/cookie/cookie_domain` from `SiteConfig` rather than hardcoding `domain: ''`. Listeners reacting to `SectionReloadAfter` always observe an armed session cookie instead of tripping a spurious session wipe.
+- **Cold-start checkout freshness and cross-tab sync:** per-section freshness tracking allows a direct `reload(['obsidian-checkout'])` on a cold tab to hydrate `Checkout.vue` immediately without deadlocking behind global `isStale()`. Across browser tabs, the `storage` listener monitors `storageKey`, `versionKey`, and `storageKeys.session`, invalidating stale tab-scoped `sessionStorage['obsidian-checkout']` whenever another tab mutates the cart or renews the session marker.
+- **Clean `cart` section payload:** legacy Luma `extra_actions` HTML is stripped from the `cart` section under MageObsidian themes.
 
 ## Next Steps
 

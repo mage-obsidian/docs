@@ -32,7 +32,7 @@ Los paquetes del storefront no usan `v-html` en ningún lado, y un test de su CI
 | Bloques | `p`, `div`, `h1`–`h6`, `ul`, `ol`, `li`, `dl`, `dt`, `dd`, `blockquote`, `pre`, `hr` |
 | Tablas | `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `caption`, `colgroup`, `col` |
 
-En cualquiera de esas etiquetas se conservan estos atributos: `title`, `aria-label`, `hidden`, `role`, `lang`, `dir`, `class` y todos los `data-*`. Algunas etiquetas conservan unos pocos más:
+En cualquiera de esas etiquetas se conservan estos atributos: `title`, `hidden`, `role`, `lang`, `dir`, `class`, `data-price-type` (y todos los `data-*`), además de los atributos ARIA accesibles de estado, región viva y relación: `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-live`, `aria-hidden`, `aria-atomic`, `aria-current` y `aria-sort`. Algunas etiquetas conservan unos pocos más:
 
 | Etiqueta | Atributo | Se conserva si |
 |---|---|---|
@@ -43,7 +43,8 @@ En cualquiera de esas etiquetas se conservan estos atributos: `title`, `aria-lab
 | `li` | `value` | es un número entero |
 | `ol` | `start`, `reversed` | `start` es un entero, también negativo |
 | `td`, `th` | `colspan`, `rowspan` | entre 1 y 1000, y entre 1 y 65534 |
-| `col` | `span` | entre 1 y 1000 |
+| `th` | `scope`, `headers` | asociaciones accesibles de cabeceras de tabla (`col`, `row`, `colgroup`, `rowgroup` / tokens de celdas cabecera) |
+| `colgroup`, `col` | `span` | entre 1 y 1000 |
 
 ### Enlaces
 
@@ -61,6 +62,30 @@ Un enlace a otro origen recibe `noopener` y `noreferrer` en su `rel`, tenga el `
 - **Cualquier otro atributo** se descarta, y `id`, `name` y `style` siempre: los dos primeros pueden pisar globales de los que depende la página, y los estilos en línea pueden reacomodarla. Los manejadores de eventos como `onclick` nunca sobreviven.
 
 El contenido del comerciante que usaba imágenes, estilos en línea o ids los pierde, y hay que ajustarlo a la lista.
+
+---
+
+## Perfiles de Sanitización Extensibles { #custom-profiles }
+
+Cuando un módulo necesita etiquetas o atributos opt-in adicionales para una superficie específica sin relajar la política global por defecto, registra un perfil con nombre mediante `registerSafeHtmlProfile(name, policyExtension)` desde `MageObsidian_ModernFrontend::js/safe-html`:
+
+```ts
+import { registerSafeHtmlProfile } from 'MageObsidian_ModernFrontend::js/safe-html';
+
+registerSafeHtmlProfile('catalog-specs', {
+    extraAttributes: {
+        abbr: ['data-unit'],
+    },
+});
+```
+
+```vue
+<template>
+    <div v-html-safe:catalog-specs="product.specTableHtml"></div>
+</template>
+```
+
+Los perfiles con nombre se aplican **únicamente** en los puntos de uso que indican el argumento del perfil (`v-html-safe:<perfil>`), manteniendo intacta la línea base de `v-html-safe`. Todos los perfiles siguen aplicando el parseo en documento inerte y rechazan `<script>`, manejadores `on*` y esquemas de URL inseguros (`javascript:`, `data:`).
 
 ---
 

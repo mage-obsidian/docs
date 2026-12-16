@@ -8,7 +8,7 @@ PHP and the build engine never call each other. They share two things: the compa
 
 ## `etc/mage_obsidian_compatibility.xml`
 
-A module or theme takes part in the frontend build only if it ships this file. `bin/magento mage-obsidian:frontend:config --generate` scans the enabled modules and themes for it.
+A module or theme takes part in the frontend build only if it ships this file. `bin/magento mage-obsidian:frontend:config --generate` discovers enabled modules from `app/etc/config.php` and resolves module and theme directories directly from the filesystem (`ComponentRegistrar`, `theme.xml` and `etc/mage_obsidian_compatibility.xml`) without opening a MySQL connection.
 
 === "Module"
 
@@ -19,6 +19,11 @@ A module or theme takes part in the frontend build only if it ships this file. `
         <features>
             <compatibility>true</compatibility>
         </features>
+        <covers>
+            <module name="Magento_Catalog"/>
+        </covers>
+        <adopts module="Magento_CmsUrlRewrite"/>
+        <csp handle="catalog_product_view"/>
     </config>
     ```
 
@@ -36,19 +41,31 @@ A module or theme takes part in the frontend build only if it ships this file. `
 
 The file is validated against an XSD that ships with `MageObsidian_ModernFrontend` under `etc/xsd/`:
 
-| Schema | Used for | Elements under `<features>` |
+| Schema | Used for | Supported elements |
 |---|---|---|
-| `mage_obsidian_compatibility.xsd` | Modules | `compatibility` (boolean, required) and `universal` (boolean, optional). |
-| `mage_obsidian_theme_compatibility.xsd` | Themes | `compatibility` (boolean, required). |
+| `mage_obsidian_compatibility.xsd` | Modules | `<features>` (`compatibility` required, `universal` optional), plus optional `<covers>`, `<adopts>` and `<csp>`. |
+| `mage_obsidian_theme_compatibility.xsd` | Themes | `<features>` (`compatibility` required). |
 
 | Element | Effect |
 |---|---|
-| `compatibility` | Must be present. A module or theme with `false` is left out of the contract. |
-| `universal` | Modules only. With `true`, the module's layout is collected even under themes that are not MageObsidian themes. It is written to the contract as `"universal": true`. |
+| `features/compatibility` | Must be present. A module or theme with `false` is left out of the contract. |
+| `features/universal` | Modules only. With `true`, the module's layout is collected even under themes that are not MageObsidian themes. Written to the contract as `"universal": true`. |
+| `covers/module[@name]` | Modules only (optional, repeatable). Declares one or more Magento or third-party modules that this MageObsidian module supersedes on the storefront. Surfaced as `covered` in `bin/magento mage-obsidian:frontend:doctor`. |
+| `adopts[@module]` | Modules only (optional, repeatable). Declares a native Magento module adopted directly under MageObsidian themes without a wrapper module. Adopted modules must operate without RequireJS (`requirejs-config.js`, `define(` or `x-magento-init`). Surfaced as `adopted` in `frontend:doctor`. |
+| `csp[@handle]` | Modules only (optional, repeatable). Associates declarative handle-scoped Content Security Policy metadata with a layout handle; see [Content Security Policy](../guides/features/content-security-policy.md). |
 
 ## `app/etc/mage_obsidian_frontend_modules.json`
 
-`bin/magento mage-obsidian:frontend:config --generate` writes this file, together with a `.php` copy of its first four keys, and validates it against a JSON schema before writing. The build engine resolves it relative to the Vite working directory, at `../app/etc/mage_obsidian_frontend_modules.json`.
+`bin/magento mage-obsidian:frontend:config --generate` (`ConfigManager::generate()`) writes this file, together with a `.php` copy of its first four keys, and validates it against a JSON schema before writing. The build engine resolves it relative to the Vite working directory, at `../app/etc/mage_obsidian_frontend_modules.json`.
+
+### No-DB generation and read-only deploys { #no-db-generation }
+
+Contract generation never queries MySQL:
+
+- **Enabled modules** come exclusively from `app/etc/config.php` (`modules` entries set to `1`). A module disabled in `app/etc/config.php` (`0`) is excluded even when its files remain in `vendor/` or `app/code/`.
+- **Themes and inheritance chains** are discovered on disk via `ComponentRegistrar` and each theme's `theme.xml` (`<parent>`) and `etc/mage_obsidian_compatibility.xml`.
+- **Source path verification:** before writing the contract, PHP verifies that every emitted module and theme `src` directory exists on disk. If any `src` path is missing, generation aborts with error code `CONTRACT_SOURCE_MISSING`.
+- **Read-only `app/etc/` during `setup:upgrade`:** `RecurringData::install()` attempts to refresh the contract on `setup:upgrade`. When `app/etc/` is read-only (as in immutable deploy containers) and a valid pre-built contract already exists on disk, `RecurringData` logs a warning and continues cleanly. If `app/etc/` is read-only and no valid contract exists, it throws an exception so deployment fails loudly instead of serving an unconfigured storefront.
 
 Current schema version: **`1.2.0`** (`ConfigInterface::SCHEMA_VERSION`).
 
@@ -105,5 +122,64 @@ When the build starts, the engine reads the file and refuses to continue if any 
 | `schema_version` is one the engine understands. This engine accepts `1.0.0`, `1.1.0` and `1.2.0`. | `Schema version mismatch: this build engine supports "1.0.0", "1.1.0", "1.2.0" but the contract is "…".` |
 | Every top-level key in the table above is present. | `Missing required key "…".` |
 | Theme inheritance ends: no theme is its own ancestor. | `Theme inheritance is cyclic: A -> B -> A.` |
+| Every `src` directory under `modules` and `themes` exists on disk. | Fails fast with error code `CONTRACT_SOURCE_MISSING`, naming the missing `src` path and owning module or theme. |
 
 Regenerate the file whenever a module or theme is enabled, disabled or moved. `bin/magento mage-obsidian:frontend:doctor` reports a contract that has drifted from the store's enabled modules and themes.
+
+## `SiteConfig` v2 (`#mage-obsidian-site-config`) { #siteconfig-v2 }
+
+On every storefront response under a MageObsidian theme, `MageObsidian\Storefront\ViewModel\SiteConfig` renders the store context inside a non-executable JSON data block:
+
+```html
+<script id="mage-obsidian-site-config" type="application/json">
+{
+    "version": 2,
+    "cookie": {
+        "domain": ".store.example",
+        "path": "/",
+        "lifetime": 3600,
+        "secure": true,
+        "sameSite": "lax"
+    },
+    "websiteId": 1,
+    "storeId": 1,
+    "storeCode": "default",
+    "baseUrl": "https://store.example/",
+    "locale": "en_US",
+    "currency": {
+        "code": "USD",
+        "precision": 2,
+        "decimalSymbol": ".",
+        "groupSymbol": ",",
+        "groupLength": 3,
+        "pattern": "$%s"
+    },
+    "noCookiesUrl": "https://store.example/cookie/index/noCookies/"
+}
+</script>
+```
+
+Because the browser never executes `type="application/json"` elements, `SiteConfig` v2 requires **zero Content Security Policy hashes** and exposes **zero `window.*` globals**.
+
+| Key | Type | Source / notes |
+|---|---|---|
+| `version` | number | Schema version of the block: `2`. |
+| `cookie` | object | Session cookie attributes (`domain`, `path`, `lifetime`, `secure`, `sameSite`). |
+| `websiteId` | number | Active Magento website ID. |
+| `storeId` | number | Active Magento store view ID. |
+| `storeCode` | string | Active Magento store view code. |
+| `baseUrl` | string | Store base URL (`Store::getBaseUrl()`). |
+| `locale` | string | Active locale code from `Magento\Framework\Locale\ResolverInterface`. |
+| `currency` | object | `code`, `precision`, `decimalSymbol`, `groupSymbol`, `groupLength` and `pattern`, populated directly from `Magento\Framework\Locale\FormatInterface::getPriceFormat()`. |
+| `noCookiesUrl` | string | Fallback URL used when browser cookies are disabled (`cookie/index/noCookies`). |
+
+Frontend modules read this payload through `store()` from `mage-obsidian/runtime/store.ts`, which decodes `v2` (and normalizes legacy `v1` payloads during gradual upgrades) using `strictShape()`; see [Passing data to islands](../guides/vue/passing-data.md#store-context-store-and-resetstore).
+
+## Obsidian layout handles (`mage_obsidian_*`) { #obsidian-layout-handles }
+
+On `layout_load_before`, `MageObsidian\ModernFrontend\Observer\AddObsidianLayoutHandles` checks `ObsidianThemeDetector::isActive()`. When the active store view uses a MageObsidian theme, it appends up to two handles to the layout update:
+
+1. `mage_obsidian_default`
+2. `mage_obsidian_<full_action_name>` (whenever `full_action_name` is non-empty, for example `mage_obsidian_catalog_product_view`)
+
+On non-Obsidian store views (such as `Magento/luma`), the observer returns without modifying the layout.

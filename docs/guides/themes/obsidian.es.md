@@ -375,6 +375,18 @@ viene expuesto).
 
 ---
 
+## Header, footer y compuertas de funcionalidades { #gates }
+
+!!! info "Novedad en 4.5"
+    El tema `default` pregunta al storefront si una funcionalidad existe en lugar de darla por supuesta.
+
+- **Compuertas de funcionalidades.** `header.twig`, `mobile-menu.twig`, las tarjetas de producto y los formularios de cuenta llaman a `feature('wishlist')`, `feature('compare')`, `feature('registration')` y al resto de claves, de modo que un enlace nunca apunta a un módulo desactivado o apagado en la configuración. Consulta [Puntos de extensión](../modules/extension-points.md#feature-availability).
+- **Columna "More" del footer.** Los enlaces y listas que otros módulos aportan a la columna (renderizada con `getChildHtmlWithExclusions`) reciben el layout apilado del tema (`flex flex-col gap-2`), los colores de texto del footer (`text-on-obsidian-soft`, `hover:text-on-obsidian`), el mismo tamaño de fuente que las demás columnas y un contorno `:focus-visible` visible, de modo que un enlace aportado se ve nativo.
+- **Footer del minicarrito.** El cajón renderiza las contribuciones registradas en `footer`; consulta [Footer del minicarrito](../modules/extension-points.md#mini-cart-footer).
+- **Disparador de la cuenta.** El header reserva la caja del disparador para ambos estados de autenticación, así que iniciar o cerrar sesión no mueve la página; consulta [Comportamiento de accesibilidad que debes conservar](components.md#accessibility).
+
+---
+
 ## Qué incluye (paridad con Luma)
 
 El tema cubre la misma superficie de storefront que Luma, reconstruida en Twig + Vue:

@@ -48,10 +48,14 @@ Two entries are blocked. Neither is a missing feature nobody has looked at; each
 | 2 | Settings with no storefront form | reCAPTCHA for PayPal Payflow Pro, which the checkout does not offer, and for resending the confirmation, which core guards only through its API. |
 | 7 | Single replacements | Product gallery route, the core checkout page layout, a cart handle the platform does not route, a handle no core controller loads, a Page Builder category description template, the review list endpoint, and the first uncacheable search, which is core behaviour. |
 
+## Swagger UI (`/swagger`) { #swagger-ui }
+
+`/swagger` (`Magento_Swagger`) is Magento's developer API explorer, served only outside `production` mode with its own standalone Swagger UI JavaScript and CSS bundle. It is intentionally outside the MageObsidian storefront theme layer — neither wrapped by a compatibility module nor adopted via `<adopts>` into the Vue/Vite pipeline. In development environments it continues to render Magento's standalone Swagger UI; in `production` mode Magento disables the route natively.
+
 ## Payment gateways
 
 No commercial payment gateway has been verified. The extension point is: a payment method can render its own interface inside the checkout, ask for its own fields and hand the shopper over to a gateway and back, and that mechanism is exercised by a purpose-built probe method. A real gateway needs its own verification.
 
 ## Adobe Commerce
 
-Adobe Commerce is detected and inventoried by `mage-obsidian:frontend:doctor`, which reports which Commerce-only storefront families a store has enabled. It is not in the compatibility matrix. The full end-to-end verification suite runs on Adobe Commerce 2.4.9 (659 tests passed on 2026-10-13, every failure with a known cause); Adobe Commerce Cloud, payment gateways and Commerce-only features are unverified. See [Adobe Commerce](../getting-started/adobe-commerce.md).
+Adobe Commerce is detected and inventoried by `mage-obsidian:frontend:doctor`, which prints the **storefront module coverage matrix** (`native-obsidian`, `covered`, `adopted`, and `uncovered`) and reports which Commerce-only storefront families a store has enabled. It is not in the compatibility matrix. The full end-to-end verification suite runs on Adobe Commerce 2.4.9 (659 tests passed on 2026-10-13, every failure with a known cause); live Adobe Commerce Cloud infrastructure, payment gateways and Commerce-only features are unverified. See [Adobe Commerce](../getting-started/adobe-commerce.md).

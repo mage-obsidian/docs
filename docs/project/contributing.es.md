@@ -41,10 +41,26 @@ En los monorepos `framework` y `storefront`:
 vendor/bin/phpunit
 ```
 
+Para ejecutar las suites de `storefront` contra un checkout local de `framework`, define `MAGE_OBSIDIAN_FRAMEWORK_DIR` con su ruta (por defecto `../framework`).
+
 En `packages/js-package-utils`:
 
 ```bash
 npm test
+```
+
+Para el build de fixture del harness de Vite (instala desde el `pnpm-lock.yaml` bloqueado y compila dos temas en paralelo sin Magento):
+
+```bash
+node tools/fixture-build.mjs
+node --test tools/tests/fixture-build.test.mjs
+```
+
+En `theme-default` (también obligatorio en CI en cada push y pull request):
+
+```bash
+pnpm install --frozen-lockfile
+pnpm test
 ```
 
 En este repositorio de documentación:
@@ -53,6 +69,42 @@ En este repositorio de documentación:
 pytest scripts/tests
 mkdocs build --strict
 ```
+
+---
+
+## Auditorías de cadena de suministro { #supply-chain-audits }
+
+Los workflows de CI en `framework`, `storefront` y `theme-default` ejecutan auditorías de dependencias sobre los lockfiles:
+
+```bash
+composer audit --locked
+pnpm audit --prod
+```
+
+Las excepciones temporales para avisos de terceros que todavía no cuentan con parche se registran en `.github/audit-exceptions.json` dentro de cada repositorio:
+
+```json
+{
+    "composer": [
+        {
+            "advisory": "PKSA-xxxx-xxxx-xxxx",
+            "package": "vendor/package",
+            "reason": "Upstream fix scheduled; code path unused in MageObsidian.",
+            "expiresAt": "2027-01-15"
+        }
+    ],
+    "pnpm": [
+        {
+            "advisory": "GHSA-xxxx-xxxx-xxxx",
+            "package": "example-pkg",
+            "reason": "Transitive CLI dependency not shipped to storefronts.",
+            "expiresAt": "2027-01-15"
+        }
+    ]
+}
+```
+
+Cada entrada exige un `reason` no vacío y una fecha ISO `expiresAt` (`YYYY-MM-DD`, acotada en el tiempo — habitualmente 30 días o menos). El runner de auditoría en CI falla de inmediato si falta `reason`, si `expiresAt` es anterior o igual a la fecha UTC actual o si Composer o pnpm informan un aviso sin excepción vigente.
 
 ---
 

@@ -32,9 +32,27 @@ milestones:
   - date: "2026-10-13"
     version: "4.1.0"
     link: "../changelog/#framework-410-2026-10-13"
-    now: true
+    now: false
     en: {title: "4.1: Luma parity complete", text: "Every Luma screen the parity register tracks is covered by a test or resolved, with none left open. Also Subresource Integrity on payment pages, forms that follow the store configuration and in-store pickup, and the full verification suite running on Open Source, Mage-OS and Adobe Commerce."}
     es: {title: "4.1: paridad con Luma completa", text: "Cada pantalla de Luma que sigue el registro de paridad está cubierta por una prueba o resuelta, sin ninguna abierta. Además, Subresource Integrity en las páginas de pago, formularios que siguen la configuración de la tienda, retiro en tienda y la suite de verificación completa corriendo sobre Open Source, Mage-OS y Adobe Commerce."}
+  - date: "2026-11-02"
+    version: "4.3.0"
+    link: "../changelog/#4-3-0"
+    now: false
+    en: {title: "Enforcing Content Security Policy", text: "Under a MageObsidian theme the Content Security Policy enforces by default, with a recommended policy that allows no inline script and no eval, and inline scripts authorized by hash on cacheable pages."}
+    es: {title: "Content Security Policy en modo enforce", text: "Bajo un tema de MageObsidian la Content Security Policy se aplica por defecto, con una política recomendada que no permite scripts en línea ni eval, y scripts en línea autorizados por hash en las páginas cacheables."}
+  - date: "2026-12-12"
+    version: "4.4.0"
+    link: "../changelog/#4-4-0"
+    now: false
+    en: {title: "4.4: a security-focused minor", text: "Framework 4.4.0, storefront 4.4.0 and theme-default 4.3.0: HMR behind its own ACL, private sections that expire with the session, a closed allowlist for safe HTML, GraphQL CSRF protection and complete en_US and es_ES dictionaries. Framework 4.4.1 and 4.4.2 followed the same day."}
+    es: {title: "4.4: una versión menor centrada en seguridad", text: "Framework 4.4.0, storefront 4.4.0 y theme-default 4.3.0: HMR detrás de su propia ACL, secciones privadas que caducan con la sesión, una lista cerrada para HTML seguro, protección CSRF en GraphQL y diccionarios en_US y es_ES completos. Framework 4.4.1 y 4.4.2 siguieron el mismo día."}
+  - date: "2026-12-15"
+    version: "4.5.0"
+    link: "../changelog/#4-5-0"
+    now: true
+    en: {title: "4.5: open checkout, analytics and emails", text: "A payment contract for gateways, checkout extension points, vendor-neutral analytics events, styled order emails and in-store pickup without a personal address, plus fixes to prices, dates and sessions."}
+    es: {title: "4.5: checkout abierto, analítica y correos", text: "Un contrato de pagos para pasarelas, puntos de extensión del checkout, eventos de analítica neutrales, correos de pedido con estilo y retiro en tienda sin dirección personal, además de correcciones en precios, fechas y sesiones."}
   - date: null
     version: null
     link: null
@@ -46,8 +64,8 @@ lanes:
   - key: now
     items:
       - progress: 100
-        measure_en: "6 of 6 platforms verified (2026-10-06)"
-        measure_es: "6 de 6 plataformas verificadas (2026-10-06)"
+        measure_en: "6 of 6 platforms verified (2026-10-25)"
+        measure_es: "6 de 6 plataformas verificadas (2026-10-25)"
         en: {title: "Compatibility table", text: "Magento Open Source and Mage-OS 2.4.7 to 2.4.9, installed from Packagist and checked by the matrix run."}
         es: {title: "Tabla de compatibilidad", text: "Magento Open Source y Mage-OS 2.4.7 a 2.4.9, instalados desde Packagist y comprobados por la ejecución de la matriz."}
   - key: next
@@ -55,13 +73,13 @@ lanes:
       - progress: null
         measure_en: null
         measure_es: null
-        en: {title: "Adobe Commerce", text: "The full verification suite runs on Adobe Commerce 2.4.9: 659 tests passed on 2026-10-13, and every failure has a known cause. Still to do: the compatibility matrix, Cloud, payment gateways and Commerce-only features."}
-        es: {title: "Adobe Commerce", text: "La suite de verificación completa corre sobre Adobe Commerce 2.4.9: 659 pruebas aprobadas el 2026-10-13, y cada fallo tiene una causa conocida. Pendiente: la matriz de compatibilidad, Cloud, pasarelas de pago y funciones exclusivas de Commerce."}
+        en: {title: "Adobe Commerce", text: "The full verification suite runs on Adobe Commerce 2.4.9: 659 tests passed on 2026-10-13, and every failure has a known cause. Still to do: the compatibility matrix, a run of the documented Adobe Commerce Cloud recipe on a live project (none has run yet), payment gateways and Commerce-only features."}
+        es: {title: "Adobe Commerce", text: "La suite de verificación completa corre sobre Adobe Commerce 2.4.9: 659 pruebas aprobadas el 2026-10-13, y cada fallo tiene una causa conocida. Pendiente: la matriz de compatibilidad, una ejecución de la receta documentada para Adobe Commerce Cloud en un proyecto real (todavía no se ha hecho ninguna), pasarelas de pago y funciones exclusivas de Commerce."}
       - progress: null
         measure_en: null
         measure_es: null
-        en: {title: "A commercial payment gateway", text: "Verifying a real gateway through the payment extension point, which today is exercised only by a purpose-built probe."}
-        es: {title: "Una pasarela de pago comercial", text: "Verificar una pasarela real a través del punto de extensión de pagos, que hoy solo se ejercita con una sonda construida para ello."}
+        en: {title: "A commercial payment gateway", text: "Verifying a real gateway through the payment extension point, which today is exercised only by a purpose-built probe. A gateway counts as verified when one complete order passes in the provider sandbox, with every provider workaround kept inside the adapter package."}
+        es: {title: "Una pasarela de pago comercial", text: "Verificar una pasarela real a través del punto de extensión de pagos, que hoy solo se ejercita con una sonda construida para ello. Una pasarela cuenta como verificada cuando un pedido completo pasa en el sandbox del proveedor, con cada workaround del proveedor dentro del paquete del adaptador."}
   - key: later
     items:
       - progress: null

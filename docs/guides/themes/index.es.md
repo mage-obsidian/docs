@@ -11,4 +11,6 @@ Todo sobre cómo crear y configurar un tema de MageObsidian.
 - **[Scripts y componentes](components.md)** — dónde viven los scripts y componentes Vue del tema.
 - **[Continuidad de navegación](navigation.md)** — mantén estable la estructura de la página entre navegaciones.
 
+- **[Correos transaccionales](emails.md)** — hojas de estilo de correo basadas en tokens y comunicaciones del pedido.
+
 </div>

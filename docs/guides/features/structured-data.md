@@ -31,7 +31,21 @@ Beyond `name`, `sku`, `description`, `image`, `price`, `priceCurrency` and `avai
 | `url`, `@id` | the product page, and the anchor the WebPage's `mainEntity` points at |
 | `priceValidUntil` | see the warning below |
 
-**Configurable, grouped and bundle products emit an `AggregateOffer`** with `lowPrice` and `highPrice` when the variants span a price range, instead of a single `Offer` carrying one final price that may not match what the shopper — and Google — see on the page. When the range collapses to a single value, it stays a plain `Offer`.
+**Configurable, grouped and bundle products emit an `AggregateOffer`** with `lowPrice` and `highPrice` when the variants span a price range, instead of a single `Offer` carrying one final price that may not match what the shopper — and Google — see on the page. When the range collapses to a single value, it stays a plain `Offer`. Whenever the resolved price is `<= 0` or product price display is hidden (`canShowPrice === false`), `ProductBuilder` omits the `offers` property entirely rather than outputting an invalid zero-price offer.
+
+#### Extensible price ranges (`PriceRangeProviderInterface`)
+
+`ProductBuilder` resolves prices and ranges through `MageObsidian\ModernFrontend\Model\SchemaOrg\PriceRangeProviderInterface`, configured as a DI map keyed by product `type_id` (`simple`, `virtual`, `downloadable`, `configurable`, `bundle`, and `grouped`, with a default fallback). Core packages contain **zero Adobe Commerce EE classes**; Adobe Commerce or third-party product types (such as `giftcard`) plug into Product JSON-LD by registering their `type_id` provider in `di.xml`:
+
+```xml
+<type name="MageObsidian\ModernFrontend\Model\SchemaOrg\Builder\ProductBuilder">
+    <arguments>
+        <argument name="priceRangeProviders" xsi:type="array">
+            <item name="giftcard" xsi:type="object">Acme\GiftCard\Model\SchemaOrg\GiftCardPriceRangeProvider</item>
+        </argument>
+    </arguments>
+</type>
+```
 
 ### Ratings and reviews
 
@@ -123,6 +137,7 @@ In **phtml**, reach the `SchemaOrg` ViewModel through a layout argument:
 ## How it works
 
 - **Pure builders** (`Organization`, `WebSite`, `WebPage`, `BreadcrumbList`, `Product`) turn plain data into schema.org arrays, omitting empty fields so the output is never invalid.
+- A **DOM-tolerant text extractor** strips HTML markup without naive `<` regex shortcuts, so raw less-than comparisons in product or page copy (for example `Weight < 500g and width < 20cm`) remain intact instead of truncating the JSON-LD `description`.
 - A **renderer** serializes a node into a `<script type="application/ld+json">` tag with escaping that prevents an embedded `</script>` from breaking out.
 - A **provider** collects the current page's data from Magento (product, breadcrumbs, store, logo, dates) and feeds the builders; a runtime block emits the result. Other modules extend the graph by plugging into that provider rather than emitting nodes of their own — which is how the rating reaches the Product node.
 

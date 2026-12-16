@@ -119,13 +119,13 @@ La imagen social de respaldo debería ser de 1200×630 o mayor.
 
 ## Meta description
 
-Magento repite la descripción por defecto de la tienda en cada página que no tiene una propia. Con el fallback activado, el módulo la reemplaza por algo referido a la página real:
+Magento deja en blanco la meta description o repite la descripción por defecto de la tienda en cada página que no tiene una propia. Con el fallback activado, `MageObsidian\Storefront\Model\Seo\MetaDescription` reemplaza los valores vacíos o repetidos del valor por defecto por un resumen derivado de la página real:
 
-1. gana la meta description propia de la entidad;
-2. si no la hay, se resume su contenido: se quita el HTML (`<script>` y `<style>` con su contenido, y también las directivas `{{...}}` de Page Builder), se colapsan los espacios y se corta en un borde de palabra alrededor de los 160 caracteres;
-3. si la página ya trae algo específico —otra extensión, un handle de layout—, no se toca.
+1. gana siempre la `meta_description` explícita de la entidad;
+2. si no la hay —incluidas las páginas CMS guardadas con `meta_description` en blanco—, se resume el contenido en texto plano: se quita el HTML (`<script>` y `<style>` con su contenido, además de las directivas `{{...}}` de Page Builder, con extracción tolerante a DOM para que signos `<` sueltos no trunquen el texto), se normalizan los espacios y se corta en un borde de palabra alrededor de los 160 caracteres;
+3. si la página ya trae una descripción específica puesta por otra extensión o un handle de layout, no se toca.
 
-El módulo solo interviene cuando la página está **repitiendo el valor por defecto de la tienda**, y la comparación se hace sobre el texto normalizado, así que el escapeo HTML que aplica `setMetadata()` no la invalida.
+El fallback interviene siempre que la meta description de la página esté **vacía o repitiendo el valor por defecto de la tienda**, comparando sobre el texto normalizado para que el escapeo HTML que aplica `setMetadata()` no la invalide.
 
 | Ajuste | Ruta | Valor por defecto |
 |---|---|---|
@@ -176,7 +176,7 @@ Cache-Control: max-age=86400, public
 Detalles que conviene conocer:
 
 - El media type es `application/manifest+json`, no `application/json`.
-- Es cacheable por un día para el navegador, la CDN y Varnish. El full page cache de Magento no lo alcanza —solo cubre resultados `Result\Page`—, así que aquí el mecanismo son las cabeceras HTTP.
+- Es cacheable por un día para el navegador, la CDN y Varnish, e incluye etiquetas de identidad de caché de Magento para que los cambios de configuración invaliden con limpieza las cachés de borde y de página completa.
 - `icons` aparece en cuanto haya un logo o un favicon configurado; sin ninguno de los dos, la propiedad se omite en lugar de emitirse vacía.
 - Apagado, el endpoint responde **404**, no un manifest vacío, y ese `404` no se anuncia como cacheable por un día.
 
@@ -275,6 +275,10 @@ Todo lo demás del campo —`<meta>`, `<link rel="preconnect">`, comentarios HTM
 
 Antes de encender cualquiera de los dos flags, lo correcto casi siempre es **sacar ese script de head includes y cargarlo bien desde el tema**, donde se puede ordenar, empaquetar, diferir a propósito y medir. Estos flags son control de daños para contenido que no controlas o no puedes mover, no un sustituto de cargar un script correctamente.
 
+### Slot temprano `head.critical` (previo al importmap) { #head-critical-slot }
+
+`theme-base` (`Magento_Theme::html/head/head_additional.phtml`) renderiza un slot hijo `head.critical` **estrictamente antes** de `<script type="importmap">`. Asigna ahí agentes tempranos de observabilidad —como las cabeceras de medición de New Relic Browser— para que se inicialicen antes de que el navegador resuelva especificadores de módulos ES, sin recurrir a `design/head/includes` bloqueantes; consulta [Política de seguridad de contenido](content-security-policy.md) y [Rendimiento](performance.md).
+
 ---
 
 ## Descubrimiento de RSS
@@ -301,7 +305,7 @@ Google Ads se porta junto a Google Analytics 4 y sigue sus dos reglas: la librer
 | ID de conversión | `google/gtag/adwords/conversion_id` |
 | Etiqueta de conversión | `google/gtag/adwords/conversion_label` |
 
-Con un identificador, todas las páginas llevan la etiqueta. En la página de éxito del pedido, con etiqueta también, la compra se registra sin esperar, con el valor, la moneda y el número del pedido. Una tienda que aún usa la etiqueta heredada de conversión (*Google AdWords*, `google/adwords/*`) la recibe en la página de éxito con los valores configurados. Ambas se declaran en el layout de la página y se sirven bajo la política de seguridad de contenido que la página envía.
+Con un identificador, todas las páginas llevan la etiqueta. En la página de éxito del pedido, con etiqueta también, la compra se registra sin esperar, con el valor, la moneda y el número del pedido. Una tienda que aún usa la etiqueta heredada de conversión (*Google AdWords*, `google/adwords/*`) la recibe en la página de éxito con los valores configurados. Ambas se declaran en el layout de la página y se sirven bajo la política de seguridad de contenido que la página envía. Antes de inyectar cualquier elemento `<script>` para `[data-google-ads]`, `analytics.ts` valida la URL con `new URL(src)` y exige `https:` junto con una lista explícita de hosts permitidos de Google Ads / Google Tag Manager (`www.googletagmanager.com`, `www.googleadservices.com`, `googleads.g.doubleclick.net`), descartando cualquier URL que no coincida.
 
 ---
 
@@ -322,7 +326,7 @@ Por eso el escaparate re-declara las superficies del core que un visitante, un r
 
 Los page layouts viven en el tema bajo `Magento_PageBuilder/` a propósito. Las fuentes de tema no pasan por el filtro, y esa carpeta desaparece con el módulo, en el mismo momento en que el admin deja de ofrecer esos layouts.
 
-Dos rutas del core no se conservan de forma deliberada, y el registro de paridad de `storefront-verification` anota lo que cada una responde bajo el tema: `review/product/listAjax`, reemplazada por la isla de reseñas y sin ningún enlace hacia ella, y `/swagger`, una herramienta de desarrollo que solo se sirve fuera del modo producción.
+Dos rutas del core no se conservan de forma deliberada, y el registro de paridad del proyecto anota lo que cada una responde bajo el tema: `review/product/listAjax`, reemplazada por la isla de reseñas y sin ningún enlace hacia ella, y `/swagger`, una herramienta de desarrollo independiente de Swagger UI que solo se sirve fuera del modo producción y permanece intencionalmente fuera de la capa de temas del storefront de MageObsidian (consulta [Alcance conocido](../../project/known-scope.md#swagger-ui)).
 
 Cuando una página bajo el tema responde con un `<main>` vacío, sospecha antes que nada de un handle del core descartado. El registro de paridad lista cada handle y page layout del core junto con quién lo re-declara, y rechaza una entrada «fuera de alcance» que no diga qué responde la ruta.
 

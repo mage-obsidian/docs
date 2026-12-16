@@ -102,7 +102,9 @@ Page Builder writes **two** stylesheets, and they look nothing alike. What the a
 
 Both are inline by construction, so a policy that disallows inline styles drops them and the page renders unstyled, with nothing in the console to say so. MageObsidian hands both to the platform to be hashed.
 
-The background one needs one more step. Page Builder builds its class with `uniqid()`, so the sheet is a different string on every render and no hash survives to the next one. The class is replaced by one derived from the rules it carries — in the sheet and on the element wearing it — before anything is handed over. Two renders of the same content then produce the same class, and the hash describes what the browser receives.
+The background one needs one more step. Page Builder builds its class with `uniqid()`, so the sheet is a different string on every render and no hash survives to the next one. The class is replaced by one derived from the rules it carries — in the sheet and on the element wearing it — before anything is handed over. Two renders of the same content then produce the same class, and the hash describes what the browser receives. `StyleBlock::GENERATED_SELECTOR` accepts valid Page Builder generated selectors — including `[data-element="inner"]`, `[data-appearance="…"]`, and direct-child combinators (`> *`) — while rejecting CSS injection constructs (`@import`, `url(javascript:…)`, `expression(`, or unbalanced braces).
+
+Inline `style="…"` attributes authored directly on CMS or Page Builder HTML elements are handled by `SecureInlineHtml` without ever emitting `'unsafe-hashes'` or `'unsafe-inline'`: it parses the fragment via DOM, normalizes declarations, replaces `style="…"` with a deterministic `data-mo-style="<hash>"` attribute, and collects `[data-mo-style="<hash>"] { … }` into a single deduplicated `<style>` tag authorized by one `sha256-…` hash in `style-src`.
 
 A `<style>` an admin typed into an HTML content type is left exactly where it was. Widening the policy to arbitrary admin text is the merchant's decision, not the theme's.
 
@@ -222,7 +224,7 @@ Every widget the core offers an editor for the catalog, the reports and the sale
 |---|---|
 | Product list | The listing card, with swatches when the store shows them. |
 | New products | The listing card in a grid; the list template renders as the grid, and the three sidebar templates as a compact list of names, images or both. |
-| Recently viewed, recently compared | A section that stays hidden until the shopper has a history. The ids live in the browser's local storage; the cards come from one request to `/mageobsidian-catalog/recent/cards`, which renders the same card without inline styles. |
+| Recently viewed, recently compared | A section that stays hidden until the shopper has a history. The ids live in the browser's local storage; the cards come from one request to `/mageobsidian-catalog/recent/cards`, which renders the same card without inline styles and without unvaried `Cache-Control: public, max-age` headers on priced HTML. |
 | Orders and returns | The same island as the guest lookup page, shown only to a visitor who is not signed in. |
 | CMS page link, CMS block, category link, product link | The core's own server templates, which carry no script. |
 
@@ -281,14 +283,21 @@ chmod +x tailwindcss-linux-x64
 mv tailwindcss-linux-x64 bin/tailwindcss
 ```
 
-Use `-musl` on Alpine, and `-arm64` on ARM. A different location is configurable at `mage_obsidian/cms/tailwind_bin`.
+Use `-musl` on Alpine, and `-arm64` on ARM. A different location is configurable at `mage_obsidian/cms/tailwind_bin`. `TailwindCli::getBinaryPath()` resolves the binary via `realpath` and requires it to reside **strictly inside the Magento root directory** — symlinks or `..` paths escaping the root are rejected, and PHP never downloads binaries from the network. `bin/magento mage-obsidian:frontend:doctor` compares the binary version against the installed `@tailwindcss/oxide` package version in `vite/` and emits a warning on version drift.
 
 Because it is the real compiler, arbitrary values work: `p-[13px]` and `text-[17px]` compile as readily as `p-4`.
 
-It runs when an author saves, and a quarter-hourly cron catches content that arrived some other way — an import, the REST API, a data patch. `bin/magento mage-obsidian:cms:jit` forces it, and `--show` reports the state without rebuilding.
+### Asynchronous delta compilation and extensible content sources
+
+Admin saves never block on Tailwind CLI:
+
+- **`FlagManager` dirty flag on save:** when an author saves a CMS page or block, `Observer\Cms\RegenerateDelta` records a pending flag via Magento's `FlagManager` and returns immediately without spawning a synchronous subprocess during the admin HTTP request.
+- **Per-minute cron & `--pending` CLI:** a per-minute cron job (`* * * * *`) checks the pending flag, compiles the delta across all registered content sources, and clears the flag only after compilation succeeds. Operators and deploy hooks can drain pending deltas explicitly with `bin/magento mage-obsidian:cms:jit --pending` (a `0`-exit no-op when nothing is pending), force a full rebuild with `bin/magento mage-obsidian:cms:jit`, or inspect state without rebuilding via `--show`.
+- **Extensible `ContentSourceInterface` pool:** `mage-obsidian:cms:jit` collects HTML fragments from a DI-configurable pool of `MageObsidian\ModernFrontend\Service\Cms\ContentSourceInterface` providers (CMS pages and CMS blocks out of the box). Third-party modules add their own content entities by registering an implementation in the `ContentSourceInterface` DI pool.
+- **Hardened `ClassCandidates` extraction:** `ClassCandidates` automatically discards tokens containing `\` or `::` (PHP class references) as well as Page Builder structural master classes (`pagebuilder-*` and `data-content-type` helper tokens) so extraneous selectors never pollute the generated CMS stylesheet.
 
 !!! warning "Without the binary"
-    Nothing breaks: saving works, the storefront serves what the build produced, and the classes written since simply do not apply. `mage-obsidian:frontend:doctor` reports it, and names the classes it could not generate.
+    Nothing breaks: saving works, the storefront serves what the build produced, and the classes written since simply do not apply. `mage-obsidian:frontend:doctor` reports it, warns on version drift against `@tailwindcss/oxide`, and names the classes it could not generate.
 
 ### Excluding content
 
@@ -306,7 +315,7 @@ The delta is a stylesheet under `pub/media`, but it is served through a controll
 
 Magento's stock nginx config sends `expires +1y` for any `.css` under `/media/`, so a stable media URL could not be invalidated for a year — and a versioned one would put a changing `href` in the head of every page, invalidating the full page cache every time an author wrote a new class.
 
-Here the href never changes and the **ETag** does the work: a client revalidates within five minutes and gets the new bytes the moment the content changes, while the page cache is never touched. The `<link>` is emitted only while there is a delta, so the empty↔non-empty flip is the one thing that changes a page's HTML.
+Here the href never changes and the **ETag** does the work: `Controller\Cms\Css` marks the response `NotCacheable` for Magento's Full Page Cache / Varnish (preventing `X-Magento-Vary` corruption or cross-store stale CSS caching), while clients revalidate conditionally via `ETag` and receive new bytes as soon as the delta changes, leaving cached HTML pages untouched. The `<link>` is emitted only while there is a delta, so the empty↔non-empty flip is the one thing that changes a page's HTML.
 
 ---
 

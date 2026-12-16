@@ -5,6 +5,18 @@ description: "Upgrade notes for each minor release of MageObsidian 4.x, with eve
 
 One section per minor release of 4.x with any manual step and every deprecation.
 
+## 4.5
+
+Framework, storefront and `theme-default` 4.5.0. The full procedure is [From 4.4 to 4.5](4-4-to-4-5.md). The manual steps and deprecations in short:
+
+- **Rebuild.** Run `setup:upgrade`, `setup:di:compile` and a theme build, then flush the cache so cached HTML starts emitting `SiteConfig` v2.
+- **Update together.** Update the framework and the storefront in the same `composer update 'mage-obsidian/*'`: storefront 4.5.0 needs the 4.5 engine to build.
+- **Payment methods.** `withdraw_incompletable_methods` is `1` on every store, including one upgraded from 4.4, so a method the storefront cannot complete disappears from the checkout. To keep the old behaviour, set `0` before `setup:upgrade`. See [Payment methods](../guides/modules/payments.md#withdraw-incompletable).
+- **Gateways that redirect.** A gateway with a hosted payment page must have its host in the `allowedHosts` argument of `RedirectPolicy`, which is empty by default; otherwise the shopper lands on the success page with an unpaid order. See [Handover and redirects](../guides/modules/payments.md#handover).
+- **Login as Customer.** The opt-in saves the values Magento persists from now on. There is no automatic backfill; customers see a reconfirmation notice.
+- **Deprecation, removed in 5.0.0.** The built-in GA4 and Google Ads code of `module-storefront`; install `mage-obsidian/module-google-analytics` to replace it. The package is not on Packagist yet, so add its repository first. See [Analytics](../guides/features/analytics.md#google-analytics).
+- **Optional Magento modules.** Layouts no longer name `Magento_Msrp`, `Magento_GoogleAdwords`, `Magento_LoginAsCustomer*`, `Magento_OrderCancellationUi` or `Magento_ReCaptcha*` classes; require explicitly what your store relied on. See [Optional Magento modules](../guides/modules/optional-modules.md).
+
 ## 4.4
 
 Framework 4.4.2, storefront 4.4.0 and `theme-default` 4.3.0.

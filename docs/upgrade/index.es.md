@@ -5,6 +5,18 @@ description: "Notas de actualización de cada versión menor de MageObsidian 4.x
 
 Una sección por cada versión menor de 4.x, con cualquier paso manual y cada deprecación.
 
+## 4.5
+
+Framework, storefront y `theme-default` 4.5.0. El procedimiento completo está en [De 4.4 a 4.5](4-4-to-4-5.md). Los pasos manuales y las deprecaciones, en resumen:
+
+- **Recompila.** Ejecuta `setup:upgrade`, `setup:di:compile` y una compilación de los temas, y vacía la caché para que el HTML cacheado empiece a emitir `SiteConfig` v2.
+- **Actualiza todo junto.** Actualiza el framework y el storefront en el mismo `composer update 'mage-obsidian/*'`: el storefront 4.5.0 necesita el motor 4.5 para compilar.
+- **Métodos de pago.** `withdraw_incompletable_methods` vale `1` en toda tienda, también en una actualizada desde 4.4, así que un método que el storefront no puede completar desaparece del checkout. Para conservar el comportamiento anterior, define `0` antes de `setup:upgrade`. Consulta [Métodos de pago](../guides/modules/payments.md#withdraw-incompletable).
+- **Pasarelas que redirigen.** Una pasarela con página de pago alojada debe tener su host en el argumento `allowedHosts` de `RedirectPolicy`, que está vacío por defecto; si no, el cliente llega a la página de éxito con un pedido sin cobrar. Consulta [Handover y redirecciones](../guides/modules/payments.md#handover).
+- **Login as Customer.** El opt-in guarda desde ahora los valores que Magento persiste. No hay backfill automático; los clientes ven un aviso de reconfirmación.
+- **Deprecación, se elimina en 5.0.0.** El código integrado de GA4 y Google Ads de `module-storefront`; instala `mage-obsidian/module-google-analytics` para reemplazarlo. El paquete aún no está en Packagist, así que añade primero su repositorio. Consulta [Analítica](../guides/features/analytics.md#google-analytics).
+- **Módulos opcionales de Magento.** Los layouts ya no nombran clases de `Magento_Msrp`, `Magento_GoogleAdwords`, `Magento_LoginAsCustomer*`, `Magento_OrderCancellationUi` ni `Magento_ReCaptcha*`; exige explícitamente lo que tu tienda usaba. Consulta [Módulos opcionales de Magento](../guides/modules/optional-modules.md).
+
 ## 4.4
 
 Framework 4.4.2, storefront 4.4.0 y `theme-default` 4.3.0.

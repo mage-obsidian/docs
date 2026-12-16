@@ -108,6 +108,21 @@ Replace the LESS with `view/frontend/web/css/module.extend.css`. Tailwind 4 is C
 
 The module's CSS is imported before the theme's, so a theme can still override your tokens. More in [Configuration](configuration.md).
 
+## Multi-theme stores: layout handles, PHP checks and private sections
+
+When a Magento instance serves both MageObsidian and Luma store views across websites, keep ported behavior scoped to MageObsidian store views:
+
+- **Layout handles (`mage_obsidian_*`):** if the extension uses `<universal>true</universal>` to stay active on both themes, put Obsidian-only layout instructions in `view/frontend/layout/mage_obsidian_default.xml` or `view/frontend/layout/mage_obsidian_<full_action_name>.xml` (for example `mage_obsidian_cms_index_index.xml`). Those handles are injected on `layout_load_before` only when a MageObsidian theme is active. See [Compatibility XML & contract](../../reference/contract.md#obsidian-layout-handles).
+- **Area-independent PHP checks (`ObsidianThemeDetector`):** in REST endpoints, cron jobs, admin actions or email templates where no `frontend` design area is loaded, inject `MageObsidian\ModernFrontend\Service\Theme\ObsidianThemeDetector` and call `isStoreObsidian((int)$storeId)` or `isThemeObsidian($themeCode)`. Results are memoized per store ID and resettable with `reset()` in tests and long-running PHP workers.
+- **Obsidian-only private sections (`obsidianOnlySections`):** if the ported extension adds a `customer-data` section used only by its Vue islands, register the section name in `MageObsidian\ModernFrontend\Plugin\CustomerData\FilterObsidianSections` (`obsidianOnlySections` DI argument in `etc/frontend/di.xml`). `SectionPool` will skip that section on Luma store views without instantiating its `SectionSourceInterface` class; see [Make a module compatible](compatibility.md#filtering-obsidian-only-private-sections).
+
+## Extensions that touch the product page { #product-page }
+
+Two seams replace the usual plugins on the product page:
+
+- **The purchase form.** An extension that reads or serializes the form, such as a quick-buy or a custom compare, calls `buyFormData(productId)` instead of selecting inputs, and posts its own forms to its own endpoint without `data-buy-form`. See [The canonical buy form](../themes/components.md#buy-form). A custom product type registers its form template in `ProductFormRegistry`.
+- **Stock and inventory.** An extension that changes the availability message implements `ProductStockMessageProviderInterface` instead of plugging `ProductStock`, and keeps any `Magento\Inventory*` class out of the package that has to install without MSI. See [Stock messages and MSI](inventory.md).
+
 ## Step 5: generate the contract and build
 
 ```bash

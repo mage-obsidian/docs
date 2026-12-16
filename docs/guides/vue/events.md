@@ -249,7 +249,7 @@ interface CheckoutEvent {
 
 | Event | Payload | Notes |
 |---|---|---|
-| `notification_add` | `{ message, tone }` | `tone` is `success`, `error` or `warning`; the toast host observes it |
+| `notification_add` | `{ message, tone }` | `tone` is `success`, `notice`, `error` or `warning`; the toast host observes it, see [Notification policy](#notification-policy) |
 | `navigation_start` | `{ from, to, kind, trigger }` | a cross-document view transition is starting |
 
 `navigation_start` is announced, not negotiated: the browser's `pageswap` cannot await, so setting `cancelled` on it does nothing.
@@ -321,6 +321,42 @@ That declares `returns_request_before`, `_after` and `_failed` at once, each wit
 Importing the module is what activates the augmentation. A module that only observes another's events imports its event file for the types.
 
 An event whose name is not in the map still works — it falls back to `Record<string, unknown>`. Nothing existing breaks; it just gets no help.
+
+---
+
+## Notification policy { #notification-policy }
+
+!!! info "New in 4.5"
+    Toasts follow WCAG 2.2 AA timing and keyboard rules, decided in one place.
+
+`notifications.ts` exports the policy and a pure helper, `resolveToastPolicy(event)`, so the rules are unit-tested without Vue and `Toast.vue` only applies them:
+
+| Rule | Behavior |
+|---|---|
+| Persistent tones | `error` and `warning` are persistent: `durationMs` is `null` and they are never dismissed by a timer. |
+| Transient tones | `success` and `notice` stay for `max(5000 + 60 × characters, requested)` milliseconds, counting the text without markup. A caller can lengthen the time, never shorten it below that floor. |
+| Deduplication | A toast with the same tone and normalized message as an active one does not stack: its count goes up or its timer restarts. |
+| Eviction | When the visible limit is reached, only the oldest non-persistent toast is removed. If every slot holds an error or a warning, the list overflows for a while instead of dropping one. |
+| Pausing | Timers pause on `mouseenter`, on `focusin` and while the tab is hidden, and resume on `mouseleave`, when focus leaves the toast container and when the tab is visible again. |
+| Keyboard | `Escape` dismisses the active toast and returns focus to the element that had it before the toast took it, if that element is still in the document. |
+
+Dispatch `notification_add` as before; nothing changes for the caller except that an error now stays until the shopper closes it.
+
+---
+
+## Analytics bus { #analytics-bus }
+
+The `analytics:*` events are a second, separate catalogue. They are not mutation events: there are no phases, no `cancelled` and no amending. Each carries `schema: 1` and a vendor-neutral, PII-free payload in display currency, and they are emitted and observed with `emitAnalytics` and `onAnalytics` from `MageObsidian_Storefront::js/analytics-events` rather than through `events.observe`:
+
+```ts
+import { onAnalytics } from "MageObsidian_Storefront::js/analytics-events";
+
+onAnalytics((event) => {
+    sendToVendor(event);
+}, { replay: true });
+```
+
+`replay: true` delivers what was emitted earlier in the document, in order, so a vendor bundle that loads late misses nothing. The bus keeps at most 50 entries and writes no `window.*` global. The full list of events, the consent gate and the Google consumer are in [Analytics](../features/analytics.md).
 
 ---
 

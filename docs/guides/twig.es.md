@@ -13,7 +13,7 @@ Twig se posiciona con honestidad como una mejora de **experiencia de desarrollo*
 
 Lo que te aporta Twig sobre el `.phtml` crudo:
 
-- **Auto-escaping de HTML por defecto** —la principal ganancia de seguridad. La salida se escapa salvo que la marques explícitamente como segura.
+- **Auto-escaping de HTML por defecto** —la principal ganancia de seguridad. La salida se escapa salvo que la marques explícitamente como segura. El escaper `'html'` de Twig (`EscaperRuntime::setEscaper('html', …)`) delega directamente en `Magento\Framework\Escaper::escapeHtml($value, null)`, alineado con el escape de atributos de `ImageRenderer`: conserva entidades HTML ya codificadas como `&trade;` sin duplicarlas en `&amp;trade;`, y escapa `<`, `>`, `"`, `'` y cualquier `&` sin codificar.
 - **Herencia de plantillas limpia** (`{% extends %}`, `{% block %}`, `{% include %}`) con la sintaxis familiar de Twig.
 - **Una superficie restringida** —las plantillas expresan presentación, no PHP arbitrario.
 - **Soporte de IDE de primera clase** para el lenguaje Twig.
@@ -89,7 +89,10 @@ bin/magento cache:disable twig_templates # compilar en cada request
 
 Deshabilitar el tipo es la forma soportada de depurar una plantilla que parece trabada: no se escribe nada en disco y cada request recompila. Con esto activo la respuesta es notoriamente más lenta.
 
-No deberías tener que limpiar esta caché después de un deploy. Las clases compiladas viven en un directorio identificado por el conjunto de paquetes instalados, así que un `composer install` o `composer update` arranca con un espacio limpio y los archivos del build anterior se podan. Las plantillas editadas en el lugar se detectan por su fecha de modificación. Ambos mecanismos hacen falta: Composer conserva las fechas empaquetadas, así que un paquete instalado hoy puede traer archivos fechados semanas atrás — más viejos que la caché construida con su versión anterior.
+No deberías tener que limpiar esta caché después de un deploy. Las clases compiladas de Twig usan **directorios de caché generacionales** (`var/cache/twig/<signature>-<generation>/`) derivados de `BuildSignature`:
+
+- **Sin carreras de borrado en vuelo:** cuando la caché se invalida o entra en vigor una firma nueva, MageObsidian cambia al nuevo directorio generacional sin borrar archivos PHP compilados mientras otras peticiones en curso los están ejecutando. Una tarea cron (`mage_obsidian_twig_prune_compiled_templates`, cada 15 minutos) poda las generaciones inactivas una vez superada una ventana de gracia segura (5 minutos por defecto).
+- **Conjunto de paquetes y digest local de `.twig`:** `BuildSignature` combina las versiones de paquetes de Composer y los namespaces de plantillas con un digest determinista (`@local_twig`) de los archivos `.twig` locales bajo `app/design/` y `app/code/`. Desplegar o editar overrides `.twig` locales en un tema o módulo sin modificar `composer.lock` avanza automáticamente la generación incluso con `auto_reload=false` en producción, evitando el problema de `mtime` cuando Composer o un artefacto de release conserva marcas de tiempo más antiguas que la caché anterior.
 
 En **modo developer** `{{ dump() }}` está disponible y una variable indefinida lanza un error (`strict_variables`) en lugar de renderizarse como cadena vacía. El auto-escaping de HTML siempre está activo, en todos los modos.
 

@@ -236,12 +236,36 @@ El resultado sigue siendo plenamente funcional: las filas desaparecen, los núme
 
 ---
 
+## Mutaciones de la quote en el checkout { #quote-mutations }
+
+!!! info "Novedad en 4.5"
+    El checkout serializa cada cambio de la quote y se niega a colocar un pedido encima de uno que sigue en curso.
+
+El checkout **no** proyecta los totales de forma optimista: los impuestos, los descuentos y el total general son una respuesta del servidor. Lo que garantiza, en cambio, es el orden.
+
+**`runQuoteMutation()`.** `useCheckout.ts` expone `runQuoteMutation<T>(task: () => Promise<T>): Promise<T>`, la forma pública de lo que antes era una `syncChain` privada. Todo cambio de la quote pasa por ella: dirección, método de envío, cupón, datos de pago y las mutaciones de las extensiones del checkout. Se ejecutan una tras otra, en el orden en que se encolaron.
+
+```ts
+await runQuoteMutation(() => applyCoupon(code));
+```
+
+**`placeOrder()` espera.** Antes de enviar `POST payment-information`, `placeOrder()` espera a `waitForQuoteMutations()`, que vacía la cola. Un cliente que pulsa **Place order** mientras una petición de envío o de cupón sigue en curso ya no obtiene un pedido construido con la quote tal como estaba antes de esa petición.
+
+**`refreshQuote()`.** Tras una mutación de cupón o de una extensión, `refreshQuote()` llama a `GET payment-information` para actualizar `totals` y `paymentMethods`. Si `totals.grand_total` es `0` o menos y `free` está entre los métodos disponibles, selecciona `free`. Un cupón del 100 % no deja entonces al cliente en un formulario de tarjeta que ya no aplica.
+
+Instant Purchase tiene su propio `etc/frontend/sections.xml`, que asocia `instantpurchase/button/placeOrder` con las secciones `cart`, `checkout-data` e `instant-purchase`, de modo que una compra hecha desde la página de producto actualiza la bolsa y los datos guardados del checkout.
+
+Consulta [Slots de extensión del checkout](../modules/extension-points.md#checkout-slots) para la versión de `runQuoteMutation()` que reciben las extensiones.
+
+---
+
 ## Notas Clave
 
 - Los nombres de clase del movimiento se escriben como selectores CSS planos en `module.extend.css`, no como utilidades de Tailwind. Nada los referencia estáticamente, así que el tree-shaker los tiraría.
 - Ese archivo vive en `view/frontend/web/css/`, no en `view/frontend/web/` — en cualquier otro lado el tema no lo construye.
 - `patch` nunca persiste. La caché canónica de customer-data sigue siendo de Magento.
 - Proyecta sólo lo que el servidor pueda confirmar. El minicart proyecta `items` y `summary_count`; no recalcula el subtotal, porque impuestos, descuentos y reglas de totales son una respuesta que da el servidor.
+- Las mutaciones del checkout se serializan, no se proyectan. Encólalas con `runQuoteMutation()`; `placeOrder()` vacía primero la cola.
 - Optimista no significa silencioso. Una mutación rechazada siempre se revierte *y* lo dice.
 
 ---

@@ -13,7 +13,7 @@ Twig is positioned honestly as a **developer-experience** improvement for the se
 
 What Twig gives you over raw `.phtml`:
 
-- **HTML auto-escaping by default** — the main security gain. Output is escaped unless you explicitly mark it safe.
+- **HTML auto-escaping by default** — the main security gain. Output is escaped unless you explicitly mark it safe. Twig's `'html'` escaper (`EscaperRuntime::setEscaper('html', …)`) delegates directly to `Magento\Framework\Escaper::escapeHtml($value, null)`, matching `ImageRenderer` attribute escaping and preserving pre-encoded HTML entities such as `&trade;` without double-encoding them to `&amp;trade;`, while escaping `<`, `>`, `"`, `'`, and unencoded `&`.
 - **Clean template inheritance** (`{% extends %}`, `{% block %}`, `{% include %}`) with the familiar Twig syntax.
 - **A restricted surface** — templates express presentation, not arbitrary PHP.
 - **First-class IDE support** for the Twig language.
@@ -89,7 +89,10 @@ bin/magento cache:disable twig_templates # compile on every request
 
 Disabling the type is the supported way to debug a template that seems stuck — nothing is written to disk and every request recompiles. Expect a noticeably slower response while it is off.
 
-You should never have to clear this cache after a deploy. The compiled classes live in a directory keyed by the installed package set, so a `composer install` or `composer update` starts from a clean namespace and the previous build's files are pruned. Templates edited in place are picked up from their modification time. Both mechanisms are needed: Composer preserves the packaged modification times, so a package installed today can carry files dated weeks ago — older than the cache built from its previous version.
+You should never have to clear this cache after a deploy. Compiled Twig classes use **generational cache directories** (`var/cache/twig/<signature>-<generation>/`) derived from `BuildSignature`:
+
+- **Zero in-flight deletion races:** when the cache is invalidated or a new signature becomes active, MageObsidian switches to the new generation directory without deleting compiled PHP files while concurrent requests are executing them. A cron job (`mage_obsidian_twig_prune_compiled_templates`, every 15 minutes) prunes inactive generation directories once they pass a safe grace window (5 minutes by default).
+- **Package set and local `.twig` digest:** `BuildSignature` hashes both Composer package versions/template namespaces and a deterministic digest (`@local_twig`) of local `.twig` files under `app/design/` and `app/code/`. Deploying or editing local theme or module `.twig` overrides without changing `composer.lock` automatically advances the generation even when `auto_reload=false` in production — solving the mtime trap where Composer or release archives carry older file timestamps than the previous cache build.
 
 In **developer mode** `{{ dump() }}` is available and an undefined variable raises an error (`strict_variables`) instead of rendering as an empty string. HTML auto-escaping is always on, in every mode.
 

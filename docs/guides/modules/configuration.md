@@ -153,3 +153,66 @@ This is the source-scanning counterpart of [`ignoredCssFromModules`](../themes/c
 ### Legacy note (Tailwind 3)
 
 Earlier versions used a `tailwind` object with `content` / `theme.extend` / `plugins` inside `module.config.js`. **Tailwind 4 is CSS-first and that object is no longer read.** Tokens and utilities now live in `module.extend.css` / `theme.source.css`, and class detection is handled by the engine as described above — there is no `content` array to maintain.
+
+---
+
+## Account form fields { #account-form-fields }
+
+!!! info "New in 4.5"
+    Customer and address forms read their fields from one service instead of each template keeping its own list.
+
+`MageObsidian\Customer\Model\CustomerFormFields` resolves the fields of a Magento form code. The account forms (through the `FormAttributes` ViewModel) and the checkout (through `CheckoutConfig`) both consume it, so a field appears in both places or in neither:
+
+```php
+$fields = $this->customerFormFields->forForm('customer_account_edit');
+```
+
+`forForm(string $formCode, string $entityType = 'customer'): array` reads `CustomerMetadataInterface::getAttributes($formCode)` or `AddressMetadataInterface::getAttributes($formCode)`. It returns the system fields plus every custom attribute that is user-defined **and** visible (`isUserDefined() && isVisible()`). From each attribute's validation rules it derives:
+
+| Key | Source |
+|---|---|
+| `minlength`, `maxlength` | the `min_text_length` and `max_text_length` rules; rendered as HTML attributes on the customer and address templates |
+| `inputValidation` | `email`, `alphanumeric`, `numeric`, `alpha`, `date` or `url` |
+| `frontendInput` | `text`, `textarea`, `select`, `multiselect`, `boolean` or `date` |
+| `options` | the option list of a `select` or `multiselect` |
+| `sortOrder` | the position set in the admin |
+
+You add a custom customer or address attribute in the admin or with a data patch, as always: no template edit is needed for it to show up. To validate one in the browser, register a validator; see [Attribute validators](javascript.md#attribute-validators).
+
+Region lists accept both shapes Magento produces. `Magento\Directory\Helper\Data::getRegionJson()` returns an object keyed by region id, and some templates emit an array of `{ id, name }`; `address-form-enhancer.ts` normalizes both and sorts the options with `Intl.Collator` for the page language.
+
+The account menu translates its link labels with `__()` for the active store view.
+
+---
+
+## Login as Customer opt-in { #login-as-customer }
+
+!!! info "New in 4.5"
+    The opt-in checkbox now posts the values Magento stores. Before 4.5 it posted the text `"allowed"` or `"denied"`, which `Magento_LoginAsCustomerAssistance` could not persist.
+
+`MageObsidian\Customer\ViewModel\ShoppingAssistance` wraps the optional module (see [Optional Magento modules](optional-modules.md)) and reads the constants from `IsAssistanceEnabledInterface`, so JavaScript never hardcodes them:
+
+| Method | Returns |
+|---|---|
+| `isLoginAsCustomerEnabled()` | whether the module is installed and enabled |
+| `isAssistanceAllowed()` | the customer's current choice |
+| `getAllowedValue()` | `2` (`IsAssistanceEnabledInterface::ALLOWED`) |
+| `getDeniedValue()` | `1` (`IsAssistanceEnabledInterface::DENIED`) |
+| `shouldShowReconfirmationNotice()` | whether the account edit page shows the reminder |
+
+`shopping-assistance.twig` publishes the two numbers as `data-assistance-allowed-value` and `data-assistance-denied-value` on the `[data-assistance-decision]` hidden input and sets its initial `value` on the server, so the form works without JavaScript. See [JavaScript & imports](javascript.md#login-as-customer-values) for the client side.
+
+Customers who ticked the box before 4.5 were saved incorrectly. The account edit page shows a discreet notice asking them to review the choice. **No data patch writes `assistance_allowed` for existing customers:** consent cannot be inferred, so nothing is backfilled and your module should not do it either.
+
+---
+
+## Currencies and price format { #currencies }
+
+!!! info "New in 4.5"
+    Prices use the real precision of each currency, and a currency without an exchange rate is no longer offered.
+
+- **`MageObsidian\Storefront\Model\MoneyFormatter`** wraps `PriceCurrencyInterface` and `FormatInterface`. It resolves the precision of the active (or an explicit) currency from `FormatInterface::getPriceFormat($localeCode, $currencyCode)['precision']`, so `CLP` and `JPY` show no decimals instead of the `2` that `PriceCurrencyInterface::DEFAULT_PRECISION` would force. It exposes `format($amount, $includeContainer = false, $currencyCode = null, $precision = null)` and `convertAndFormat(...)`. The `|price` and `|currency` Twig filters and the storefront ViewModels delegate to it; see [Twig helpers](../../reference/twig.md#formatting-helpers). Inject it instead of formatting by hand.
+- **Custom option prices.** `ProductView::formatOptionPrice` converts a `fixed` option from the base currency to the display currency. A `percent` option is never converted: it is shown as `+15%` or `-10%`.
+- **`CurrencySwitcher`.** `getItems()` lists a currency only when `$store->getBaseCurrency()->getRate($code)` is a positive number; the base currency is always listed. When only one currency qualifies, `hasMultiple()` is `false` and the switcher is not rendered, so a shopper can no longer switch to a currency that would show prices converted at rate zero.
+
+The browser formats with the same algorithm; see [Passing data to islands](../vue/passing-data.md#formatting-money).

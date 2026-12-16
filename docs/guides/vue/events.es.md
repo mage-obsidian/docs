@@ -249,7 +249,7 @@ interface CheckoutEvent {
 
 | Evento | Payload | Notas |
 |---|---|---|
-| `notification_add` | `{ message, tone }` | `tone` es `success`, `error` o `warning`; el host de toasts lo observa |
+| `notification_add` | `{ message, tone }` | `tone` es `success`, `notice`, `error` o `warning`; el host de toasts lo observa, consulta la [política de notificaciones](#notification-policy) |
 | `navigation_start` | `{ from, to, kind, trigger }` | está arrancando una view transition entre documentos |
 
 `navigation_start` se anuncia, no se negocia: el `pageswap` del navegador no puede esperar, así que ponerle `cancelled` no hace nada.
@@ -321,6 +321,42 @@ Eso declara `returns_request_before`, `_after` y `_failed` de una vez, cada uno 
 Lo que activa la extensión es importar el módulo. Un módulo que sólo observa eventos de otro importa su archivo de eventos para tener los tipos.
 
 Un evento cuyo nombre no esté en el mapa sigue funcionando: cae a `Record<string, unknown>`. Nada de lo existente se rompe; simplemente no recibe ayuda.
+
+---
+
+## Política de notificaciones { #notification-policy }
+
+!!! info "Novedad en 4.5"
+    Los toasts siguen las reglas de temporización y de teclado de WCAG 2.2 AA, decididas en un único lugar.
+
+`notifications.ts` exporta la política y un helper puro, `resolveToastPolicy(event)`, de modo que las reglas se prueban con tests unitarios sin Vue y `Toast.vue` solo las aplica:
+
+| Regla | Comportamiento |
+|---|---|
+| Tonos persistentes | `error` y `warning` son persistentes: `durationMs` es `null` y ningún temporizador los descarta. |
+| Tonos transitorios | `success` y `notice` permanecen `max(5000 + 60 × caracteres, requested)` milisegundos, contando el texto sin marcado. Quien llama puede alargar el tiempo, nunca acortarlo por debajo de ese mínimo. |
+| Deduplicación | Un toast con el mismo tono y el mismo mensaje normalizado que uno activo no se apila: sube su contador o reinicia su temporizador. |
+| Expulsión | Al llegar al límite visible, solo se retira el toast no persistente más antiguo. Si todos los espacios los ocupan errores o avisos, la lista desborda temporalmente en lugar de descartar uno. |
+| Pausa | Los temporizadores se pausan con `mouseenter`, con `focusin` y mientras la pestaña está oculta, y se reanudan con `mouseleave`, cuando el foco sale del contenedor del toast y cuando la pestaña vuelve a ser visible. |
+| Teclado | `Escape` descarta el toast activo y devuelve el foco al elemento que lo tenía antes de que el toast lo tomara, si ese elemento sigue en el documento. |
+
+Despacha `notification_add` como antes; para quien llama no cambia nada, salvo que un error permanece ahora hasta que el comprador lo cierra.
+
+---
+
+## Bus de analítica { #analytics-bus }
+
+Los eventos `analytics:*` son un segundo catálogo, separado. No son eventos de mutación: no tienen fases, ni `cancelled`, ni se pueden modificar. Cada uno lleva `schema: 1` y un payload neutro respecto al proveedor, sin datos personales y en moneda de visualización, y se emiten y observan con `emitAnalytics` y `onAnalytics` de `MageObsidian_Storefront::js/analytics-events`, no con `events.observe`:
+
+```ts
+import { onAnalytics } from "MageObsidian_Storefront::js/analytics-events";
+
+onAnalytics((event) => {
+    sendToVendor(event);
+}, { replay: true });
+```
+
+`replay: true` entrega lo emitido antes en el documento, en orden, de modo que un bundle de proveedor que carga tarde no pierde nada. El bus conserva como máximo 50 entradas y no escribe ninguna global en `window.*`. La lista completa de eventos, la compuerta de consentimiento y el consumidor de Google están en [Analítica](../features/analytics.md).
 
 ---
 

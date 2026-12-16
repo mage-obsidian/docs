@@ -119,13 +119,13 @@ The fallback share image should be 1200×630 or larger.
 
 ## Meta description
 
-Magento repeats the store default description on every page that has none of its own. When the fallback is on, the module replaces it with something about the actual page:
+Magento either leaves a page's meta description blank or repeats the store default description on every page that has none of its own. When the fallback is on, `MageObsidian\Storefront\Model\Seo\MetaDescription` replaces blank or store-default values with a summary derived from the actual page:
 
-1. the entity's own meta description wins;
-2. otherwise the entity's content is summarised — HTML stripped (`<script>` and `<style>` with their contents, Page Builder `{{...}}` directives too), whitespace collapsed, cut at a word boundary around 160 characters;
-3. if the page already carries something specific — another extension, a layout handle — it is left alone.
+1. the entity's own explicit `meta_description` always wins;
+2. otherwise — including CMS pages saved with an empty `meta_description` field — the entity's body content is summarised into plain text: HTML stripped (`<script>` and `<style>` with their contents, Page Builder `{{...}}` directives too, using DOM-tolerant extraction so raw `<` characters do not truncate copy), whitespace normalized, and cut cleanly at a word boundary around 160 characters;
+3. if the page already carries a specific description from another extension or layout handle, it is left alone.
 
-The module only steps in when the page is **repeating the store default**, and the comparison runs on normalised text, so the HTML escaping `setMetadata()` applies does not defeat it.
+The fallback steps in whenever the page's meta description is **empty or repeating the store default**, comparing on normalized text so the HTML escaping `setMetadata()` applies does not defeat it.
 
 | Setting | Path | Default |
 |---|---|---|
@@ -176,7 +176,7 @@ Cache-Control: max-age=86400, public
 Notes worth knowing:
 
 - The media type is `application/manifest+json`, not `application/json`.
-- It is cacheable for a day by the browser, the CDN and Varnish. Magento's full page cache does not reach it — that only covers `Result\Page` — so the HTTP headers are the mechanism here.
+- It is cacheable for a day by the browser, the CDN and Varnish, and carries Magento cache identity tags so configuration updates invalidate edge and full-page caches cleanly.
 - `icons` appears once a logo or favicon is configured; without either, the property is omitted rather than emitted empty.
 - Turned off, the endpoint answers **404**, not an empty manifest, and the `404` does not advertise itself as cacheable for a day.
 
@@ -275,6 +275,10 @@ Everything else in the field — `<meta>`, `<link rel="preconnect">`, HTML comme
 
 Before turning either flag on, the right move is almost always to **take the script out of head includes and load it properly from the theme**, where it can be ordered, bundled, deferred deliberately and measured. These flags are damage control for content you do not own or cannot move — not a substitute for loading a script correctly.
 
+### Early `head.critical` slot (pre-importmap) { #head-critical-slot }
+
+`theme-base` (`Magento_Theme::html/head/head_additional.phtml`) renders a dedicated `head.critical` child block slot **strictly before** `<script type="importmap">`. Assign early observability agents — such as New Relic Browser timing headers — to `head.critical` so they initialize before the browser resolves ES module specifiers, without using render-blocking `design/head/includes`; see [Content Security Policy](content-security-policy.md) and [Performance](performance.md).
+
 ---
 
 ## RSS discovery
@@ -301,7 +305,7 @@ Google Ads is ported next to Google Analytics 4 and follows the same two rules: 
 | Conversion ID | `google/gtag/adwords/conversion_id` |
 | Conversion Label | `google/gtag/adwords/conversion_label` |
 
-With an identifier every page carries the tag. On the order success page, with a label too, the purchase is reported without waiting, with the order value, currency and number. A store that still uses the legacy conversion tag (*Google AdWords*, `google/adwords/*`) gets it on the success page with the values it configured. Both are declared in the page layout and served under the content security policy the page sends.
+With an identifier every page carries the tag. On the order success page, with a label too, the purchase is reported without waiting, with the order value, currency and number. A store that still uses the legacy conversion tag (*Google AdWords*, `google/adwords/*`) gets it on the success page with the values it configured. Both are declared in the page layout and served under the content security policy the page sends. Before injecting any `<script>` element for `[data-google-ads]`, `analytics.ts` parses the URL via `new URL(src)` and enforces `https:` alongside an explicit Google Ads / Google Tag Manager host allowlist (`www.googletagmanager.com`, `www.googleadservices.com`, `googleads.g.doubleclick.net`), dropping non-matching URLs.
 
 ---
 
@@ -322,7 +326,7 @@ The storefront therefore re-declares the core surfaces a visitor, a crawler or a
 
 The page layouts live in the theme under `Magento_PageBuilder/` on purpose. Theme sources are not filtered, and that folder disappears with the module, at the same moment the admin stops offering those layouts.
 
-Two core routes are deliberately not kept, and the parity registry of `storefront-verification` records what each answers under the theme: `review/product/listAjax`, replaced by the review island and linked from nowhere, and `/swagger`, a development tool served only outside production mode.
+Two core routes are deliberately not kept, and the project's parity register records what each answers under the theme: `review/product/listAjax`, replaced by the review island and linked from nowhere, and `/swagger`, a standalone Swagger UI development tool served only outside production mode and intentionally outside the MageObsidian storefront theme layer (see [Known scope](../../project/known-scope.md#swagger-ui)).
 
 When a page under the theme answers with an empty `<main>`, suspect a dropped core handle before anything else. The parity registry lists every core handle and page layout together with who re-declares it, and refuses an "out of scope" entry that does not say what the route answers.
 
