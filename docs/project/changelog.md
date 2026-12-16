@@ -43,7 +43,8 @@ Details in the [upgrade guide from 4.5 to 4.6](../upgrade/4-5-to-4-6.md).
   `mage_obsidian/storefront/header_mode`; the 4.5 header stays available as `islands`. Minimum browser:
   Safari 17, with fallbacks for newer features. See [Browsers](../getting-started/requirements.md#browsers).
 - **module-modern-frontend-cli** — `mage-obsidian:frontend:doctor` warns about stores on the `islands` header
-  and about theme overrides of components the native header does not mount.
+  and about theme overrides of components the native header does not mount, and about a
+  `tsconfig.typecheck.json` versioned in a theme.
 - **mage-obsidian**, **module-modern-frontend** — island strategies `idle`, `interaction` and
   `section:<name>`, `renderVueComponent()` and `render_vue` accepting a strategy name, and a Vue runtime that
   loads with the first island that mounts. See [Island strategies](../guides/vue/islands.md#strategies).
@@ -67,6 +68,7 @@ Details in the [upgrade guide from 4.5 to 4.6](../upgrade/4-5-to-4-6.md).
 
 ### Changed
 
+- **module-modern-frontend-cli** — `mage-obsidian:frontend:critical-css` runs in `production` mode.
 - **module-storefront** — the toast host is a `popover="manual"` element in the top layer.
 - **module-storefront** — `listing_eager_cards` defaults to `2`, so listing pages prefetch their first two
   product cards.

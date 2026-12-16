@@ -46,7 +46,8 @@ Detalles en la [guía de actualización de 4.5 a 4.6](../upgrade/4-5-to-4-6.md).
   mínimo: Safari 17, con respaldos para las funciones más recientes. Consulta
   [Navegadores](../getting-started/requirements.md#browsers).
 - **module-modern-frontend-cli** — `mage-obsidian:frontend:doctor` avisa de las tiendas con la cabecera
-  `islands` y de los overrides de tema de componentes que la cabecera nativa no monta.
+  `islands`, de los overrides de tema de componentes que la cabecera nativa no monta y de un
+  `tsconfig.typecheck.json` versionado en un tema.
 - **mage-obsidian**, **module-modern-frontend** — estrategias de isla `idle`, `interaction` y
   `section:<name>`, `renderVueComponent()` y `render_vue` que aceptan el nombre de una estrategia, y un
   runtime de Vue que se carga con la primera isla que se monta. Consulta las
@@ -71,6 +72,7 @@ Detalles en la [guía de actualización de 4.5 a 4.6](../upgrade/4-5-to-4-6.md).
 
 ### Cambiado
 
+- **module-modern-frontend-cli** — `mage-obsidian:frontend:critical-css` se ejecuta en modo `production`.
 - **module-storefront** — el contenedor de toasts es un elemento `popover="manual"` en la capa superior.
 - **module-storefront** — `listing_eager_cards` vale `2` por defecto, así que las páginas de listado precargan
   sus dos primeras tarjetas de producto.

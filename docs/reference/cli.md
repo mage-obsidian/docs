@@ -6,7 +6,7 @@ description: "Every bin/magento mage-obsidian command with its options and examp
 Every command runs through `bin/magento` from the Magento root. Besides the options listed, they accept the global Symfony Console options (`--help`, `--quiet`, `--verbose`, `--no-interaction`, `--ansi`).
 
 !!! warning "Production mode safety (`DevelopmentOnly`)"
-    `mage-obsidian:frontend:dev`, `mage-obsidian:frontend:critical-css`, and `mage-obsidian:frontend:hmr --enable` are guarded by `DevelopmentOnly` and refuse to run when Magento is in `production` mode (exiting non-zero without changing deploy mode). `mage-obsidian:frontend:hmr --disable` and `--show` remain available in `production` mode so an accidentally enabled HMR flag can always be turned off. No MageObsidian CLI command ever switches Magento's deploy mode from `production` to `developer`.
+    `mage-obsidian:frontend:dev` and `mage-obsidian:frontend:hmr --enable` are guarded by `DevelopmentOnly` and refuse to run when Magento is in `production` mode (exiting non-zero without changing deploy mode). `mage-obsidian:frontend:hmr --disable` and `--show` remain available in `production` mode so an accidentally enabled HMR flag can always be turned off. No MageObsidian CLI command ever switches Magento's deploy mode from `production` to `developer`.
 
 ## `mage-obsidian:cms:export` { data-toc-label="cms:export" }
 
@@ -48,7 +48,7 @@ bin/magento mage-obsidian:frontend:config [options]
 
 ## `mage-obsidian:frontend:critical-css` { data-toc-label="frontend:critical-css" }
 
-Extract above-the-fold critical CSS for a layout handle into the theme's `web/critical` dir. Restricted by `DevelopmentOnly` (refuses execution in `production` mode).
+Extract above-the-fold critical CSS for a layout handle into the theme's `web/critical` dir. Since 4.6 it also runs in `production` mode, where the compiled `style.css` and the production HTML live, so a deploy can extract it. It needs the theme already built.
 
 ```bash
 bin/magento mage-obsidian:frontend:critical-css [options]
@@ -119,6 +119,8 @@ Since 4.6, it also reports:
 |---|---|
 | `Header mode` | `mage_obsidian/storefront/header_mode` is `islands` in at least one scope: the 4.5 Vue islands header is active there. It lists the scopes and prints `bin/magento config:set mage_obsidian/storefront/header_mode native` followed by `bin/magento cache:clean`. Nothing is reported while every store view is on `native`. |
 | `Header overrides` | A theme overrides a Vue component that the native header no longer mounts (`PrimaryNav`, `MobileMenu`, `NavAccordion`, `Switcher`, `CartCount`, `WishlistCount`, `CompareCount`, `AccountMenu` or `MiniCart`) while a store view is on `native`, so the override has no effect. It lists the files. Keep the customization by setting the mode to `islands`, or move it into the header Twig templates. Reported only when the contract file exists. |
+
+| `Typecheck config` | A theme versions its own `tsconfig.typecheck.json` at its root (`app/design/frontend/<Vendor>/<Theme>/`). The engine generates that file on every build under `.precompiled/<theme>/`, so the versioned copy goes stale without notice. It lists the files; delete them and keep any custom compiler option in the theme `tsconfig.json`. Reported only when the contract file exists. |
 
 See [The native header](../guides/themes/components.md#native-header) and [From 4.5 to 4.6](../upgrade/4-5-to-4-6.md#header).
 

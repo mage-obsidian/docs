@@ -6,7 +6,7 @@ description: "Cada comando bin/magento mage-obsidian con sus opciones y ejemplos
 Todos los comandos se ejecutan con `bin/magento` desde la raíz de Magento. Además de las opciones listadas, aceptan las opciones globales de Symfony Console (`--help`, `--quiet`, `--verbose`, `--no-interaction`, `--ansi`).
 
 !!! warning "Protección en modo producción (`DevelopmentOnly`)"
-    `mage-obsidian:frontend:dev`, `mage-obsidian:frontend:critical-css` y `mage-obsidian:frontend:hmr --enable` están protegidos por `DevelopmentOnly` y rechazan ejecutarse cuando Magento está en modo `production` (terminan con código distinto de cero sin alterar el modo de despliegue). `mage-obsidian:frontend:hmr --disable` y `--show` siguen disponibles en modo `production` para poder apagar siempre un HMR activado por accidente. Ningún comando CLI de MageObsidian cambia jamás el modo de despliegue de Magento de `production` a `developer`.
+    `mage-obsidian:frontend:dev` y `mage-obsidian:frontend:hmr --enable` están protegidos por `DevelopmentOnly` y rechazan ejecutarse cuando Magento está en modo `production` (terminan con código distinto de cero sin alterar el modo de despliegue). `mage-obsidian:frontend:hmr --disable` y `--show` siguen disponibles en modo `production` para poder apagar siempre un HMR activado por accidente. Ningún comando CLI de MageObsidian cambia jamás el modo de despliegue de Magento de `production` a `developer`.
 
 ## `mage-obsidian:cms:export` { data-toc-label="cms:export" }
 
@@ -48,7 +48,7 @@ bin/magento mage-obsidian:frontend:config [options]
 
 ## `mage-obsidian:frontend:critical-css` { data-toc-label="frontend:critical-css" }
 
-Extrae el CSS crítico above-the-fold de un handle de layout en el directorio `web/critical` del tema. Restringido por `DevelopmentOnly` (rechaza ejecutarse en modo `production`).
+Extrae el CSS crítico above-the-fold de un handle de layout en el directorio `web/critical` del tema. Desde 4.6 también se ejecuta en modo `production`, donde viven el `style.css` compilado y el HTML de producción, de modo que un despliegue puede extraerlo. Necesita el tema ya compilado.
 
 ```bash
 bin/magento mage-obsidian:frontend:critical-css [options]
@@ -119,6 +119,7 @@ Desde 4.6, también informa de:
 |---|---|
 | `Header mode` | `mage_obsidian/storefront/header_mode` vale `islands` en al menos un alcance: allí está activa la cabecera de islas Vue de 4.5. Enumera los alcances e imprime `bin/magento config:set mage_obsidian/storefront/header_mode native` seguido de `bin/magento cache:clean`. No informa de nada mientras todas las vistas de tienda estén en `native`. |
 | `Header overrides` | Un tema sobrescribe un componente Vue que la cabecera nativa ya no monta (`PrimaryNav`, `MobileMenu`, `NavAccordion`, `Switcher`, `CartCount`, `WishlistCount`, `CompareCount`, `AccountMenu` o `MiniCart`) mientras una vista de tienda está en `native`, de modo que el override no tiene efecto. Enumera los archivos. Conserva la personalización fijando el modo en `islands`, o llévala a las plantillas Twig de la cabecera. Solo se informa cuando existe el archivo de contrato. |
+| `Typecheck config` | Un tema versiona su propio `tsconfig.typecheck.json` en su raíz (`app/design/frontend/<Vendor>/<Theme>/`). El motor genera ese archivo en cada compilación bajo `.precompiled/<theme>/`, así que la copia versionada queda obsoleta sin avisar. Enumera los archivos; elimínalos y conserva cualquier opción de compilador propia en el `tsconfig.json` del tema. Solo se informa cuando existe el archivo de contrato. |
 
 Consulta [La cabecera nativa](../guides/themes/components.md#native-header) y [De 4.5 a 4.6](../upgrade/4-5-to-4-6.md#header).
 
