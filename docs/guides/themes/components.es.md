@@ -171,7 +171,7 @@ Los contadores y los textos se enlazan a las secciones de cliente mediante atrib
 | `data-section-price="cart:subtotal"` | Muestra el importe con formato de un campo de precio. |
 | `data-section-busy="cart"` | Añade `is-syncing` mientras el rastreador de actividad informa de que el ámbito está ocupado. |
 
-El valor es `sección:ruta`, donde la ruta recorre claves separadas por puntos. Marca el elemento como `hidden` en el marcado: mientras la sección no tiene valor, el enlace no cambia nada, así que un contador nunca muestra un cero erróneo.
+El valor es `sección:ruta`, donde la ruta recorre claves separadas por puntos. Marca el elemento como `hidden` en el marcado: mientras la sección no tiene valor, el enlace no cambia nada, así que un contador nunca muestra un cero erróneo. Los contadores de `theme-default` son la excepción desde 4.6: consulta [Primer pintado](#header-first-paint).
 
 {% raw %}
 ```twig
@@ -183,6 +183,16 @@ El valor es `sección:ruta`, donde la ruta recorre claves separadas por puntos. 
 {{ script('MageObsidian_Storefront::js/section-bindings') }}
 ```
 {% endraw %}
+
+### Primer pintado { #header-first-paint }
+
+`theme-default` mantiene la cabecera quieta mientras la página se pinta:
+
+- **Estilos antes del primer pintado.** `header.twig` llama a `adopt_fragment_styles()` justo después de `child_html('primary_nav')`. Las reglas de desbordamiento de la navegación son consultas de contenedor dentro de un bloque ESI, y esta llamada las adopta de forma síncrona, así que se aplican en el primer frame.
+- **Un ancla de fin de cabecera.** El head declara `<link rel="expect" href="#obsidian-header-end" blocking="render">`, y la cabecera termina con `<span id="obsidian-header-end" hidden></span>`. Donde el navegador implementa `expect`, retiene el primer render hasta que se analiza el ancla, así que la cabecera se pinta completa. Los demás navegadores ignoran el enlace. Conserva el ancla después del marcado de la cabecera en cualquier copia de `header.twig`.
+- **Contadores desde el prepintado.** El script de prepintado escribe cada contador en caché en `<html>` como `--mo-count-<name>`, y pone `data-mo-count-<name>` en `"1"` cuando el contador es mayor que cero. Los elementos `cart-count__badge`, `wishlist-count__badge` y `compare-count__badge` se quedan vacíos y sin `hidden` en el marcado, y un contador CSS pinta el número desde el primer frame. `section-bindings` escribe después el valor en vivo, o limpia un cero, lo que oculta el elemento.
+- **Iconos en línea.** Los iconos de la cabecera pasan `inline` a `hero_icon()` e incrustan sus rutas, así que se pintan sin una petición al sprite.
+- **Puntos de corte en `em`.** Los puntos de corte de desbordamiento de la navegación se dimensionan en `em` (0.6em por glifo más el tracking), no en `ch`, así que no se mueven cuando la fuente web reemplaza a la de respaldo.
 
 ### Variantes con sesión iniciada y de invitado
 

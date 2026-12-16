@@ -47,7 +47,7 @@ Detalles en la [guía de actualización de 4.5 a 4.6](../upgrade/4-5-to-4-6.md).
   [Navegadores](../getting-started/requirements.md#browsers).
 - **module-modern-frontend-cli** — `mage-obsidian:frontend:doctor` avisa de las tiendas con la cabecera
   `islands`, de los overrides de tema de componentes que la cabecera nativa no monta y de un
-  `tsconfig.typecheck.json` versionado en un tema.
+  `tsconfig.typecheck.json` versionado en un tema, y de un CSS crítico más antiguo que la hoja del tema.
 - **mage-obsidian**, **module-modern-frontend** — estrategias de isla `idle`, `interaction` y
   `section:<name>`, `renderVueComponent()` y `render_vue` que aceptan el nombre de una estrategia, y un
   runtime de Vue que se carga con la primera isla que se monta. Consulta las
@@ -69,10 +69,13 @@ Detalles en la [guía de actualización de 4.5 a 4.6](../upgrade/4-5-to-4-6.md).
 - **module-storefront**, **module-sales**, **theme-default** — los avisos generados mientras hay un diálogo
   modal abierto aparecen en la región `data-dialog-notices` del diálogo. Consulta
   [Avisos con un diálogo abierto](../guides/vue/events.md#dialog-notices).
+- **module-modern-frontend-twig** — `adopt_fragment_styles()` adopta los estilos de los bloques ESI antes del primer pintado, y `hero_icon()` acepta un indicador `inline` que incrusta el icono. Consulta [Helpers de Twig](../reference/twig.es.md#funciones).
+- **module-search**, **module-storefront** — los cambios de filtro, orden y paginación de un listado muestran la barra de progreso superior mientras cargan, y las tarjetas de producto pasan a su nuevo lugar con una animación que no bloquea. Consulta [Rendimiento](../guides/features/performance.es.md).
 
 ### Cambiado
 
 - **module-modern-frontend-cli** — `mage-obsidian:frontend:critical-css` se ejecuta en modo `production`.
+- **theme-default**, **module-storefront** — los contadores de la cabecera no llevan el atributo `hidden`: CSS oculta los vacíos y pinta el contador en caché desde el primer frame.
 - **module-storefront** — el contenedor de toasts es un elemento `popover="manual"` en la capa superior.
 - **module-storefront** — `listing_eager_cards` vale `2` por defecto, así que las páginas de listado precargan
   sus dos primeras tarjetas de producto.
@@ -81,6 +84,11 @@ Detalles en la [guía de actualización de 4.5 a 4.6](../upgrade/4-5-to-4-6.md).
 - **module-storefront**, **module-catalog**, **module-checkout**, **module-customer** — sus scripts leen las secciones de cliente
   mediante el almacén neutro. `useCart()`, `useWishlist()`, `useCompare()` y `useCustomerData()` conservan sus
   firmas.
+
+### Corregido
+
+- **mage-obsidian** — el CSS crítico conserva las reglas de estado `:root[data-*]` (el selector de apariencia, el tema oscuro y las reglas de prepintado de autenticación y de contadores) que Beasties eliminaba del HTML estático.
+- **module-storefront**, **theme-default** — la cabecera nativa mantiene quieto su primer pintado: sus estilos de navegación se adoptan antes del primer pintado, retiene el primer render con un ancla de fin donde el navegador lo admite, sus iconos van en línea y sus puntos de corte de desbordamiento se dimensionan en `em`, así que ya no se mueven cuando la fuente web reemplaza a la de respaldo. Consulta [Primer pintado](../guides/themes/components.es.md#header-first-paint).
 
 ---
 

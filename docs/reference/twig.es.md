@@ -20,7 +20,7 @@ El bloque que renderiza se lee automáticamente del contexto de Twig, así que l
 | `__(text, ...args)` | El `__()` de Magento | Texto traducido con sustitución de argumentos `%1`/`%2` (auto-escapado). |
 | `feature(name)` | `FeatureAvailabilityInterface::isAvailable()` | `true` cuando la tienda ofrece la funcionalidad; consulta [Disponibilidad de funcionalidades](#feature-availability). |
 | `child_html(alias = '', use_cache = true)` | `getChildHtml()` | El HTML de un bloque hijo (seguro). |
-| `hero_icon(name, set = 'solid', size = '24', class = '')` | `getHeroIcon()` | Un `<svg>` de Heroicons (seguro). |
+| `hero_icon(name, set = 'solid', size = '24', class = '', inline = false)` | `getHeroIcon()` | Un `<svg>` de Heroicons (seguro). Con `inline` en `true`, las rutas del icono se incrustan en el markup en lugar de referenciarse desde el sprite, así que el icono se pinta sin una petición al sprite. Si no se puede leer el icono, recurre a la referencia al sprite. |
 | `vite_url(path)` | `getViteFileUrl()` | URL de un archivo generado por Vite. |
 | `component_path(name)` | `resolveComponentPath()` | URL resuelta de un componente por su nombre `Vendor::Component`. |
 | `view_file_url(file_id, params = {})` | `getViewFileUrl()` | URL de un archivo de vista. |
@@ -29,6 +29,7 @@ El bloque que renderiza se lee automáticamente del contexto de Twig, así que l
 | `script(path)` | `ScriptTag::module()` | Una etiqueta `<script type="module" fetchpriority="low">` autorizada por CSP (con atributos SRI en páginas de pago) para un asset compilado con Vite (HTML seguro). |
 | `style_rules(rules, attributes = {})` | `StyleTag::rules()` | Un `<style>` en línea autorizado por CSP construido a partir de un mapa `selector => declaraciones` (HTML seguro). |
 | `inline_style(css, attributes = {})` | `StyleTag::inline()` | Una etiqueta `<style>` en línea autorizada por CSP para CSS sin procesar (HTML seguro). Dentro de un bloque renderizado por ESI (como `primary-nav.twig`), emite un atributo `data-mage-obsidian-style` en vez de `<style>` para que la cabecera CSP de la respuesta padre siga siendo válida y el adoptador de estilos de fragmentos aplique las reglas en el cliente mediante `CSSStyleSheet`. |
+| `adopt_fragment_styles()` | `StyleTag::adoptPending()` | Una etiqueta `<script>` en línea autorizada por CSP (HTML seguro) que adopta de forma síncrona, antes del primer pintado, los elementos `template[data-mage-obsidian-style]` pendientes de los bloques ESI en `document.adoptedStyleSheets`, y después los elimina. Colócala justo después de un bloque ESI como `primary_nav` en `header.twig`, para que las consultas de contenedor de ese bloque se apliquen en el primer frame. Si falta `adoptedStyleSheets`, no hace nada y las plantillas se quedan para el adoptador del cliente. |
 | `inline_view_file(file_id)` | `ViewFileInliner::inline()` | Contenido de un archivo de vista estático resuelto por el fallback de temas, sin la cabecera de licencia SPDX inicial (HTML seguro). |
 
 Twig admite argumentos nombrados, que vale la pena usar en cuanto una llamada llega a la cola de la firma de `render_vue`:
@@ -37,9 +38,9 @@ Twig admite argumentos nombrados, que vale la pena usar en cuanto una llamada ll
 {{ render_vue('Acme_Catalog::BuyBox', props, true, server_html, hydrate = true) }}
 ```
 
-Los helpers que emiten markup (`render_vue`, `child_html`, `hero_icon`, `json_ld`, `image`, `script`, `style_rules`, `inline_style`, `inline_view_file`) están marcados como seguros, así que el auto-escaping de Twig deja su HTML intacto. Los helpers de URL devuelven cadenas planas y se auto-escapan como cualquier valor.
+Los helpers que emiten markup (`render_vue`, `child_html`, `hero_icon`, `json_ld`, `image`, `script`, `style_rules`, `inline_style`, `inline_view_file`, `adopt_fragment_styles`) están marcados como seguros, así que el auto-escaping de Twig deja su HTML intacto. Los helpers de URL devuelven cadenas planas y se auto-escapan como cualquier valor.
 
-> **Nota:** `render_vue`, `hero_icon`, `vite_url`, `component_path` y `json_ld` requieren que el bloque que renderiza extienda `MageObsidian\ModernFrontend\Block\Template`. Si un `.twig` lo renderiza un bloque no relacionado, el helper lanza un error accionable que nombra el método ausente. `child_html` y `view_file_url` funcionan en cualquier bloque de Magento; `__`, `image`, `script`, `style_rules`, `inline_style` e `inline_view_file` son independientes del bloque.
+> **Nota:** `render_vue`, `hero_icon`, `vite_url`, `component_path` y `json_ld` requieren que el bloque que renderiza extienda `MageObsidian\ModernFrontend\Block\Template`. Si un `.twig` lo renderiza un bloque no relacionado, el helper lanza un error accionable que nombra el método ausente. `child_html` y `view_file_url` funcionan en cualquier bloque de Magento; `__`, `image`, `script`, `style_rules`, `inline_style`, `inline_view_file` y `adopt_fragment_styles` son independientes del bloque.
 
 ### Disponibilidad de funcionalidades { #feature-availability }
 

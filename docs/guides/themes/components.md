@@ -171,7 +171,7 @@ Counters and texts are bound to customer sections by attribute, and `section-bin
 | `data-section-price="cart:subtotal"` | Shows the formatted amount of a price field. |
 | `data-section-busy="cart"` | Adds `is-syncing` while the activity tracker reports the scope as busy. |
 
-The value is `section:path`, where the path walks dotted keys. Mark the element `hidden` in the markup: until the section has a value, the binding changes nothing, so a counter never shows a wrong zero.
+The value is `section:path`, where the path walks dotted keys. Mark the element `hidden` in the markup: until the section has a value, the binding changes nothing, so a counter never shows a wrong zero. The count badges of `theme-default` are the exception since 4.6, see [First paint](#header-first-paint).
 
 {% raw %}
 ```twig
@@ -183,6 +183,16 @@ The value is `section:path`, where the path walks dotted keys. Mark the element 
 {{ script('MageObsidian_Storefront::js/section-bindings') }}
 ```
 {% endraw %}
+
+### First paint { #header-first-paint }
+
+`theme-default` keeps the header still while the page paints:
+
+- **Styles before the first paint.** `header.twig` calls `adopt_fragment_styles()` right after `child_html('primary_nav')`. The overflow rules of the navigation are container queries inside an ESI block, and this call adopts them synchronously, so they apply on the first frame.
+- **A header end anchor.** The head declares `<link rel="expect" href="#obsidian-header-end" blocking="render">`, and the header ends with `<span id="obsidian-header-end" hidden></span>`. Where the browser implements `expect`, it holds the first render until the anchor is parsed, so the header is painted whole. Other browsers ignore the link. Keep the anchor after the header markup in any copy of `header.twig`.
+- **Counters from the prepaint.** The prepaint script writes each cached count on `<html>` as `--mo-count-<name>`, and sets `data-mo-count-<name>` to `"1"` when the count is above zero. The badges `cart-count__badge`, `wishlist-count__badge` and `compare-count__badge` stay empty and without `hidden` in the markup, and a CSS counter paints the number from the first frame. `section-bindings` then writes the live count, or clears a zero, which hides the badge.
+- **Icons inline.** Header icons pass `inline` to `hero_icon()` and embed their paths, so they paint without a sprite request.
+- **Breakpoints in `em`.** The overflow breakpoints of the navigation are sized in `em` (0.6em per glyph plus the tracking), not in `ch`, so they do not move when the web font replaces the fallback.
 
 ### Signed-in and guest variants
 

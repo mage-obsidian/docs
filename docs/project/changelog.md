@@ -44,7 +44,7 @@ Details in the [upgrade guide from 4.5 to 4.6](../upgrade/4-5-to-4-6.md).
   Safari 17, with fallbacks for newer features. See [Browsers](../getting-started/requirements.md#browsers).
 - **module-modern-frontend-cli** — `mage-obsidian:frontend:doctor` warns about stores on the `islands` header
   and about theme overrides of components the native header does not mount, and about a
-  `tsconfig.typecheck.json` versioned in a theme.
+  `tsconfig.typecheck.json` versioned in a theme, and about critical CSS older than the theme stylesheet.
 - **mage-obsidian**, **module-modern-frontend** — island strategies `idle`, `interaction` and
   `section:<name>`, `renderVueComponent()` and `render_vue` accepting a strategy name, and a Vue runtime that
   loads with the first island that mounts. See [Island strategies](../guides/vue/islands.md#strategies).
@@ -65,10 +65,13 @@ Details in the [upgrade guide from 4.5 to 4.6](../upgrade/4-5-to-4-6.md).
 - **module-storefront**, **module-sales**, **theme-default** — notices raised while a modal dialog is open appear
   in the dialog's `data-dialog-notices` region. See
   [Notices while a dialog is open](../guides/vue/events.md#dialog-notices).
+- **module-modern-frontend-twig** — `adopt_fragment_styles()` adopts the styles of ESI blocks before the first paint, and `hero_icon()` takes an `inline` flag that embeds the icon. See [Twig helpers](../reference/twig.md#functions).
+- **module-search**, **module-storefront** — listing filter, sort and pagination swaps show the top progress bar while they load, and product cards move to their new place with a non-blocking animation. See [Performance](../guides/features/performance.md#runtime-network-dom-efficiency).
 
 ### Changed
 
 - **module-modern-frontend-cli** — `mage-obsidian:frontend:critical-css` runs in `production` mode.
+- **theme-default**, **module-storefront** — the header count badges carry no `hidden` attribute: CSS hides the empty ones and paints the cached count from the first frame.
 - **module-storefront** — the toast host is a `popover="manual"` element in the top layer.
 - **module-storefront** — `listing_eager_cards` defaults to `2`, so listing pages prefetch their first two
   product cards.
@@ -77,6 +80,11 @@ Details in the [upgrade guide from 4.5 to 4.6](../upgrade/4-5-to-4-6.md).
 - **module-storefront**, **module-catalog**, **module-checkout**, **module-customer** — their scripts read customer sections
   through the neutral store. `useCart()`, `useWishlist()`, `useCompare()` and `useCustomerData()` keep their
   signatures.
+
+### Fixed
+
+- **mage-obsidian** — critical CSS keeps the `:root[data-*]` state rules (the appearance switcher, the dark theme, and the auth and count prepaint rules) that Beasties dropped from the static HTML.
+- **module-storefront**, **theme-default** — the native header keeps its first paint still: its navigation styles are adopted before the first paint, the header holds the first render through an end anchor where the browser supports it, its icons are inline, and its overflow breakpoints are sized in `em`, so they no longer move when the web font replaces the fallback. See [First paint](../guides/themes/components.md#header-first-paint).
 
 ---
 

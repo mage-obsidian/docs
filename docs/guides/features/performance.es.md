@@ -62,6 +62,8 @@ Un caveat de granularidad: el critical CSS de un handle se extrae de **una pági
 
 Cualquier handle sin archivo generado degrada a la hoja bloqueante.
 
+El extractor conserva las reglas de estado `:root[data-*]`, como el selector de apariencia, el tema oscuro y las reglas de prepintado de autenticación y de contadores. Beasties las elimina del HTML estático, así que sin ellas el primer pintado de una página ignoraría su estado.
+
 ### Regenerar en cada deploy
 
 `web/generated/critical/` es **output de build, no source distribuido**: un `composer update` del tema — o cualquier deploy que lo reemplace — borra los archivos generados. Incorpora la generación a tu pipeline de deploy como su **último paso**, con el sitio ya sirviendo el release nuevo (caches flusheadas, PHP-FPM reiniciado):
@@ -71,6 +73,8 @@ setup:static-content:deploy  →  cache:flush + restart FPM  →  critical-css (
 ```
 
 Generar antes extrae el CSS del release *anterior* — o falla directamente contra un sitio a medio deployar. El `cache:clean full_page` final importa porque las páginas cacheadas antes de que existiera el archivo se renderizaron con el stub de fallback.
+
+`mage-obsidian:frontend:doctor` avisa con **Critical CSS freshness** cuando un archivo de `web/critical/` es más antiguo que el `web/generated/css/style.css` del tema, que es lo que deja una compilación que omitió este paso. Consulta la [referencia de la CLI](../../reference/cli.es.md#mage-obsidianfrontenddoctor).
 
 ### Infraestructura read-only (Adobe Commerce Cloud)
 
@@ -113,6 +117,8 @@ Puedes dejar el flag activo globalmente; ni el storefront ni los correos en cola
 
 - **Cero peticiones `customer/section/load` en frío:** cuando un visitante no tiene cookie `private_content_version` (y ningún módulo declara `requiredSections`), tanto el prefetch del `<head>` como `hydrate()` omiten por completo `GET customer/section/load`. En el servidor, un plugin `afterCheck` sobre `SessionStartChecker` asegura que cualquier `GET`/`HEAD customer/section/load` sin cookies retorne sin abrir una sesión PHP; consulta [Estado compartido](../vue/state.md).
 - **Intercambio de fragmentos sin reflow y adopción de estilos por CSSOM:** las actualizaciones dinámicas de HTML (fragmentos de filtros/paginación y bloques ESI) pasan por `swapRegion(target, source)` y `createFragmentStyleAdopter()`, analizando el marcado en un documento inerte, adoptando payloads `[data-mage-obsidian-style]` mediante `CSSStyleSheet` (`document.adoptedStyleSheets`) y montando marcadores nuevos de forma idempotente con `mountIslands(target)`; consulta [Islas Vue](../vue/islands.md#dynamic-fragments).
+- **Los intercambios de listado muestran progreso y mueven las tarjetas:** un cambio de filtro, orden o paginación en un listado activa la barra de progreso superior hasta que la petición termina, y los cambios solapados la mantienen hasta que termina el último. Las tarjetas que permanecen en la página se deslizan a su nuevo lugar con una animación FLIP de Web Animations que no bloquea, y las nuevas aparecen con un fundido. El intercambio nunca espera a estas animaciones y, con `prefers-reduced-motion`, las tarjetas se cambian sin movimiento.
+- **Primer pintado de la cabecera:** la cabecera nativa adopta sus estilos de navegación antes del primer pintado, pinta sus contadores desde los valores de prepintado y, donde el navegador lo admite, retiene el primer render hasta su ancla de fin. Consulta [Primer pintado](../themes/components.es.md#header-first-paint).
 - **Slot `head.critical` previo al importmap:** `theme-base` renderiza `$block->getChildHtml('head.critical')` estrictamente antes de `<script type="importmap">` para que agentes tempranos de RUM/APM (como New Relic Browser) se inicialicen sin retrasar la resolución de módulos.
 
 ## Varnish y el back/forward cache
