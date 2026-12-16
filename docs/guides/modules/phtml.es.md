@@ -47,7 +47,7 @@ El método `renderVueComponent()` monta un componente Vue como una **isla**. En 
 $block->renderVueComponent(
     string $componentName,
     array $props = [],
-    bool $eager = false,
+    bool|string $eager = false,
     string $serverHtml = '',
     bool $hydrate = false
 ): string;
@@ -57,7 +57,7 @@ $block->renderVueComponent(
 |---|---|
 | `$componentName` | Componente en notación `Vendor_Module::Component` (el prefijo `components/` está implícito). |
 | `$props` | Datos pasados al componente como props de Vue. Se codifican como JSON seguro para atributo; un valor no codificable lanza una excepción en vez de emitir markup roto. |
-| `$eager` | `false` (por defecto) hidrata cuando el marcador se vuelve visible; `true` monta de inmediato — úsalo para componentes por encima del pliegue. |
+| `$eager` | `false` (por defecto) hidrata cuando el marcador se vuelve visible; `true` monta de inmediato — úsalo para componentes por encima del pliegue. Desde 4.6 una cadena nombra una estrategia: `'eager'`, `'visible'`, `'idle'`, `'interaction'` o `'section:<name>'`. |
 | `$serverHtml` | Markup renderizado dentro del marcador, para que pinte junto con el documento en lugar de esperar al chunk del componente. |
 | `$hydrate` | `true` significa que `$serverHtml` **es** el estado inicial del componente y Vue lo adopta en el lugar. `false` (por defecto) lo trata como un placeholder que Vue reemplaza al montar. |
 
@@ -93,7 +93,16 @@ Una isla eager por encima del pliegue no debería dejar su contenedor vacío —
 <?= $block->renderVueComponent('Vendor_Module::Hero', $props, true, $serverHtml, true) ?>
 ```
 
-> **Nota:** El runtime de Vue y el plugin de i18n se cargan **una sola vez por página** y se comparten entre todas las islas; una página sin islas no carga Vue en absoluto. Consulta [Islas Vue](../vue/islands.md) para conocer la arquitectura completa, las estrategias `visible`/`eager` y cómo generar `$serverHtml`.
+Para mantener un control fuera de la primera carga, nombra una estrategia en lugar de un booleano. `interaction` monta la isla con el primer puntero, tecla, foco o entrada del comprador en ella, y `section:<name>` espera a que la sección de cliente `<name>` tenga contenido:
+
+```php
+<?= $block->renderVueComponent('Vendor_Module::ShippingEstimator', $props, 'interaction', $serverHtml) ?>
+<?= $block->renderVueComponent('Vendor_Module::WishlistSidebar', $props, 'section:wishlist') ?>
+```
+
+Solo `eager` precarga los chunks del componente. Una cadena que no sea una estrategia conocida se emite tal cual y se monta como `visible`. Proporciona a una isla `interaction` un markup del servidor que funcione sin ella, como un auténtico `<form method="get">`.
+
+> **Nota:** El runtime de Vue y el plugin de i18n se cargan **una sola vez por página** y se comparten entre todas las islas; una página cuyas islas no llegan a montarse no carga Vue en absoluto. Consulta [Islas Vue](../vue/islands.md) para conocer la arquitectura completa, las [estrategias](../vue/islands.md#strategies) y cómo generar `$serverHtml`.
 
 ---
 

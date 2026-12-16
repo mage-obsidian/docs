@@ -148,6 +148,31 @@ events.observe('island_mount_after', ({ component, durationMs }) => {
 });
 ```
 
+The `strategy` of an island event is the one its marker declared: `eager`, `visible`, `idle`, `interaction` or `section:<name>`; see [Island strategies](islands.md#strategies). An island that waits for an interaction mounts, and announces itself, only after the shopper acts, so `island_mount_after` can arrive long after `page_ready`.
+
+---
+
+## Reading private sections without Vue { #sections-without-vue }
+
+!!! info "New in 4.6"
+    Customer sections (`cart`, `customer`, `wishlist`, …) can be read and watched from a plain script, with no Vue and no Pinia on the page.
+
+The section runtime that backs [`useCustomerData`](state.md#the-customer-data-bridge) is now a neutral store, and the Pinia store is an adapter over it. A script that only needs to show a count or a name takes the neutral one:
+
+```ts
+import customerSections from 'MageObsidian_ModernFrontend::js/customer-sections';
+
+const sections = customerSections();
+
+const stop = sections.watchSections(['cart', 'customer'], ({ cart, customer }) => {
+    render(cart?.summary_count ?? 0, customer?.firstname ?? '');
+});
+```
+
+`watchSections(names, listener)` calls the listener once with the current values of those sections and again whenever one of them changes; it returns a function that unsubscribes. `subscribe(listener)` does the same for the whole map. The activity tracker has the same neutral entry point, `useActivity().subscribe((scope, pending) => …)`.
+
+Both accessors read the **same instance**, so a page that mixes them never issues a section request twice and never registers a second listener. Mutation events such as `cart_add_after` are unchanged: they are dispatched on the same bus whichever accessor you read from. The full comparison, and when to pick each accessor, is in [State Management](state.md#without-vue).
+
 ---
 
 ## The catalogue
@@ -342,6 +367,34 @@ An event whose name is not in the map still works — it falls back to `Record<s
 
 Dispatch `notification_add` as before; nothing changes for the caller except that an error now stays until the shopper closes it.
 
+### Notices while a dialog is open { #dialog-notices }
+
+!!! info "New in 4.6"
+    A notice raised while a modal `<dialog>` is open is shown inside that dialog, so it is neither hidden behind it nor unreachable.
+
+A modal dialog makes everything outside it inert, so a toast shown on the page behind a filter panel or a confirmation was covered by it, and its dismiss button could not be reached. `Toast.vue` now routes every notice through `routeNotification()` in `MageObsidian_Storefront::js/notification-routing`:
+
+| Situation | Where the notice goes |
+|---|---|
+| No modal dialog is open | The toast host, as before. |
+| A persistent notice (`error` or `warning`) and the open dialog has a notice region | Inside that region. |
+| Any other notice while a modal dialog is open | Held in a queue and shown as a toast when the dialog closes. |
+
+A dialog opts in by containing an element with the `data-dialog-notices` attribute. That element is the region; give it `role="alert"` so a screen reader announces what lands in it:
+
+```html
+<dialog class="filter-panel">
+    <div data-dialog-notices role="alert"></div>
+    …
+</dialog>
+```
+
+Each notice in the region is a `div[data-dialog-notice]` with a `data-tone`, the message, a repeat counter and a dismiss button. A notice with the same tone and message as one already in the region raises its counter instead of stacking. `Escape` on a notice dismisses it and returns focus to the dialog. Messages with `html: true` pass through the same safe-HTML sanitizer as toasts.
+
+When two dialogs are stacked, the region of the one that holds focus wins, and otherwise the topmost one. The shipped filter panel, the confirmation dialog, `CancelOrder`, the mobile menu and the mini-cart all declare a region.
+
+The toast host itself is now a `popover="manual"` element, which puts it in the top layer. A toast raised with no modal open therefore stays above any non-modal layer, and a browser without the Popover API falls back to the fixed-position placement it had before.
+
 ---
 
 ## Analytics bus { #analytics-bus }
@@ -357,6 +410,8 @@ onAnalytics((event) => {
 ```
 
 `replay: true` delivers what was emitted earlier in the document, in order, so a vendor bundle that loads late misses nothing. The bus keeps at most 50 entries and writes no `window.*` global. The full list of events, the consent gate and the Google consumer are in [Analytics](../features/analytics.md).
+
+Since 4.6 the bus also carries `analytics:web_vitals`, the real-visitor LCP, INP and CLS measurements. It is emitted only when the store turns the measurement on and the shopper consents; its payload and privacy limits are in [Real visitor metrics](../features/analytics.md#web-vitals), and `onAnalyticsEvent('analytics:web_vitals', handler)` subscribes to it alone.
 
 ---
 

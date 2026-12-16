@@ -5,6 +5,18 @@ description: "Upgrade notes for each minor release of MageObsidian 4.x, with eve
 
 One section per minor release of 4.x with any manual step and every deprecation.
 
+## 4.6
+
+Framework, storefront and `theme-default` 4.6.0, not yet published. The full procedure is [From 4.5 to 4.6](4-5-to-4-6.md). The manual steps in short:
+
+- **Header mode.** `mage_obsidian/storefront/header_mode` is `native` by default. A store with earlier MageObsidian data is kept on `islands` (the 4.5 header) by `setup:upgrade`; check it with `config:show` and `mage-obsidian:frontend:doctor`. A store with no earlier rows starts on `native`. Go back with `config:set mage_obsidian/storefront/header_mode islands`. See [The header](4-5-to-4-6.md#header).
+- **Theme overrides.** A theme override of a header Vue component has no effect on `native`; the guide lists them with their Twig equivalents.
+- **Browsers.** The native header needs the Popover API, from Safari 17, Chrome and Edge 114 and Firefox 125. See [Browsers](../getting-started/requirements.md#browsers).
+- **Update together.** Update the framework, the storefront and `theme-default` in the same `composer update 'mage-obsidian/*'`.
+- **Speculation.** `listing_eager_cards` defaults to `2`; set `0` to keep the 4.5 behavior. See [Speculation by surface](../guides/features/performance.md#speculation-surface).
+- **Types.** `renderVueComponent()` and `render_vue` take `bool|string`; widen the signature of any plugin on them. A consumer that switches over all analytics events needs a case for `analytics:web_vitals`.
+- **Performance figures.** The measured figures for 4.6.0 are published with the final release notes.
+
 ## 4.5
 
 Framework, storefront and `theme-default` 4.5.0. The full procedure is [From 4.4 to 4.5](4-4-to-4-5.md). The manual steps and deprecations in short:

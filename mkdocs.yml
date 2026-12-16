@@ -98,6 +98,7 @@ plugins:
             Scaffolding: Generadores
             Deploy to production: Despliegue a producción
             Upgrade: Actualizar
+            From 4.5 to 4.6: De 4.5 a 4.6
             From 4.4 to 4.5: De 4.4 a 4.5
             From 3.x to 4.0: De 3.x a 4.0
             Guides: Guías
@@ -220,6 +221,7 @@ nav:
     - Deploy to production: getting-started/deploy.md
   - Upgrade:
     - upgrade/index.md
+    - From 4.5 to 4.6: upgrade/4-5-to-4-6.md
     - From 4.4 to 4.5: upgrade/4-4-to-4-5.md
     - From 3.x to 4.0: upgrade/3-to-4.md
   - Guides:

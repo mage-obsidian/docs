@@ -223,3 +223,49 @@ interface SectionGateInterface
 Gates are injected as a pool into `SectionPool` and `Renderer`. The gate for the listing section denies it when the current category has `display_mode = PAGE` (`Category::DM_PAGE`), so the JSON fragment of a static-block category returns no listing and runs no product collection query. A module that needs the same rule for its own section registers a gate in that pool.
 
 {% endraw %}
+
+---
+
+## Speculation by surface { #speculation-surface }
+
+!!! info "New in 4.6"
+    The speculation rules are no longer one rule for the whole page. A category or search page can prepare its first product cards sooner, and a store can opt into rendering the product page behind the scenes.
+
+Speculative loading (`mage_obsidian/speculation/*`, see [Configuration paths](../../reference/config-paths.md#speculative-loading)) still emits one base rule, with your mode and eagerness, for every internal link. On a listing page (a category or a search result) it can add rules for the product cards, and all of them share the same exclusions: your excluded paths, extensions and selectors and the fixed exclusions for state-changing routes. The card rules also skip any link with a `#` fragment.
+
+| Setting | Path | Default | Effect on a listing page |
+|---|---|---|---|
+| Listing Cards Loaded Early | `mage_obsidian/speculation/listing_eager_cards` | `2` | The first N product cards, from `0` (off) to `4`, are **prefetched** as soon as the browser allows, without waiting for a hover. |
+| Prerender Products From Listings | `mage_obsidian/speculation/product_prerender` | `0` | A product page is **prerendered** with `moderate` eagerness, that is, when the visitor is about to open it. Ignored when the base mode is already `prerender`. |
+
+Both settings need speculative loading to be enabled, and neither changes a page that is not a listing.
+
+**What it costs.** A prefetch fetches a document that is probably cacheable. A prerender runs the page: one uncacheable `customer/section/load`, its scripts and the images in its viewport, for a page the visitor may never open. That is why `product_prerender` is off by default; turn it on for a store with a warm full-page cache, watch the origin load, and lower `listing_eager_cards` if the extra prefetches are not paying back.
+
+**What the page does while it is prepared.** A prerendered page waits for activation before it starts the work that only makes sense for a page being viewed: the analytics DOM markers (`view_item_list`, `select_item`) and the report beacons that count a product view are held until the visitor actually arrives. Real-visitor metrics report such a visit with `navigation: "prerender"`; see [Real visitor metrics](analytics.md#web-vitals).
+
+### A prepared page that has gone stale
+
+A prefetched or prerendered page was built for the visitor's context at that moment. If the context changes before it is opened, for example the currency or the store view, the prepared copy would show the old one.
+
+When a response sets a new context (the `X-Magento-Vary` cookie differs from the one the request carried) and the response is not publicly cacheable, the storefront adds `Clear-Site-Data: "prefetchCache", "prerenderCache"`. The browser then discards what it had prepared, and the next navigation fetches a fresh page. It applies only on stores with speculative loading enabled and a MageObsidian theme, and never on a public, cacheable response, so it does not interfere with Varnish or the built-in full-page cache.
+
+---
+
+## Vue only when it is needed { #vue-on-demand }
+
+!!! info "New in 4.6"
+    Several pieces that used to mount a Vue island on every page now render as plain HTML and load Vue only when the visitor uses them.
+
+Three changes combine, and each can be adopted on its own:
+
+1. **Islands wait for a reason to mount.** Besides `eager` and `visible`, an island can be `idle`, wait for an `interaction`, or wait for a customer section to have content (`section:<name>`). The Vue runtime is loaded by the first island that actually mounts. See [Island strategies](../vue/islands.md#strategies).
+2. **Private data does not need Vue.** Counters and names read customer sections through a neutral store, so the header can show a cart count without Pinia. See [Reading sections without Vue](../vue/state.md#without-vue).
+3. **The header does not need Vue.** With `header_mode` set to `native`, navigation, account menu, mobile menu and counters are HTML, popovers and two small scripts; the mini-cart is a `<dialog>` whose lines are filled by an island mounted on first interaction; the search panel and the toast host also load on interaction or on the first notice. See [The native header](../themes/components.md#native-header).
+
+On the product listing, the three side islands (compare, wishlist and last ordered items) mount only when their section has content, and the cart's shipping estimator mounts on interaction, with its summary already in the HTML.
+
+The practical result is that a page whose islands are all deferred downloads no Vue and no Pinia until the visitor uses one of them. A page that still has an `eager` or `visible` island, such as a buy box, loads Vue for it as before. How much that saves depends on the theme, the store's own islands and the network, so measure your pages with the real-visitor metrics above or with Lighthouse rather than assuming a figure. The release measurements for 4.6.0 will be published with the final release notes.
+
+!!! tip "Keep your own islands off the critical path"
+    If you add an island to a page, give it the cheapest strategy that is still correct, and render server markup that already works. See the cost of each strategy in [Island strategies](../vue/islands.md#strategies).

@@ -148,6 +148,31 @@ events.observe('island_mount_after', ({ component, durationMs }) => {
 });
 ```
 
+El `strategy` de un evento de isla es el que declaró su marcador: `eager`, `visible`, `idle`, `interaction` o `section:<name>`; consulta las [estrategias de isla](islands.md#strategies). Una isla que espera una interacción se monta, y se anuncia, solo después de que el comprador actúa, de modo que `island_mount_after` puede llegar mucho después de `page_ready`.
+
+---
+
+## Leer secciones privadas sin Vue { #sections-without-vue }
+
+!!! info "Novedad en 4.6"
+    Las secciones de cliente (`cart`, `customer`, `wishlist`, …) se pueden leer y observar desde un script simple, sin Vue ni Pinia en la página.
+
+El runtime de secciones que respalda a [`useCustomerData`](state.md#el-puente-customer-data) es ahora un almacén neutro, y el store de Pinia es un adaptador sobre él. Un script que solo necesita mostrar un contador o un nombre usa el neutro:
+
+```ts
+import customerSections from 'MageObsidian_ModernFrontend::js/customer-sections';
+
+const sections = customerSections();
+
+const stop = sections.watchSections(['cart', 'customer'], ({ cart, customer }) => {
+    render(cart?.summary_count ?? 0, customer?.firstname ?? '');
+});
+```
+
+`watchSections(names, listener)` llama al listener una vez con los valores actuales de esas secciones y de nuevo cada vez que una cambia; devuelve una función que cancela la suscripción. `subscribe(listener)` hace lo mismo con el mapa completo. El rastreador de actividad tiene el mismo punto de entrada neutro, `useActivity().subscribe((scope, pending) => …)`.
+
+Ambos accesos leen la **misma instancia**, de modo que una página que los mezcla nunca emite dos veces una petición de secciones ni registra un segundo listener. Los eventos de mutación como `cart_add_after` no cambian: se despachan en el mismo bus desde cualquiera de los dos accesos. La comparación completa, y cuándo elegir cada acceso, está en [Estado compartido](state.md#without-vue).
+
 ---
 
 ## El catálogo
@@ -342,6 +367,34 @@ Un evento cuyo nombre no esté en el mapa sigue funcionando: cae a `Record<strin
 
 Despacha `notification_add` como antes; para quien llama no cambia nada, salvo que un error permanece ahora hasta que el comprador lo cierra.
 
+### Avisos con un diálogo abierto { #dialog-notices }
+
+!!! info "Novedad en 4.6"
+    Un aviso que se genera mientras hay un `<dialog>` modal abierto se muestra dentro de ese diálogo, de modo que ni queda oculto detrás de él ni resulta inalcanzable.
+
+Un diálogo modal vuelve inerte todo lo que queda fuera de él, así que un toast mostrado en la página detrás de un panel de filtros o de una confirmación quedaba cubierto por este y su botón de cierre no se podía alcanzar. `Toast.vue` ahora encamina cada aviso mediante `routeNotification()`, de `MageObsidian_Storefront::js/notification-routing`:
+
+| Situación | Adónde va el aviso |
+|---|---|
+| No hay ningún diálogo modal abierto | El contenedor de toasts, como antes. |
+| Un aviso persistente (`error` o `warning`) y el diálogo abierto tiene región de avisos | Dentro de esa región. |
+| Cualquier otro aviso mientras hay un diálogo modal abierto | Queda en una cola y se muestra como toast cuando el diálogo se cierra. |
+
+Un diálogo se suma al contrato con un elemento que lleve el atributo `data-dialog-notices`. Ese elemento es la región; asígnale `role="alert"` para que un lector de pantalla anuncie lo que llegue a ella:
+
+```html
+<dialog class="filter-panel">
+    <div data-dialog-notices role="alert"></div>
+    …
+</dialog>
+```
+
+Cada aviso de la región es un `div[data-dialog-notice]` con un `data-tone`, el mensaje, un contador de repeticiones y un botón de cierre. Un aviso con el mismo tono y mensaje que otro ya presente en la región sube su contador en lugar de apilarse. `Escape` sobre un aviso lo descarta y devuelve el foco al diálogo. Los mensajes con `html: true` pasan por el mismo sanitizador de HTML seguro que los toasts.
+
+Cuando hay dos diálogos apilados, gana la región del que tiene el foco y, si no, la del que está más arriba. El panel de filtros, el diálogo de confirmación, `CancelOrder`, el menú móvil y el minicarrito que se entregan declaran una región.
+
+El contenedor de toasts es ahora un elemento `popover="manual"`, lo que lo coloca en la capa superior. Un toast generado sin ningún modal abierto queda, por tanto, por encima de cualquier capa no modal, y un navegador sin la API Popover recurre a la posición fija que tenía antes.
+
 ---
 
 ## Bus de analítica { #analytics-bus }
@@ -357,6 +410,8 @@ onAnalytics((event) => {
 ```
 
 `replay: true` entrega lo emitido antes en el documento, en orden, de modo que un bundle de proveedor que carga tarde no pierde nada. El bus conserva como máximo 50 entradas y no escribe ninguna global en `window.*`. La lista completa de eventos, la compuerta de consentimiento y el consumidor de Google están en [Analítica](../features/analytics.md).
+
+Desde 4.6 el bus también lleva `analytics:web_vitals`, las mediciones de LCP, INP y CLS de visitantes reales. Se emite solo cuando la tienda activa la medición y el comprador da su consentimiento; su payload y sus límites de privacidad están en [Métricas de visitantes reales](../features/analytics.md#web-vitals), y `onAnalyticsEvent('analytics:web_vitals', handler)` se suscribe solo a él.
 
 ---
 

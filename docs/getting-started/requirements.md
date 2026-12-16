@@ -13,3 +13,25 @@ Before starting with **{{ config.extra.components_name }}**, make sure you meet 
 - **Terminal access:** Permissions to run commands on the server where Magento is hosted.
 
 > The build engine (`mage-obsidian`) is **ESM-only and written in strict TypeScript**, compiled with `tsc` (`tsconfig.build.json`) to JavaScript and `.d.ts` type declarations under `dist/` when published to npm. It runs on Node ≥ 22.18 and drives **Vite** under the hood via the components' `vite/` harness.
+
+## Browsers { #browsers }
+
+!!! info "New in 4.6"
+    The default header uses native HTML layers, so the browser floor is now stated.
+
+The storefront is tested on current Chromium, Firefox and WebKit. The minimum that gets the complete experience is the first version with the **Popover API**: **Safari 17**, Chrome and Edge 114 and Firefox 125. The native header relies on two pieces of HTML:
+
+- **`popover`** for the navigation panels, the "More" panel, the account menu and the search panel.
+- **`<dialog>`** for the mobile menu and the mini-cart.
+
+Newer features are used only where the browser has them, and each has a fallback:
+
+| Feature | Without it |
+|---|---|
+| Invoker Commands (`command`, `commandfor`) | A small script opens and closes the dialogs with `showModal()` and `close()`. |
+| CSS anchor positioning (`position-area`) | The script measures the trigger and positions the panel itself. |
+| `closedby="any"` on a dialog | The script closes the dialog when its backdrop is clicked, and `Escape` already closes it. |
+| `@starting-style` | The panel opens without its entrance animation. |
+| Popover itself | The navigation panels stay hidden and the primary links are shown inline, wrapping onto more lines. The mobile menu and the mini-cart are `<dialog>`s and keep working. |
+
+A store that must serve a browser older than the floor can set `mage_obsidian/storefront/header_mode` to `islands`, which keeps the 4.5 header; see [From 4.5 to 4.6](../upgrade/4-5-to-4-6.md#header). The real-visitor metrics are optional and simply absent in a browser that lacks the performance APIs they read.

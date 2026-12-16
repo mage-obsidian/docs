@@ -20,8 +20,8 @@ Here it is on a real product page over a throttled connection: the server-render
 ## Why Islands
 
 - **One bootstrap per page, not one per component.** The Vue runtime and the i18n plugin are imported **once** and shared by every island, instead of each `renderVueComponent` call re-importing them.
-- **Zero cost when there are no islands.** The bootstrap checks the page for markers first; if there are none, it returns before importing Vue or the dictionary. A page without islands ships no Vue at all.
-- **Lazy by default.** Below-the-fold components do not hydrate — and their component module is not even fetched — until they enter the viewport.
+- **Zero cost when no island mounts.** The bootstrap checks the page for markers first; if there are none, it returns before importing Vue or the dictionary. Since 4.6 the Vue runtime is loaded by the first island that actually mounts, so a page whose islands all wait for an interaction or for data ships no Vue until that happens.
+- **Lazy by default.** Below-the-fold components do not hydrate — and their component module is not even fetched — until they enter the viewport. Components that the shopper may never touch can wait for an [interaction or for data](#strategies).
 - **Isolation is preserved.** Each island is still its own Vue app, so one component crashing or re-rendering never touches another.
 
 ---
@@ -127,7 +127,7 @@ Indentation is handled for you — `renderVueComponent` strips the whitespace be
 | `data-mage-island` | Marks the element so the bootstrap can discover it. |
 | `data-component` | URL of the compiled component module to import. |
 | `data-props` | Attribute-safe JSON of the props. The browser decodes the entities back to JSON before `JSON.parse`. |
-| `data-strategy` | `visible` (lazy) or `eager`. |
+| `data-strategy` | `visible` (lazy), `eager`, `idle`, `interaction` or `section:<name>`; see [Island strategies](#strategies). |
 | `data-hydrate` | Present when the contents are the component's initial state, not a placeholder. |
 
 Props are encoded by the `PropsEncoder` service: it `json_encode`s them and entity-escapes `<`, `>`, `&`, `"` and `'` so the value cannot break out of the attribute. An un-encodable value (malformed UTF-8, a resource, `NAN`/`INF`) throws instead of emitting a broken marker.
@@ -137,19 +137,55 @@ Props are encoded by the `PropsEncoder` service: it `json_encode`s them and enti
 A single module script is injected once per page, just before `</body>`, by the `IslandsRuntime` block. On load it:
 
 1. Queries the document for `[data-mage-island]`. **If there are none, it stops here** — Vue is never imported.
-2. Otherwise it lazily imports the Vue runtime, the i18n plugin and the [safe HTML directive](safe-html.md) (once).
-3. Hands the markers to the framework's hydration runtime, providing the concrete browser behavior: dynamic component import, app creation, i18n and `v-html-safe` wiring, and an `IntersectionObserver` for the `visible` strategy.
+2. Otherwise it hands the markers to the framework's hydration runtime, providing the concrete browser behavior: dynamic component import, app creation, i18n and `v-html-safe` wiring, an `IntersectionObserver` for the `visible` strategy, an idle callback for `idle`, the event listeners of `interaction` and a section watcher for `section:<name>`.
+3. When an island is about to mount, `loadIslandRuntime()` imports the Vue runtime, the i18n plugin and the [safe HTML directive](safe-html.md) once, in parallel with the component's own chunk. Every later island reuses them.
 
 Apps are created with `createSSRApp`, so a marker with `data-hydrate` is adopted and one without it is cleared and mounted. Vue picks the path from the container itself, which is why nothing here needs a flag.
 
 Component specifiers normalize `(\.min)?\.js` suffixes automatically so `.js` and `.min.js` URLs resolve to identical component keys. In development mode, if an individual island fails to mount (unknown component key, dynamic import error, or setup exception), `islands.ts` logs a `console.warn` naming the component and failure reason and continues mounting all remaining sibling islands on the page.
 
-### 3. Hydration strategies
+### 3. Hydration strategies { #strategies }
 
-The strategy comes from the `$eager` argument:
+The strategy comes from the `$eager` argument of `renderVueComponent()` and the third argument of `render_vue`. A boolean keeps working: `true` is `eager` and `false` is `visible`. Since 4.6 a string names a strategy:
 
-- **`visible` (default)** — the marker is registered with an `IntersectionObserver`; the component module is fetched and the island is mounted the first time it enters the viewport.
-- **`eager`** — the island mounts immediately on page load. Use it for above-the-fold components, and give it server markup to hydrate.
+| Strategy | The island mounts… | Use it for |
+|---|---|---|
+| `eager` | at once, on page load. Its chunks are preloaded. | Above-the-fold components that need Vue to be correct, with server markup to hydrate. |
+| `visible` (default) | the first time the marker enters the viewport. | Below-the-fold components. |
+| `idle` | when the browser is idle (`requestIdleCallback`, or a short timeout where it is missing). | Something that must be ready soon but is not in the first paint. |
+| `interaction` | on the shopper's first pointer, key, focus or input in the marker, which is replayed once the island is up. | A control that is rarely used: a search box, a drawer, an estimator. |
+| `section:<name>` | when the marker is visible **and** the customer section `<name>` has content. | A block that only exists for some shoppers: a wishlist or compare sidebar, last ordered items. |
+
+{% raw %}
+```twig
+{{ render_vue('Acme_Shop::cart/ShippingEstimator', props, 'interaction', estimatorShell) }}
+{{ render_vue('Acme_Shop::wishlist/Sidebar', props, 'section:wishlist') }}
+```
+{% endraw %}
+
+A string that is not one of these is rendered as it is and, at runtime, treated as `visible`; in development the engine warns with the unrecognized name. A `section:` name may contain letters, digits, `_` and `-`.
+
+#### `interaction`
+
+The island stays as the server rendered it, and the page gives the shopper the same controls as before. The first time the pointer enters, a touch starts or focus lands anywhere in the marker, the engine **prefetches** the component and the Vue runtime, so that most of the download is over by the time the shopper commits. A `click`, a `keydown`, an `input` or a focus on a text field is the **activation**: the island mounts, and then the engine puts things back as they were.
+
+- A text field keeps its value, its caret and its selection, and regains focus.
+- A click on a plain button or on a `<summary>` is repeated once on the mounted island, or on its equivalent when the DOM was replaced.
+- A click on a link, a submit button or a label is left to the browser, which already does the right thing.
+
+So that nothing is lost while Vue loads, the server markup should be usable on its own: a real `<form method="get">` for a search box, or a `<details><summary>` that opens natively. The island adds to it, it does not rescue it.
+
+#### `section:<name>`
+
+The island does nothing until the customer section `<name>` has content: a non-empty `items` list, or a positive `count`, `counter` or `summary_count`. It then waits for the marker to be visible, and mounts. A shopper with no wishlist items downloads nothing for the wishlist sidebar. The section watcher uses the [neutral section store](state.md#without-vue), so it needs no Vue to decide.
+
+#### Mounting from code
+
+A script that opens an island on its own, such as a shell that handles a click and then fills a panel, imports `mountIslandNow` and `prefetchIsland` from `MageObsidian_ModernFrontend::js/island-runtime`. `mountIslandNow(element)` mounts once, returns the same promise to later calls and rejects if the island did not mount. `prefetchIsland(element)` starts the downloads without mounting.
+
+#### What each strategy costs
+
+Only `eager` emits a `modulepreload` for the component's chunks. `visible`, `idle`, `interaction` and `section:<name>` emit none, so the browser spends its first seconds on the page and not on code the shopper may never run. Use `eager` sparingly, and pick the cheapest strategy that is still correct.
 
 Hydration is **idempotent**: the first mount claims the element, so a second observer callback for the same marker is a no-op.
 
@@ -230,7 +266,7 @@ The discovery/hydration logic lives in the JS build engine (`mage-obsidian/runti
 ## Key Notes
 
 - A page with no islands loads no Vue — keep that property in mind when deciding between an island and the [inline Vue pattern](../modules/phtml.md).
-- Default to `visible`; reserve `eager` for above-the-fold components, and hydrate those.
+- Default to `visible`; reserve `eager` for above-the-fold components, and hydrate those. For a control a shopper may never use, `interaction` is cheaper still, provided its server markup works without the island.
 - Props must be JSON-encodable. Pass plain data (scalars, arrays, maps), not objects with resources or non-UTF-8 strings.
 - The i18n dictionary is Magento's native per-locale `js-translation.json`, so islands share the same translations as the rest of the storefront.
 - A value the server cannot predict (a generated id, a locale-formatted number) can be exempted with Vue's `data-allow-mismatch` rather than chased.

@@ -14,6 +14,70 @@ package, see its releases on [GitHub](https://github.com/mage-obsidian).
 
 ---
 
+## 4.6.0 (Unreleased) { #4-6-0 }
+
+Framework, storefront and theme-default 4.6.0, not yet published. This release moves the header, the
+mini-cart and the private-data counters off Vue, adds island strategies that load Vue only when it is used,
+shows notices inside open dialogs, and can measure real visitors and prepare listing pages sooner.
+
+!!! note "Performance figures"
+    The measured figures for 4.6.0 are confirmed at the final cut of the release and are not part of
+    these notes yet. This page will carry them when they are published. Nothing here promises a specific
+    size or timing.
+
+### Before you upgrade
+
+- **The default header is now native HTML.** Stores that already had MageObsidian data are kept on the 4.5
+  header by a data patch, but check `mage_obsidian/storefront/header_mode` after `setup:upgrade`. A store
+  with no earlier rows in `core_config_data` starts on `native`.
+- **Theme overrides of header Vue components stop having effect on `native`.** `mage-obsidian:frontend:doctor`
+  lists them.
+- **Update the framework, the storefront and theme-default together.**
+
+Details in the [upgrade guide from 4.5 to 4.6](../upgrade/4-5-to-4-6.md).
+
+### Added
+
+- **theme-default**, **module-storefront** — a native header: navigation and account panels with `popover`,
+  a mobile menu as a modal `<dialog>`, and counters that need no Vue island. Chosen by
+  `mage_obsidian/storefront/header_mode`; the 4.5 header stays available as `islands`. Minimum browser:
+  Safari 17, with fallbacks for newer features. See [Browsers](../getting-started/requirements.md#browsers).
+- **module-modern-frontend-cli** — `mage-obsidian:frontend:doctor` warns about stores on the `islands` header
+  and about theme overrides of components the native header does not mount.
+- **mage-obsidian**, **module-modern-frontend** — island strategies `idle`, `interaction` and
+  `section:<name>`, `renderVueComponent()` and `render_vue` accepting a strategy name, and a Vue runtime that
+  loads with the first island that mounts. See [Island strategies](../guides/vue/islands.md#strategies).
+- **module-checkout**, **theme-default** — a mini-cart that opens as a server-rendered `<dialog>` with a
+  skeleton and fills its lines with an island on first interaction.
+- **module-storefront**, **theme-default** — the header search and the toast host load on interaction or on the
+  first notice, and the listing's side islands and the cart's shipping estimator load on a section or an
+  interaction.
+- **module-modern-frontend** — a neutral customer-section store (`customer-sections`, `watchSections()`) and
+  `derive()`, so scripts can read private data without Vue or Pinia. See
+  [Reading sections without Vue](../guides/vue/state.md#without-vue).
+- **module-storefront**, **module-google-analytics**, **mage-obsidian** — optional real-visitor LCP, INP and
+  CLS as the `analytics:web_vitals` event, with consent and a sampling rate, off by default. See
+  [Real visitor metrics](../guides/features/analytics.md#web-vitals).
+- **module-storefront** — speculation rules by surface: `listing_eager_cards` and `product_prerender`, and a
+  `Clear-Site-Data` header when the visitor's context changes. See
+  [Speculation by surface](../guides/features/performance.md#speculation-surface).
+- **module-storefront**, **module-sales**, **theme-default** — notices raised while a modal dialog is open appear
+  in the dialog's `data-dialog-notices` region. See
+  [Notices while a dialog is open](../guides/vue/events.md#dialog-notices).
+
+### Changed
+
+- **module-storefront** — the toast host is a `popover="manual"` element in the top layer.
+- **module-storefront** — `listing_eager_cards` defaults to `2`, so listing pages prefetch their first two
+  product cards.
+- **module-storefront**, **module-catalog** — analytics markers and the product-view beacon wait for a
+  prerendered page to be activated.
+- **module-storefront**, **module-catalog**, **module-checkout**, **module-customer** — their scripts read customer sections
+  through the neutral store. `useCart()`, `useWishlist()`, `useCompare()` and `useCustomerData()` keep their
+  signatures.
+
+---
+
 ## 4.5.0 — 2026-12-15 { #4-5-0 }
 
 Framework, storefront and theme-default 4.5.0. This release opens the checkout to payment gateways and

@@ -85,6 +85,8 @@ conectado —Playwright, DevTools— Chrome se niega a prerenderizar y reporta
 | Carga en el servidor | Un `customer/section/load` extra que no se puede cachear (PHP) por página preparada, además del documento que ya cuesta un prefetch, más las imágenes de su viewport. Con eagerness `moderate` eso ocurre con cada enlace sobre el que el puntero se detiene 200 ms. |
 | Con la retención | Sin conflicto. Una página prerenderizada ya está pintada cuando se activa, así que no hay nada que retener. |
 
+**Actualización de 4.6.** El prerender de fichas de producto desde un listado es ahora un ajuste opcional, `mage_obsidian/speculation/product_prerender`, que prepara solo las tarjetas de producto de las páginas de categoría y de búsqueda y solo cuando el visitante está a punto de abrir una. Una página prerenderizada retiene sus marcadores de analítica y su beacon de vista de producto hasta que se activa. Consulta [Especulación por superficie](../features/performance.md#speculation-surface). El valor por defecto sigue siendo `prefetch`.
+
 **Decisión:** mantener `prefetch` por defecto. Prerender vale la pena cuando se cumplan tres
 condiciones, y eso corresponde a un cambio propio:
 

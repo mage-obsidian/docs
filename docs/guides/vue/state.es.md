@@ -1,6 +1,9 @@
 {% raw %}
 # Estado compartido (Pinia)
 
+!!! info "Novedad en 4.6"
+    Las secciones de cliente detrás de los contadores de carrito, deseos y comparar se pueden leer [sin Vue ni Pinia](#without-vue). Pinia sigue siendo el acceso adecuado dentro de un componente.
+
 Cada isla Vue es su propia app, pero pueden compartir estado reactivo a través de una única instancia de [Pinia](https://pinia.vuejs.org) a nivel de página. Esto es **opt-in por diseño**: Pinia se carga solo cuando un componente importa un store. El bootstrap de islas instala entonces esa instancia compartida en las islas —pero una página donde ningún componente usa un store no envía Pinia en absoluto.
 
 Un módulo de store activa la instancia compartida al importarse (vía `ensureSharedPinia()`), y como todos los stores resuelven contra la misma Pinia activa, cualquier isla que lo importe comparte el estado. ESM nativo, pago por uso.
@@ -62,6 +65,62 @@ Es **read-mostly**: el runtime de secciones de MageObsidian (`section-store.ts` 
 | `restore(snapshot)` | Lo restaura. |
 | `registerRequestDecorator(fn)` | Registra `(init, url) => RequestInit \| void` en las peticiones de carga de secciones para añadir cabeceras u opciones sin modificar `window.fetch`. |
 
+## Leer secciones sin Vue { #without-vue }
+
+`useCustomerData()` necesita Vue y Pinia, así que un script que lo usaba obligaba a cargar ambos en cada página donde se ejecutaba. Desde 4.6 el runtime de secciones es un almacén neutro que no depende de ninguno de los dos, y `useCustomerData()` es un adaptador sobre él. Ahora dos accesos leen los mismos datos:
+
+| | Acceso neutro | `useCustomerData()` |
+|---|---|---|
+| Importación | `MageObsidian_ModernFrontend::js/customer-sections` | `MageObsidian_ModernFrontend::js/customer-data` |
+| Necesita Vue y Pinia | no | sí |
+| Reactivo en una plantilla | no; te suscribes | sí |
+| Úsalo en | scripts simples: contadores de la cabecera, saludos, compuertas, cualquier cosa que se ejecute antes de una isla o sin ella | componentes Vue |
+
+```ts
+import customerSections from 'MageObsidian_ModernFrontend::js/customer-sections';
+
+const sections = customerSections();
+
+sections.section('cart')?.summary_count;
+
+const stop = sections.watchSections(['wishlist'], ({ wishlist }) => {
+    render(wishlist?.count ?? 0);
+});
+```
+
+`customerSections()` devuelve la instancia única de la página. Expone `sections()`, `section(name)`, `isStale(name?)`, `sync()`, `reload(names?, { force })`, `patch(name, partial)`, `snapshot(names?)`, `restore(previous)` y dos formas de escuchar:
+
+| Miembro | Propósito |
+|---|---|
+| `subscribe(listener)` | Se llama con el mapa completo de secciones en cada cambio; devuelve una función para cancelar la suscripción. |
+| `watchSections(names, listener)` | Se llama de inmediato, y de nuevo cuando cambia cualquiera de las secciones indicadas, con `{ name: section \| null }`; devuelve una función para cancelar la suscripción. |
+
+La instancia se crea una sola vez y se guarda en `globalThis`, y `useCustomerData()` se construye sobre ese mismo objeto. Una página que lee con ambos accesos envía, por tanto, una única petición a `customer/section/load/`, enlaza un solo listener de `storage` y mantiene una sola caché; el store de Pinia únicamente la refleja en un `ref`.
+
+### `derive()`: un mismo camino para ambos mundos
+
+Los módulos que deben funcionar con y sin Vue, como `useCart`, `useWishlist` y `useCompare`, calculan valores con `derive`, de `MageObsidian_ModernFrontend::js/derived`:
+
+```ts
+import { derive } from 'MageObsidian_ModernFrontend::js/derived';
+
+const count = derive(() => customerSections().section('cart')?.summary_count ?? 0);
+```
+
+Cuando el bootstrap de islas ha instalado la reactividad de Vue (`section-reactivity.ts`, que se carga antes que cualquier componente), `derive` devuelve un `computed` real que se reevalúa cuando cambia una sección. Sin Vue devuelve un objeto cuyo `.value` ejecuta el getter en cada lectura. La firma y los valores que devuelven `useCart`, `useWishlist` y `useCompare` no cambiaron, ni tampoco sus pruebas, de modo que un componente o un [interceptor](../modules/interceptors.md) que los usa sigue funcionando.
+
+`createDependency()` en el mismo módulo es la pieza de más bajo nivel: un par `track()` / `trigger()` que se convierte en un `ref` de Vue cuando el puente está presente y no hace nada en caso contrario. Úsalo solo cuando un store escrito a mano deba notificar a Vue.
+
+### Cuál usar
+
+- **Dentro de un componente Vue:** `useCustomerData()`, o `useCart()` y similares. Te dan reactividad sin esfuerzo.
+- **En un script que una plantilla carga con `script()`:** `customerSections()`. Nunca arrastra Vue a una página que no tiene ninguna isla.
+- **En un módulo compartido por ambos:** `derive()` sobre `customerSections()`, como hace el storefront.
+
+Los scripts propios del storefront siguen esta regla: las acciones de deseos y de comparar, los saludos de invitado y de sesión persistente, el aviso de sesión asistida, los mensajes de sesión, los productos vistos recientemente, la página del carrito, la compuerta de compra como invitado y el mejorador del inicio de sesión leen las secciones con el acceso neutro. Una prueba sobre el manifiesto de la compilación falla si un módulo que debe estar libre de Vue vuelve a importarlo.
+
+---
+
 ## Proyectar un cambio antes de que el servidor lo confirme
 
 `patch` existe para que una interacción muestre su resultado de inmediato en vez de esperar el viaje de ida y vuelta — subir `summary_count` en el momento en que se envía un add-to-cart, quitar una fila en el momento en que se toca su papelera.
@@ -93,5 +152,6 @@ Magento sirve páginas HTML cacheadas e hidrata el contenido privado en el clien
 
 - [Configuración de JS](../modules/javascript.md) — exponer paquetes npm como `pinia` al bundle.
 - [Islas Vue](islands.md) — el modelo de app por isla que abarca esta capa de estado.
+- [Eventos del storefront](events.md#sections-without-vue) — observar secciones y actividad desde un script simple.
 - [UI Optimista y Movimiento](optimistic-ui.md) — para qué se construyeron `patch`, `snapshot` y `restore`.
 {% endraw %}

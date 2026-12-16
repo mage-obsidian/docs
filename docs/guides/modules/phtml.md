@@ -46,7 +46,7 @@ The `renderVueComponent()` method mounts a Vue component as an **island**. Inste
 $block->renderVueComponent(
     string $componentName,
     array $props = [],
-    bool $eager = false,
+    bool|string $eager = false,
     string $serverHtml = '',
     bool $hydrate = false
 ): string;
@@ -56,7 +56,7 @@ $block->renderVueComponent(
 |---|---|
 | `$componentName` | Component in `Vendor_Module::Component` notation (the `components/` prefix is implied). |
 | `$props` | Data passed to the component as Vue props. Encoded as attribute-safe JSON; an un-encodable value throws instead of emitting broken markup. |
-| `$eager` | `false` (default) hydrates when the marker becomes visible; `true` mounts immediately — use it for above-the-fold components. |
+| `$eager` | `false` (default) hydrates when the marker becomes visible; `true` mounts immediately — use it for above-the-fold components. Since 4.6 a string names a strategy: `'eager'`, `'visible'`, `'idle'`, `'interaction'` or `'section:<name>'`. |
 | `$serverHtml` | Markup rendered inside the marker, so it paints with the document instead of after the component's chunk arrives. |
 | `$hydrate` | `true` means `$serverHtml` **is** the component's initial state and Vue adopts it in place. `false` (default) makes it a placeholder Vue replaces on mount. |
 
@@ -92,7 +92,16 @@ An eager island above the fold should not leave its container empty — that is 
 <?= $block->renderVueComponent('Vendor_Module::Hero', $props, true, $serverHtml, true) ?>
 ```
 
-> **Note:** The Vue runtime and the i18n plugin load **once per page** and are shared across every island; a page with no islands never loads Vue at all. See [Vue Islands](../vue/islands.md) for the full architecture, the `visible`/`eager` strategies and how to generate `$serverHtml`.
+To keep a control out of the first load entirely, name a strategy instead of a boolean. `interaction` mounts the island on the shopper's first pointer, key, focus or input in it, and `section:<name>` waits until the customer section `<name>` has content:
+
+```php
+<?= $block->renderVueComponent('Vendor_Module::ShippingEstimator', $props, 'interaction', $serverHtml) ?>
+<?= $block->renderVueComponent('Vendor_Module::WishlistSidebar', $props, 'section:wishlist') ?>
+```
+
+Only `eager` preloads the component's chunks. A string that is not a known strategy is emitted as written and mounts like `visible`. Give an `interaction` island server markup that works without it, such as a real `<form method="get">`.
+
+> **Note:** The Vue runtime and the i18n plugin load **once per page** and are shared across every island; a page whose islands never mount never loads Vue at all. See [Vue Islands](../vue/islands.md) for the full architecture, the [strategies](../vue/islands.md#strategies) and how to generate `$serverHtml`.
 
 ---
 

@@ -355,9 +355,12 @@ runtime, helpers, and filters, see [Twig Engine](../twig.md) and
 
 ## Vue islands & JavaScript
 
-The `default` theme mounts interactive **Vue islands** for the dynamic bits — header search,
-cart / wishlist / compare counts, the mobile menu, the store switcher, drawers, and toasts — each
-hydrated lazily so the page stays fast. You extend the theme by adding or overriding components and
+The `default` theme mounts interactive **Vue islands** for the dynamic bits — product forms, the
+cart, the checkout, search suggestions, the mini-cart lines and toasts — each hydrated lazily so the
+page stays fast. Since 4.6 the header itself is not one of them: with `header_mode` on `native`,
+navigation, account menu, mobile menu, store switcher and counters are HTML with two small scripts, and
+the mini-cart, the search panel and the toast host load Vue on first use. See
+[The native header](components.md#native-header). You extend the theme by adding or overriding components and
 exposing the NPM packages you need (Pinia is exposed out of the box).
 
 - Add components and scripts under `web/` — see
@@ -374,6 +377,7 @@ exposing the NPM packages you need (Pinia is exposed out of the box).
 
 - **Feature gates.** `header.twig`, `mobile-menu.twig`, the product cards and the account forms call `feature('wishlist')`, `feature('compare')`, `feature('registration')` and the other keys, so a link never points to a module that is disabled or switched off in configuration. See [Extension points](../modules/extension-points.md#feature-availability).
 - **Footer "More" column.** Links and lists that other modules contribute to the column (rendered with `getChildHtmlWithExclusions`) get the theme's stacked layout (`flex flex-col gap-2`), the footer text colors (`text-on-obsidian-soft`, `hover:text-on-obsidian`), the same font size as the other columns and a visible `:focus-visible` outline, so a contributed link looks native.
+- **Header mode.** `mage_obsidian/storefront/header_mode` chooses between the native header (4.6) and the Vue islands header (4.5, kept for the whole 4.x line). The templates keep both, so a child theme that overrides one of them stays in charge of its own markup. See [The native header](components.md#native-header) and [Configuration paths](../../reference/config-paths.md#storefront).
 - **Mini-cart footer.** The drawer renders the contributions registered in `footer`; see [Mini-cart footer](../modules/extension-points.md#mini-cart-footer).
 - **Account trigger.** The header reserves the trigger's box for both authentication states, so signing in or out does not move the page; see [Accessibility behavior to keep](components.md#accessibility).
 

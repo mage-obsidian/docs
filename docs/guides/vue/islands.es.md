@@ -20,8 +20,8 @@ Así se ve en una página de producto real sobre una conexión limitada: el HTML
 ## Por Qué Islas
 
 - **Un bootstrap por página, no uno por componente.** El runtime de Vue y el plugin de i18n se importan **una vez** y los comparten todas las islas, en lugar de que cada llamada a `renderVueComponent` los reimporte.
-- **Costo cero cuando no hay islas.** El bootstrap revisa primero si hay marcadores; si no los hay, retorna antes de importar Vue o el diccionario. Una página sin islas no envía Vue en absoluto.
-- **Lazy por defecto.** Los componentes por debajo del pliegue no se hidratan —ni siquiera se descarga su módulo— hasta que entran en el viewport.
+- **Costo cero cuando no se monta ninguna isla.** El bootstrap revisa primero si hay marcadores; si no los hay, retorna antes de importar Vue o el diccionario. Desde 4.6 el runtime de Vue lo carga la primera isla que realmente se monta, así que una página cuyas islas esperan todas una interacción o unos datos no envía Vue hasta que eso ocurre.
+- **Lazy por defecto.** Los componentes por debajo del pliegue no se hidratan —ni siquiera se descarga su módulo— hasta que entran en el viewport. Los componentes que el comprador quizá nunca toque pueden esperar [una interacción o unos datos](#strategies).
 - **Se preserva el aislamiento.** Cada isla sigue siendo su propia app Vue, así que un componente que falla o se re-renderiza nunca afecta a otro.
 
 ---
@@ -127,7 +127,7 @@ De la indentación se encarga el framework: `renderVueComponent` elimina el whit
 | `data-mage-island` | Marca el elemento para que el bootstrap pueda descubrirlo. |
 | `data-component` | URL del módulo compilado del componente a importar. |
 | `data-props` | JSON seguro para atributos con las props. El navegador decodifica las entidades antes de `JSON.parse`. |
-| `data-strategy` | `visible` (lazy) o `eager`. |
+| `data-strategy` | `visible` (lazy), `eager`, `idle`, `interaction` o `section:<name>`; consulta las [estrategias de isla](#strategies). |
 | `data-hydrate` | Presente cuando el contenido es el estado inicial del componente, no un placeholder. |
 
 Las props las codifica el servicio `PropsEncoder`: hace `json_encode` y escapa como entidades `<`, `>`, `&`, `"` y `'` para que el valor no pueda salirse del atributo. Un valor no codificable (UTF-8 mal formado, un recurso, `NAN`/`INF`) lanza una excepción en lugar de emitir un marcador roto.
@@ -137,19 +137,55 @@ Las props las codifica el servicio `PropsEncoder`: hace `json_encode` y escapa c
 Un único script de módulo se inyecta una vez por página, justo antes de `</body>`, mediante el bloque `IslandsRuntime`. Al cargar:
 
 1. Consulta el documento por `[data-mage-island]`. **Si no hay ninguno, se detiene ahí** — Vue nunca se importa.
-2. Si los hay, importa de forma diferida el runtime de Vue, el plugin de i18n y la [directiva de HTML seguro](safe-html.md) (una sola vez).
-3. Entrega los marcadores al runtime de hidratación del framework, aportando el comportamiento concreto del navegador: import dinámico del componente, creación de la app, cableado de i18n y de `v-html-safe` y un `IntersectionObserver` para la estrategia `visible`.
+2. Si los hay, entrega los marcadores al runtime de hidratación del framework, aportando el comportamiento concreto del navegador: import dinámico del componente, creación de la app, cableado de i18n y de `v-html-safe`, un `IntersectionObserver` para la estrategia `visible`, un callback de inactividad para `idle`, los listeners de eventos de `interaction` y un observador de secciones para `section:<name>`.
+3. Cuando una isla está a punto de montarse, `loadIslandRuntime()` importa una sola vez el runtime de Vue, el plugin de i18n y la [directiva de HTML seguro](safe-html.md), en paralelo con el chunk del propio componente. Todas las islas posteriores los reutilizan.
 
 Las apps se crean con `createSSRApp`, así que un marcador con `data-hydrate` se adopta y uno sin él se limpia y se monta. Vue elige el camino a partir del propio contenedor, por eso nada de esto necesita un flag.
 
 Los especificadores de componentes normalizan automáticamente el sufijo `(\.min)?\.js` para que las URLs terminadas en `.js` y `.min.js` resuelvan a la misma clave de componente. En modo desarrollo, si una isla individual falla al montar (clave de componente desconocida, fallo de `import()` dinámico o excepción en `setup`), `islands.ts` emite un `console.warn` con el nombre del componente y el motivo del fallo, y continúa montando las demás islas hermanas de la página.
 
-### 3. Estrategias de hidratación
+### 3. Estrategias de hidratación { #strategies }
 
-La estrategia viene del argumento `$eager`:
+La estrategia viene del argumento `$eager` de `renderVueComponent()` y del tercer argumento de `render_vue`. Un booleano sigue funcionando: `true` es `eager` y `false` es `visible`. Desde 4.6 una cadena nombra una estrategia:
 
-- **`visible` (por defecto)** — el marcador se registra en un `IntersectionObserver`; el módulo se descarga y la isla se monta la primera vez que entra en el viewport.
-- **`eager`** — la isla se monta de inmediato al cargar la página. Úsala para componentes por encima del pliegue, y dales markup del servidor para hidratar.
+| Estrategia | La isla se monta… | Úsala para |
+|---|---|---|
+| `eager` | de inmediato, al cargar la página. Sus chunks se precargan. | Componentes por encima del pliegue que necesitan Vue para ser correctos, con markup del servidor para hidratar. |
+| `visible` (por defecto) | la primera vez que el marcador entra en el viewport. | Componentes por debajo del pliegue. |
+| `idle` | cuando el navegador está inactivo (`requestIdleCallback`, o un breve temporizador donde no existe). | Algo que debe estar listo pronto pero no forma parte del primer pintado. |
+| `interaction` | con el primer puntero, tecla, foco o entrada del comprador dentro del marcador, que se repite una vez que la isla está activa. | Un control de uso poco frecuente: un buscador, un panel lateral, un estimador. |
+| `section:<name>` | cuando el marcador es visible **y** la sección de cliente `<name>` tiene contenido. | Un bloque que solo existe para algunos compradores: una barra lateral de deseos o de comparar, los últimos artículos pedidos. |
+
+{% raw %}
+```twig
+{{ render_vue('Acme_Shop::cart/ShippingEstimator', props, 'interaction', estimatorShell) }}
+{{ render_vue('Acme_Shop::wishlist/Sidebar', props, 'section:wishlist') }}
+```
+{% endraw %}
+
+Una cadena que no sea ninguna de estas se renderiza tal cual y, en tiempo de ejecución, se trata como `visible`; en desarrollo el motor avisa con el nombre no reconocido. El nombre de `section:` puede contener letras, dígitos, `_` y `-`.
+
+#### `interaction`
+
+La isla queda como la renderizó el servidor, y la página ofrece al comprador los mismos controles de antes. La primera vez que el puntero entra, un toque comienza o el foco aterriza en cualquier punto del marcador, el motor **descarga por adelantado** el componente y el runtime de Vue, de modo que la mayor parte de la descarga haya terminado cuando el comprador se decide. Un `click`, un `keydown`, un `input` o un foco sobre un campo de texto es la **activación**: la isla se monta y luego el motor deja las cosas como estaban.
+
+- Un campo de texto conserva su valor, su cursor y su selección, y recupera el foco.
+- Un clic sobre un botón simple o sobre un `<summary>` se repite una vez en la isla ya montada, o en su equivalente si el DOM fue reemplazado.
+- Un clic sobre un enlace, un botón de envío o una etiqueta se deja al navegador, que ya hace lo correcto.
+
+Para que no se pierda nada mientras Vue carga, el markup del servidor debe poder usarse por sí solo: un auténtico `<form method="get">` en un buscador, o un `<details><summary>` que se abre de forma nativa. La isla lo complementa, no lo rescata.
+
+#### `section:<name>`
+
+La isla no hace nada hasta que la sección de cliente `<name>` tiene contenido: una lista `items` no vacía, o un `count`, `counter` o `summary_count` positivo. Después espera a que el marcador sea visible y se monta. Un comprador sin artículos en su lista de deseos no descarga nada para la barra lateral de deseos. El observador de secciones usa el [almacén neutro de secciones](state.md#without-vue), así que no necesita Vue para decidir.
+
+#### Montar desde código
+
+Un script que abre una isla por su cuenta, como un contenedor que atiende un clic y luego rellena un panel, importa `mountIslandNow` y `prefetchIsland` de `MageObsidian_ModernFrontend::js/island-runtime`. `mountIslandNow(element)` monta una sola vez, devuelve la misma promesa a las llamadas posteriores y la rechaza si la isla no llegó a montarse. `prefetchIsland(element)` inicia las descargas sin montar.
+
+#### Lo que cuesta cada estrategia
+
+Solo `eager` emite un `modulepreload` para los chunks del componente. `visible`, `idle`, `interaction` y `section:<name>` no emiten ninguno, de modo que el navegador dedica sus primeros segundos a la página y no a código que el comprador quizá nunca ejecute. Usa `eager` con moderación y elige la estrategia más barata que siga siendo correcta.
 
 La hidratación es **idempotente**: el primer montaje reclama el elemento, así que una segunda llamada del observer para el mismo marcador no hace nada.
 
@@ -230,7 +266,7 @@ La lógica de descubrimiento/hidratación vive en el engine de build JS (`mage-o
 ## Notas Clave
 
 - Una página sin islas no carga Vue — tenlo en cuenta al decidir entre una isla y el [patrón Vue inline](../modules/phtml.md).
-- Usa `visible` por defecto; reserva `eager` para componentes por encima del pliegue, e hidrátalos.
+- Usa `visible` por defecto; reserva `eager` para componentes por encima del pliegue, e hidrátalos. Para un control que el comprador quizá nunca use, `interaction` es todavía más barata, siempre que su markup del servidor funcione sin la isla.
 - Las props deben ser codificables como JSON. Pasa datos planos (escalares, arrays, mapas), no objetos con recursos o cadenas no UTF-8.
 - El diccionario de i18n es el `js-translation.json` nativo por locale de Magento, así que las islas comparten las mismas traducciones que el resto de la tienda.
 - Un valor que el servidor no puede predecir (un id generado, un número formateado por locale) se puede exceptuar con `data-allow-mismatch` de Vue en lugar de perseguirlo.

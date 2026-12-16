@@ -225,3 +225,49 @@ interface SectionGateInterface
 Las compuertas se inyectan como un pool en `SectionPool` y en `Renderer`. La compuerta de la sección de listado la deniega cuando la categoría actual tiene `display_mode = PAGE` (`Category::DM_PAGE`), así que el fragmento JSON de una categoría con bloque estático no devuelve listado y no ejecuta ninguna consulta de colección de productos. Un módulo que necesite la misma regla para su propia sección registra una compuerta en ese pool.
 
 {% endraw %}
+
+---
+
+## Especulación por superficie { #speculation-surface }
+
+!!! info "Novedad en 4.6"
+    Las reglas de especulación ya no son una sola regla para toda la página. Una página de categoría o de búsqueda puede preparar antes sus primeras tarjetas de producto, y una tienda puede optar por renderizar la ficha de producto en segundo plano.
+
+La carga especulativa (`mage_obsidian/speculation/*`, consulta las [rutas de configuración](../../reference/config-paths.md#speculative-loading)) sigue emitiendo una regla base, con tu modo y tu eagerness, para cada enlace interno. En una página de listado (una categoría o un resultado de búsqueda) puede añadir reglas para las tarjetas de producto, y todas comparten las mismas exclusiones: tus rutas, extensiones y selectores excluidos y las exclusiones fijas de las rutas que cambian estado. Las reglas de tarjetas además omiten cualquier enlace con fragmento `#`.
+
+| Ajuste | Ruta | Por defecto | Efecto en una página de listado |
+|---|---|---|---|
+| Listing Cards Loaded Early | `mage_obsidian/speculation/listing_eager_cards` | `2` | Las primeras N tarjetas de producto, de `0` (desactivado) a `4`, se **precargan (prefetch)** en cuanto el navegador lo permite, sin esperar a un hover. |
+| Prerender Products From Listings | `mage_obsidian/speculation/product_prerender` | `0` | Una ficha de producto se **prerenderiza** con eagerness `moderate`, es decir, cuando el visitante está a punto de abrirla. Se ignora si el modo base ya es `prerender`. |
+
+Ambos ajustes necesitan que la carga especulativa esté activada, y ninguno cambia una página que no sea un listado.
+
+**Lo que cuesta.** Un prefetch descarga un documento que probablemente es cacheable. Un prerender ejecuta la página: un `customer/section/load` no cacheable, sus scripts y las imágenes de su viewport, para una página que el visitante quizá nunca abra. Por eso `product_prerender` viene desactivado; actívalo en una tienda con la caché de página completa caliente, vigila la carga del origen y baja `listing_eager_cards` si los prefetch adicionales no compensan.
+
+**Qué hace la página mientras se prepara.** Una página prerenderizada espera a su activación antes de iniciar el trabajo que solo tiene sentido para una página que se está viendo: los marcadores DOM de analítica (`view_item_list`, `select_item`) y los beacons de reporte que cuentan una vista de producto se retienen hasta que el visitante llega de verdad. Las métricas de visitantes reales informan una visita así con `navigation: "prerender"`; consulta [Métricas de visitantes reales](analytics.md#web-vitals).
+
+### Una página preparada que quedó obsoleta
+
+Una página con prefetch o prerender se construyó para el contexto del visitante en ese momento. Si el contexto cambia antes de abrirla, por ejemplo la moneda o la vista de tienda, la copia preparada mostraría el anterior.
+
+Cuando una respuesta fija un contexto nuevo (la cookie `X-Magento-Vary` difiere de la que llevaba la petición) y la respuesta no es cacheable públicamente, el storefront añade `Clear-Site-Data: "prefetchCache", "prerenderCache"`. El navegador descarta entonces lo que tenía preparado y la siguiente navegación pide una página nueva. Se aplica solo en tiendas con la carga especulativa activada y un tema MageObsidian, y nunca en una respuesta pública y cacheable, de modo que no interfiere con Varnish ni con la caché de página completa integrada.
+
+---
+
+## Vue solo cuando hace falta { #vue-on-demand }
+
+!!! info "Novedad en 4.6"
+    Varias piezas que antes montaban una isla Vue en cada página ahora se renderizan como HTML simple y cargan Vue solo cuando el visitante las usa.
+
+Se combinan tres cambios, y cada uno puede adoptarse por separado:
+
+1. **Las islas esperan un motivo para montarse.** Además de `eager` y `visible`, una isla puede ser `idle`, esperar una `interaction` o esperar a que una sección de cliente tenga contenido (`section:<name>`). El runtime de Vue lo carga la primera isla que realmente se monta. Consulta las [estrategias de isla](../vue/islands.md#strategies).
+2. **Los datos privados no necesitan Vue.** Los contadores y los nombres leen las secciones de cliente mediante un almacén neutro, así que la cabecera puede mostrar el número de artículos del carrito sin Pinia. Consulta [Leer secciones sin Vue](../vue/state.md#without-vue).
+3. **La cabecera no necesita Vue.** Con `header_mode` en `native`, la navegación, el menú de cuenta, el menú móvil y los contadores son HTML, popovers y dos scripts pequeños; el minicarrito es un `<dialog>` cuyas líneas rellena una isla montada en la primera interacción; el panel de búsqueda y el contenedor de toasts también se cargan con la interacción o con el primer aviso. Consulta [La cabecera nativa](../themes/components.md#native-header).
+
+En el listado de productos, las tres islas laterales (comparar, deseos y últimos artículos pedidos) se montan solo cuando su sección tiene contenido, y el estimador de envío del carrito se monta con la interacción, con su resumen ya en el HTML.
+
+El resultado práctico es que una página cuyas islas están todas diferidas no descarga Vue ni Pinia hasta que el visitante usa alguna. Una página que aún tiene una isla `eager` o `visible`, como una caja de compra, carga Vue para ella como antes. Cuánto se ahorra depende del tema, de las islas propias de la tienda y de la red, así que mide tus páginas con las métricas de visitantes reales descritas arriba o con Lighthouse en lugar de dar por supuesta una cifra. Las mediciones de la versión 4.6.0 se publicarán con las notas finales de la versión.
+
+!!! tip "Mantén tus propias islas fuera de la ruta crítica"
+    Si añades una isla a una página, asígnale la estrategia más barata que siga siendo correcta y renderiza un markup del servidor que ya funcione. Consulta el costo de cada estrategia en las [estrategias de isla](../vue/islands.md#strategies).

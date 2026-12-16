@@ -81,6 +81,8 @@ attached — Playwright, DevTools — Chrome refuses to prerender and reports
 | Server load | One extra uncacheable `customer/section/load` (PHP) per prepared page, on top of the document a prefetch already costs, plus the images in its viewport. With `moderate` eagerness that is every link hovered for 200 ms. |
 | With the held page | No conflict. A prerendered page is already painted when it is activated, so there is nothing to hold. |
 
+**Update for 4.6.** Product prerender from a listing is now an opt-in setting, `mage_obsidian/speculation/product_prerender`, which prepares only the product cards of category and search pages and only when the visitor is about to open one. A prerendered page holds its analytics markers and its product-view beacon until it is activated. See [Speculation by surface](../features/performance.md#speculation-surface). The default is still `prefetch`.
+
 **Decision:** keep `prefetch` as the default. Prerender becomes worth turning on once three things
 hold, and they belong to a change of their own:
 

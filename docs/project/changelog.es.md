@@ -14,6 +14,74 @@ paquete concreto, consulta sus releases en [GitHub](https://github.com/mage-obsi
 
 ---
 
+## 4.6.0 (sin publicar) { #4-6-0 }
+
+Framework, storefront y theme-default 4.6.0, aún sin publicar. Esta versión saca de Vue la cabecera, el
+minicarrito y los contadores de datos privados, añade estrategias de isla que cargan Vue solo cuando se usa,
+muestra los avisos dentro de los diálogos abiertos, y permite medir a visitantes reales y preparar antes las
+páginas de listado.
+
+!!! note "Cifras de rendimiento"
+    Las cifras medidas de 4.6.0 se confirman en el corte final de la versión y todavía no forman parte de
+    estas notas. Esta página las incluirá cuando se publiquen. Nada aquí promete un tamaño ni un tiempo
+    concretos.
+
+### Antes de actualizar
+
+- **La cabecera por defecto ahora es HTML nativo.** Las tiendas que ya tenían datos de MageObsidian se
+  mantienen en la cabecera de 4.5 mediante un data patch, pero comprueba
+  `mage_obsidian/storefront/header_mode` después de `setup:upgrade`. Una tienda sin filas anteriores en
+  `core_config_data` empieza en `native`.
+- **Los overrides de tema de componentes Vue de la cabecera dejan de tener efecto en `native`.**
+  `mage-obsidian:frontend:doctor` los enumera.
+- **Actualiza el framework, el storefront y theme-default juntos.**
+
+Detalles en la [guía de actualización de 4.5 a 4.6](../upgrade/4-5-to-4-6.md).
+
+### Añadido
+
+- **theme-default**, **module-storefront** — una cabecera nativa: paneles de navegación y de cuenta con
+  `popover`, un menú móvil como `<dialog>` modal y contadores que no necesitan una isla Vue. Se elige con
+  `mage_obsidian/storefront/header_mode`; la cabecera de 4.5 sigue disponible como `islands`. Navegador
+  mínimo: Safari 17, con respaldos para las funciones más recientes. Consulta
+  [Navegadores](../getting-started/requirements.md#browsers).
+- **module-modern-frontend-cli** — `mage-obsidian:frontend:doctor` avisa de las tiendas con la cabecera
+  `islands` y de los overrides de tema de componentes que la cabecera nativa no monta.
+- **mage-obsidian**, **module-modern-frontend** — estrategias de isla `idle`, `interaction` y
+  `section:<name>`, `renderVueComponent()` y `render_vue` que aceptan el nombre de una estrategia, y un
+  runtime de Vue que se carga con la primera isla que se monta. Consulta las
+  [estrategias de isla](../guides/vue/islands.md#strategies).
+- **module-checkout**, **theme-default** — un minicarrito que se abre como un `<dialog>` renderizado en el
+  servidor con un esqueleto y rellena sus líneas con una isla en la primera interacción.
+- **module-storefront**, **theme-default** — la búsqueda de la cabecera y el contenedor de toasts se cargan con
+  la interacción o con el primer aviso, y las islas laterales del listado y el estimador de envío del carrito
+  se cargan con una sección o una interacción.
+- **module-modern-frontend** — un almacén neutro de secciones de cliente (`customer-sections`,
+  `watchSections()`) y `derive()`, para que los scripts lean datos privados sin Vue ni Pinia. Consulta
+  [Leer secciones sin Vue](../guides/vue/state.md#without-vue).
+- **module-storefront**, **module-google-analytics**, **mage-obsidian** — LCP, INP y CLS de visitantes reales,
+  opcionales, como el evento `analytics:web_vitals`, con consentimiento y tasa de muestreo, desactivados por
+  defecto. Consulta [Métricas de visitantes reales](../guides/features/analytics.md#web-vitals).
+- **module-storefront** — reglas de especulación por superficie: `listing_eager_cards` y
+  `product_prerender`, y una cabecera `Clear-Site-Data` cuando cambia el contexto del visitante. Consulta
+  [Especulación por superficie](../guides/features/performance.md#speculation-surface).
+- **module-storefront**, **module-sales**, **theme-default** — los avisos generados mientras hay un diálogo
+  modal abierto aparecen en la región `data-dialog-notices` del diálogo. Consulta
+  [Avisos con un diálogo abierto](../guides/vue/events.md#dialog-notices).
+
+### Cambiado
+
+- **module-storefront** — el contenedor de toasts es un elemento `popover="manual"` en la capa superior.
+- **module-storefront** — `listing_eager_cards` vale `2` por defecto, así que las páginas de listado precargan
+  sus dos primeras tarjetas de producto.
+- **module-storefront**, **module-catalog** — los marcadores de analítica y el beacon de vista de producto
+  esperan a que se active una página prerenderizada.
+- **module-storefront**, **module-catalog**, **module-checkout**, **module-customer** — sus scripts leen las secciones de cliente
+  mediante el almacén neutro. `useCart()`, `useWishlist()`, `useCompare()` y `useCustomerData()` conservan sus
+  firmas.
+
+---
+
 ## 4.5.0 — 2026-12-15 { #4-5-0 }
 
 Framework, storefront y theme-default 4.5.0. Esta versión abre el checkout a pasarelas de pago y

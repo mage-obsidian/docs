@@ -16,7 +16,7 @@ El bloque que renderiza se lee automáticamente del contexto de Twig, así que l
 
 | Función | Mapea a | Devuelve |
 |---|---|---|
-| `render_vue(name, props = {}, eager = false, server_html = '', hydrate = false)` | `renderVueComponent()` | Un marcador de [isla Vue](../guides/vue/islands.md) (HTML seguro). |
+| `render_vue(name, props = {}, eager = false, server_html = '', hydrate = false)`, con `eager` un `bool` o el nombre de una estrategia | `renderVueComponent()` | Un marcador de [isla Vue](../guides/vue/islands.md) (HTML seguro). |
 | `__(text, ...args)` | El `__()` de Magento | Texto traducido con sustitución de argumentos `%1`/`%2` (auto-escapado). |
 | `feature(name)` | `FeatureAvailabilityInterface::isAvailable()` | `true` cuando la tienda ofrece la funcionalidad; consulta [Disponibilidad de funcionalidades](#feature-availability). |
 | `child_html(alias = '', use_cache = true)` | `getChildHtml()` | El HTML de un bloque hijo (seguro). |
@@ -75,6 +75,9 @@ El formato de comercio vive en el `PriceExtension` del módulo **storefront** (r
 {# Monta una isla Vue (hidratación perezosa por defecto) #}
 {{ render_vue('Acme_Catalog::ProductCard', { id: block.getProductId(), featured: true }) }}
 
+{# Monta una isla solo cuando el comprador interactúa con ella por primera vez #}
+{{ render_vue('Acme_Shop::ShippingEstimator', props, 'interaction', shell) }}
+
 {# Monta eager una isla por encima del pliegue (header, trigger del mini-cart) #}
 {{ render_vue('Acme_Theme::MiniCart', { count: block.getItemCount() }, true) }}
 
@@ -110,6 +113,8 @@ El formato de comercio vive en el `PriceExtension` del módulo **storefront** (r
 ```
 
 > `render_vue` monta el componente con la estrategia `visible` (perezosa) por defecto. Para una isla por encima del pliegue (header, trigger del mini-cart), pasa `true` como tercer argumento para montarla `eager` —reflejando `$block->renderVueComponent($name, $props, true)` en `.phtml`.
+>
+> Desde 4.6 el tercer argumento es `bool|string`. Una cadena nombra una [estrategia](../guides/vue/islands.md#strategies): `'eager'`, `'visible'`, `'idle'`, `'interaction'` o `'section:<name>'`. Una cadena que no sea ninguna de ellas se emite tal cual y se monta como `visible`. Solo `eager` (o `true`) emite un `modulepreload` para los chunks del componente.
 
 ---
 

@@ -362,9 +362,12 @@ el runtime de Twig, helpers y filtros, consulta [Motor Twig](../twig.md) y
 
 ## Islas Vue y JavaScript
 
-El tema `default` monta **islas Vue** interactivas para las partes dinámicas — búsqueda del header,
-contadores de carrito / wishlist / comparación, el menú móvil, el switcher de tienda, drawers y
-toasts — cada una hidratada de forma diferida para que la página siga siendo rápida. Extiendes el
+El tema `default` monta **islas Vue** interactivas para las partes dinámicas — formularios de producto,
+el carrito, el checkout, las sugerencias de búsqueda, las líneas del minicarrito y los toasts — cada una
+hidratada de forma diferida para que la página siga siendo rápida. Desde 4.6 la cabecera misma ya no es una de
+ellas: con `header_mode` en `native`, la navegación, el menú de cuenta, el menú móvil, el selector de tienda
+y los contadores son HTML con dos scripts pequeños, y el minicarrito, el panel de búsqueda y el contenedor
+de toasts cargan Vue en su primer uso. Consulta [La cabecera nativa](components.md#native-header). Extiendes el
 tema añadiendo o sobrescribiendo componentes y exponiendo los paquetes NPM que necesites (Pinia ya
 viene expuesto).
 
@@ -382,6 +385,7 @@ viene expuesto).
 
 - **Compuertas de funcionalidades.** `header.twig`, `mobile-menu.twig`, las tarjetas de producto y los formularios de cuenta llaman a `feature('wishlist')`, `feature('compare')`, `feature('registration')` y al resto de claves, de modo que un enlace nunca apunta a un módulo desactivado o apagado en la configuración. Consulta [Puntos de extensión](../modules/extension-points.md#feature-availability).
 - **Columna "More" del footer.** Los enlaces y listas que otros módulos aportan a la columna (renderizada con `getChildHtmlWithExclusions`) reciben el layout apilado del tema (`flex flex-col gap-2`), los colores de texto del footer (`text-on-obsidian-soft`, `hover:text-on-obsidian`), el mismo tamaño de fuente que las demás columnas y un contorno `:focus-visible` visible, de modo que un enlace aportado se ve nativo.
+- **Modo de cabecera.** `mage_obsidian/storefront/header_mode` elige entre la cabecera nativa (4.6) y la cabecera de islas Vue (4.5, que se conserva durante toda la línea 4.x). Las plantillas conservan ambas, de modo que un tema hijo que sobrescribe una de ellas sigue a cargo de su propio marcado. Consulta [La cabecera nativa](components.md#native-header) y las [rutas de configuración](../../reference/config-paths.md#storefront).
 - **Footer del minicarrito.** El cajón renderiza las contribuciones registradas en `footer`; consulta [Footer del minicarrito](../modules/extension-points.md#mini-cart-footer).
 - **Disparador de la cuenta.** El header reserva la caja del disparador para ambos estados de autenticación, así que iniciar o cerrar sesión no mueve la página; consulta [Comportamiento de accesibilidad que debes conservar](components.md#accessibility).
 

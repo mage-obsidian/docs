@@ -71,6 +71,13 @@ Estas son las rutas de `core_config_data` que lee el frontend de MageObsidian. S
 |---|---|---|---|
 | `mage_obsidian/storefront/optimistic_ui` | Optimistic UI | `1` | Vista de tienda |
 | `mage_obsidian/storefront/island_preload` | Preload Eager Island Chunks | `0` | Vista de tienda |
+| `mage_obsidian/storefront/header_mode` | Header Mode | `native` en una instalación nueva; `islands` en una tienda actualizada desde 4.5 | Vista de tienda |
+| `mage_obsidian/vitals/enabled` | Enable Real Visitor Metrics | `0` | Vista de tienda |
+| `mage_obsidian/vitals/sample_rate` | Sample Rate (%) | `100` | Vista de tienda |
+
+`header_mode` admite `native` (paneles emergentes, un diálogo modal para el menú móvil y un script pequeño para los contadores) o `islands` (la cabecera de 4.5, que se conserva durante toda la línea 4.x). Una tienda que ya tenía datos de MageObsidian antes de actualizarse a 4.6 recibe `islands`, escrito una sola vez en el alcance por defecto por `setup:upgrade`; una tienda sin filas anteriores en `core_config_data` empieza en `native`. Limpia la caché de página tras cambiarlo. Consulta [De 4.5 a 4.6](../upgrade/4-5-to-4-6.md#header).
+
+`vitals/enabled` y `vitals/sample_rate` controlan las [métricas de visitantes reales](../guides/features/analytics.md#web-vitals): la tasa de muestreo es un entero de `0` a `100`, sorteado en el navegador en cada visita.
 
 ## Product Listing
 
@@ -99,10 +106,14 @@ Estas son las rutas de `core_config_data` que lee el frontend de MageObsidian. S
 | `mage_obsidian/speculation/enabled` | Enable Speculative Loading | `1` | Vista de tienda |
 | `mage_obsidian/speculation/mode` | Mode | `prefetch` | Vista de tienda |
 | `mage_obsidian/speculation/eagerness` | Eagerness | `moderate` | Vista de tienda |
+| `mage_obsidian/speculation/listing_eager_cards` | Listing Cards Loaded Early | `2` (`0` a `4`) | Vista de tienda |
+| `mage_obsidian/speculation/product_prerender` | Prerender Products From Listings | `0` | Vista de tienda |
 | `mage_obsidian/speculation/exclude_paths` | Exclude URL Patterns | `customer`<br>`checkout`<br>`wishlist`<br>`logout`<br>`auth`<br>`search`<br>`download`<br>`redirect`<br>`rewrite`<br>`stores`<br>`productalert`<br>*Un token por línea.* | Vista de tienda |
 | `mage_obsidian/speculation/exclude_extensions` | Exclude File Extensions | `pdf,zip` | Vista de tienda |
 | `mage_obsidian/speculation/exclude_selectors` | Exclude Selectors | `.no-prefetch`<br>*Un token por línea.* | Vista de tienda |
 | `mage_obsidian/navigation/retain` | Hold the Previous Page Until the Next Is Ready | `1` | Vista de tienda |
+
+`listing_eager_cards` y `product_prerender` añaden reglas para las tarjetas de producto de las páginas de listado; consulta [Especulación por superficie](../guides/features/performance.md#speculation-surface).
 
 > **Exclusiones fijas no sobrescribibles en Speculation Rules:** con independencia de los cambios en `mage_obsidian/speculation/exclude_paths` o `exclude_selectors`, `SpeculationRules` añade siempre exclusiones fijas para rutas que mutan estado o sesión (`directory/currency/switch`, `stores/store/switch`, `customer/account/logout`, `customer/account/logoutSuccess` y `checkout/*`), además de `[rel=nofollow]` y `[target=_blank|_parent|_top]`.
 

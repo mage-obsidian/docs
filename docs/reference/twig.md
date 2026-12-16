@@ -16,7 +16,7 @@ The rendering block is read from the Twig context automatically, so nested and r
 
 | Function | Maps to | Returns |
 |---|---|---|
-| `render_vue(name, props = {}, eager = false, server_html = '', hydrate = false)` | `renderVueComponent()` | A [Vue island](../guides/vue/islands.md) marker (safe HTML). |
+| `render_vue(name, props = {}, eager = false, server_html = '', hydrate = false)`, with `eager` a `bool` or a strategy name | `renderVueComponent()` | A [Vue island](../guides/vue/islands.md) marker (safe HTML). |
 | `__(text, ...args)` | Magento's `__()` | Translated text with `%1`/`%2` argument substitution (auto-escaped). |
 | `feature(name)` | `FeatureAvailabilityInterface::isAvailable()` | `true` when the store offers the feature; see [Feature availability](#feature-availability). |
 | `child_html(alias = '', use_cache = true)` | `getChildHtml()` | A child block's HTML (safe). |
@@ -75,6 +75,9 @@ Commerce formatting lives in the **storefront** module's `PriceExtension` (regis
 {# Mount a Vue island (lazy-hydrated by default) #}
 {{ render_vue('Acme_Catalog::ProductCard', { id: block.getProductId(), featured: true }) }}
 
+{# Mount an island only when the shopper first interacts with it #}
+{{ render_vue('Acme_Shop::ShippingEstimator', props, 'interaction', shell) }}
+
 {# Eager-mount an above-the-fold island (header, mini-cart trigger) #}
 {{ render_vue('Acme_Theme::MiniCart', { count: block.getItemCount() }, true) }}
 
@@ -110,6 +113,8 @@ Commerce formatting lives in the **storefront** module's `PriceExtension` (regis
 ```
 
 > `render_vue` mounts the component with the default `visible` (lazy) strategy. For an above-the-fold island (header, mini-cart trigger), pass `true` as the third argument to mount it `eager`ly — mirroring `$block->renderVueComponent($name, $props, true)` in `.phtml`.
+>
+> Since 4.6 the third argument is `bool|string`. A string names a [strategy](../guides/vue/islands.md#strategies): `'eager'`, `'visible'`, `'idle'`, `'interaction'` or `'section:<name>'`. A string that is not one of them is emitted as written and mounts like `visible`. Only `eager` (or `true`) emits a `modulepreload` for the component's chunks.
 
 ---
 

@@ -113,6 +113,15 @@ Desde 4.5 informa además:
 |---|---|
 | `Checkout payment withdrawal` | `checkout/mage_obsidian/withdraw_incompletable_methods` vale `0`, de modo que los métodos de pago que el storefront no puede completar siguen seleccionables. La corrección que imprime es `bin/magento config:set checkout/mage_obsidian/withdraw_incompletable_methods 1`; consulta [Métodos de pago](../guides/modules/payments.md#withdraw-incompletable). |
 
+Desde 4.6, también informa de:
+
+| Fila | Advierte cuando |
+|---|---|
+| `Header mode` | `mage_obsidian/storefront/header_mode` vale `islands` en al menos un alcance: allí está activa la cabecera de islas Vue de 4.5. Enumera los alcances e imprime `bin/magento config:set mage_obsidian/storefront/header_mode native` seguido de `bin/magento cache:clean`. No informa de nada mientras todas las vistas de tienda estén en `native`. |
+| `Header overrides` | Un tema sobrescribe un componente Vue que la cabecera nativa ya no monta (`PrimaryNav`, `MobileMenu`, `NavAccordion`, `Switcher`, `CartCount`, `WishlistCount`, `CompareCount`, `AccountMenu` o `MiniCart`) mientras una vista de tienda está en `native`, de modo que el override no tiene efecto. Enumera los archivos. Conserva la personalización fijando el modo en `islands`, o llévala a las plantillas Twig de la cabecera. Solo se informa cuando existe el archivo de contrato. |
+
+Consulta [La cabecera nativa](../guides/themes/components.md#native-header) y [De 4.5 a 4.6](../upgrade/4-5-to-4-6.md#header).
+
 ## `mage-obsidian:frontend:hmr` { data-toc-label="frontend:hmr" }
 
 Gestiona la configuración de Hot Module Replacement (HMR) para los módulos y temas compatibles con el frontend moderno.

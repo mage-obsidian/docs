@@ -133,7 +133,29 @@ The mini-cart drawer has an extension list below the default **Checkout** and **
 </type>
 ```
 
-`MiniCartSettings::getFooterItems()` sorts the links by `sortOrder` and hands `id`, `label` and `url` to `MiniCart.vue`, which escapes the text and renders one `data-minicart-footer-item` per link. A contribution that throws is skipped.
+`MiniCartSettings::getFooterItems()` sorts the links by `sortOrder` and hands `id`, `label` and `url` to the component that draws the drawer, which escapes the text and renders one `data-minicart-footer-item` per link. In the `native` header (see below) the same list is also written into the server-rendered footer of the dialog, so the links are there before Vue loads. A contribution that throws is skipped.
+
+---
+
+## The native header and its hooks { #native-header }
+
+!!! info "New in 4.6"
+    With `mage_obsidian/storefront/header_mode` set to `native` (the default for a new install), the header and the mini-cart are Twig and HTML, and a few Vue components stop being mounted.
+
+**Customize the Twig, not the Vue component.** An override of a header component that the native header no longer mounts has no effect. `mage-obsidian:frontend:doctor` lists them; see [The native header](../themes/components.md#native-header) for the markup and the full list in [From 4.5 to 4.6](../../upgrade/4-5-to-4-6.md#header). The Twig to override is under `Magento_Theme/templates/html/header/native/` (primary navigation, mobile menu, counters), `Magento_Customer/templates/html/native/account-menu.twig`, `Magento_Search/templates/search-form/native.twig` and `Magento_Checkout/templates/cart/mini-cart/native.twig`. A child theme that overrides a header template keeps its own markup in both modes.
+
+**Hooks the mini-cart offers.**
+
+| Hook | What it does |
+|---|---|
+| `[data-minicart-trigger]` | Any link with this attribute opens the mini-cart dialog on a plain click; a modified click (Ctrl, Cmd, Shift) follows the link to the cart. Without JavaScript the link goes to the cart page. |
+| `data-minicart-state` on the dialog | `idle`, `loading`, `ready` or `failed`, for styling. |
+| `[data-minicart-panel]` | The region the `MiniCartPanel` island fills. Give it server markup (a skeleton of the final height) so opening the dialog moves nothing. |
+| `minicart:added` | A `CustomEvent` dispatched on the document after an add to cart succeeded and the panel is ready; `detail.before` maps each item id to its previous quantity, so a listener can highlight what changed. |
+
+An extension that adds to the cart observes the usual `cart_add_before` and `cart_add_after` events; the shell opens the dialog on its own, announces the addition in a polite live region and, when the add already announced itself (`event.result.announced`), keeps the page from showing a second toast. On the cart page itself it does nothing.
+
+**Strategies for your own pieces.** Render anything that is not needed for the first paint with a deferred [island strategy](../vue/islands.md#strategies), and give it server markup that works alone. A script that has to mount an island after its own logic uses `mountIslandNow()` from `MageObsidian_ModernFrontend::js/island-runtime`.
 
 ---
 

@@ -123,12 +123,78 @@ New themes are expected to be written in Twig; `.phtml` remains supported for co
 The shipped components meet WCAG 2.2 AA. A theme that overrides one of them keeps its behavior:
 
 - **Toasts** (`Toast.vue`). Persistent errors and warnings, timing of at least `5000 + 60 × characters` ms for the rest, pause on hover, focus and hidden tab, and `Escape` to dismiss. The rules live in `resolveToastPolicy()`; see [Notification policy](../vue/events.md#notification-policy). Call the policy rather than copying numbers.
+- **Notice region in dialogs** (`data-dialog-notices`). A modal `<dialog>` that can raise errors, such as a filter panel, a confirmation or a form in a drawer, contains one `<div data-dialog-notices role="alert"></div>`. Persistent notices raised while it is open land there instead of behind the backdrop, and the other notices wait until it closes. The router is `routeNotification()`; see [Notices while a dialog is open](../vue/events.md#dialog-notices). The toast host stays a `popover="manual"` element in the top layer; keep that attribute if you override `Toast.vue`.
 - **Checkout** (`OnePageCheckout.vue`, `Checkout.vue`, `PaymentStep.vue`, `ShippingStep.vue`):
     - The Place Order button is not natively `disabled` while a payment method blocks it. It gets `aria-disabled="true"` and an `aria-describedby` that points at the `[data-method-blocker]` container, and its click handler returns early and moves focus to the blocker. A natively disabled button cannot be focused, so a keyboard user would never learn why.
     - When the step changes, focus moves to the new step's `<h2 tabindex="-1">` and a polite `role="status"` region announces it, for example "Step 2 of 3: Payment".
     - Validation errors are collected in a `role="alert"` summary (`data-checkout-error-summary`) whose entries are links that focus the field.
 - **Search autocomplete** (`SearchAutocomplete.vue`). A visually hidden `role="status"` `aria-live="polite"` line announces "N suggestions available" or "No suggestions" after each response. Each request goes with an `AbortController` signal; a newer keystroke, closing the panel and unmounting abort the previous one, and an `AbortError` is ignored.
 - **Header** (`header.twig`, `AccountMenu.vue`). The account trigger slot has a fixed `min-width` and `min-height` in `module-customer`'s `module.extend.css`, defined for both `:root[data-mo-auth="0"]` and `:root[data-mo-auth="1"]`. The guest and signed-in skeletons painted before Vue mounts occupy the same box as the mounted trigger, so switching state causes no layout shift. If you restyle the trigger, change both states together.
+
+---
+
+## The native header { #native-header }
+
+!!! info "New in 4.6"
+    `theme-default` renders its header with native HTML: popover panels, a modal `<dialog>` for the mobile menu and two small scripts. No Vue island is needed for the header to open, close or count.
+
+The mode is a store setting, `mage_obsidian/storefront/header_mode`, with two values: `native` (the 4.6 header, the default on a new install) and `islands` (the 4.5 header, kept for the whole 4.x line). A template reads it through the `HeaderMode` ViewModel and branches once; the `islands` branch of every template is the 4.5 markup, untouched. See [Configuration paths](../../reference/config-paths.md#storefront) and, for a store that is upgrading, [From 4.5 to 4.6](../../upgrade/4-5-to-4-6.md#header).
+
+### Markup contract
+
+The two scripts find what they drive through attributes, so a child theme that writes its own header keeps the behavior by keeping the attributes:
+
+| Attribute | On | Meaning |
+|---|---|---|
+| `popover="auto"` and `data-layer-panel` | a panel (`<ul>` or `<div>`) | A layer that opens from a trigger and closes on light dismiss and on `Escape`. |
+| `data-layer-trigger` and `popovertarget="<panel id>"` | a `<button>` | Opens the panel. It works without JavaScript wherever the browser supports Popover. |
+| `data-layer-hover` | the item that wraps trigger and panel | On a mouse and a hover-capable screen the panel also opens after 120 ms of hover and closes 180 ms after the pointer leaves. Touch and keyboard use the trigger. |
+| `data-layer-align="end"` | a panel | Aligns the panel to the end edge of its trigger. |
+| `<dialog data-layer-dialog>` | the mobile menu, the mini-cart | A modal dialog. The script locks page scroll while it is open and closes it when its backdrop is clicked. |
+| `data-dialog-open`, `data-dialog-close` with `command` and `commandfor` | a `<button>` | Opens (`show-modal`) or closes (`close`) the dialog with that id. |
+| `data-accordion-toggle` with `aria-controls` | a `<button>` | Expands or collapses the `hidden` region it controls and keeps `aria-expanded` in step. |
+| `data-dialog-notices` | an element inside a dialog | The [notice region](../vue/events.md#dialog-notices). |
+
+`header-layers` also closes every open panel on `pagehide`, so a page restored from the back/forward cache never comes back with a menu open.
+
+Where the browser lacks a piece, the script supplies it. Without Invoker Commands (`command` / `commandfor`) it opens and closes the dialogs with `showModal()` and `close()`. Without CSS anchor positioning (`position-area`) it measures the trigger and places the panel itself. Without Popover at all, the panels are hidden and the primary navigation links are shown inline and wrap. See [Requirements](../../getting-started/requirements.md#browsers).
+
+### Counters, names and prices
+
+Counters and texts are bound to customer sections by attribute, and `section-bindings` keeps them current:
+
+| Attribute | Effect |
+|---|---|
+| `data-section-count="cart:summary_count"` | Writes the number into the element and hides it when it is zero. |
+| `data-section-label="cart:summary_count"` with `data-section-template="{count} in your bag"` | Sets an accessible label by replacing `{count}`. |
+| `data-section-text="customer:firstname"` | Replaces the element's text with the value, when there is one. |
+| `data-section-price="cart:subtotal"` | Shows the formatted amount of a price field. |
+| `data-section-busy="cart"` | Adds `is-syncing` while the activity tracker reports the scope as busy. |
+
+The value is `section:path`, where the path walks dotted keys. Mark the element `hidden` in the markup: until the section has a value, the binding changes nothing, so a counter never shows a wrong zero.
+
+{% raw %}
+```twig
+<span class="cart-count" data-section-busy="cart">
+    <span class="mo-badge" aria-hidden="true" data-section-count="cart:summary_count" hidden></span>
+    <span class="sr-only" data-section-label="cart:summary_count"
+          data-section-template="{count} {{ __('in your bag')|escape_html_attr }}"></span>
+</span>
+{{ script('MageObsidian_Storefront::js/section-bindings') }}
+```
+{% endraw %}
+
+### Signed-in and guest variants
+
+The account menu is rendered twice, guest and signed-in, and CSS picks one from the `data-mo-auth` attribute of `<html>`, which a small script in the `<head>` sets before the first paint from the cached `customer` section (`1` when it has a first name, `0` otherwise). The server never has to know who is looking, so the page stays cacheable.
+
+### Panel styles
+
+Panel styles live in the theme CSS. They animate in with `@starting-style` only under `prefers-reduced-motion: no-preference`, anchor with `position-area` inside an `@supports` block, and fall back to the script's placement when anchoring is missing.
+
+### Mini-cart and search
+
+In `native` mode the mini-cart is a server-rendered `<dialog id="minicart">` with a skeleton of reserved height, the totals and the links already in the HTML, and a notice region. The cart lines are a Vue island, `MiniCartPanel`, mounted [on interaction](../vue/islands.md#strategies): the first hover, touch, focus or click on the bag prefetches Vue and the panel, and `minicart-shell` opens the dialog at once, shows the skeleton and fills it when the panel is ready. If the load fails, the dialog shows a message and keeps the links to the bag and the checkout. The header search is a popover with the same shape: its form is plain HTML that works as a `GET` form, and the autocomplete mounts on interaction.
 
 ---
 

@@ -133,7 +133,29 @@ El cajón del minicarrito tiene una lista de extensión debajo de los botones pr
 </type>
 ```
 
-`MiniCartSettings::getFooterItems()` ordena los enlaces por `sortOrder` y entrega `id`, `label` y `url` a `MiniCart.vue`, que escapa el texto y renderiza un `data-minicart-footer-item` por enlace. Una contribución que lanza una excepción se omite.
+`MiniCartSettings::getFooterItems()` ordena los enlaces por `sortOrder` y entrega `id`, `label` y `url` al componente que dibuja el cajón, que escapa el texto y renderiza un `data-minicart-footer-item` por enlace. En la cabecera `native` (consulta más abajo) la misma lista también se escribe en el pie renderizado en el servidor del diálogo, de modo que los enlaces están ahí antes de que cargue Vue. Una contribución que lanza una excepción se omite.
+
+---
+
+## La cabecera nativa y sus puntos de enganche { #native-header }
+
+!!! info "Novedad en 4.6"
+    Con `mage_obsidian/storefront/header_mode` en `native` (el valor por defecto de una instalación nueva), la cabecera y el minicarrito son Twig y HTML, y varios componentes Vue dejan de montarse.
+
+**Personaliza el Twig, no el componente Vue.** Un override de un componente de la cabecera que la cabecera nativa ya no monta no tiene ningún efecto. `mage-obsidian:frontend:doctor` los enumera; consulta [La cabecera nativa](../themes/components.md#native-header) para el marcado y la lista completa en [De 4.5 a 4.6](../../upgrade/4-5-to-4-6.md#header). El Twig que debes sobrescribir está en `Magento_Theme/templates/html/header/native/` (navegación principal, menú móvil, contadores), `Magento_Customer/templates/html/native/account-menu.twig`, `Magento_Search/templates/search-form/native.twig` y `Magento_Checkout/templates/cart/mini-cart/native.twig`. Un tema hijo que sobrescribe una plantilla de la cabecera conserva su propio marcado en ambos modos.
+
+**Puntos de enganche que ofrece el minicarrito.**
+
+| Punto | Qué hace |
+|---|---|
+| `[data-minicart-trigger]` | Cualquier enlace con este atributo abre el diálogo del minicarrito con un clic normal; un clic con modificador (Ctrl, Cmd, Shift) sigue el enlace hacia el carrito. Sin JavaScript el enlace lleva a la página del carrito. |
+| `data-minicart-state` en el diálogo | `idle`, `loading`, `ready` o `failed`, para dar estilo. |
+| `[data-minicart-panel]` | La región que rellena la isla `MiniCartPanel`. Proporciónale markup del servidor (un esqueleto de la altura final) para que abrir el diálogo no mueva nada. |
+| `minicart:added` | Un `CustomEvent` despachado en el documento después de que una adición al carrito tuvo éxito y el panel está listo; `detail.before` asigna a cada id de artículo su cantidad anterior, para que un listener pueda resaltar lo que cambió. |
+
+Una extensión que añade al carrito observa los eventos habituales `cart_add_before` y `cart_add_after`; el contenedor abre el diálogo por su cuenta, anuncia la adición en una región en vivo educada (polite) y, cuando la adición ya se anunció (`event.result.announced`), evita que la página muestre un segundo toast. En la propia página del carrito no hace nada.
+
+**Estrategias para tus propias piezas.** Renderiza todo lo que no haga falta para el primer pintado con una [estrategia de isla](../vue/islands.md#strategies) diferida, y proporciónale un markup del servidor que funcione por sí solo. Un script que deba montar una isla tras su propia lógica usa `mountIslandNow()`, de `MageObsidian_ModernFrontend::js/island-runtime`.
 
 ---
 

@@ -123,12 +123,78 @@ Se espera que los temas nuevos se escriban en Twig; `.phtml` sigue soportado por
 Los componentes incluidos cumplen WCAG 2.2 AA. Un tema que sobrescriba alguno conserva su comportamiento:
 
 - **Toasts** (`Toast.vue`). Errores y avisos persistentes, una duración de al menos `5000 + 60 × caracteres` ms para el resto, pausa al pasar el ratón, con foco y con la pestaña oculta, y `Escape` para descartar. Las reglas viven en `resolveToastPolicy()`; consulta la [política de notificaciones](../vue/events.md#notification-policy). Llama a la política en lugar de copiar números.
+- **Región de avisos en diálogos** (`data-dialog-notices`). Un `<dialog>` modal que puede generar errores, como un panel de filtros, una confirmación o un formulario en un panel lateral, contiene un `<div data-dialog-notices role="alert"></div>`. Los avisos persistentes que se generan mientras está abierto llegan allí en lugar de quedar detrás del fondo, y los demás esperan a que se cierre. El encaminador es `routeNotification()`; consulta [Avisos con un diálogo abierto](../vue/events.md#dialog-notices). El contenedor de toasts sigue siendo un elemento `popover="manual"` en la capa superior; conserva ese atributo si sobrescribes `Toast.vue`.
 - **Checkout** (`OnePageCheckout.vue`, `Checkout.vue`, `PaymentStep.vue`, `ShippingStep.vue`):
     - El botón Place Order no está `disabled` de forma nativa mientras un método de pago lo bloquea. Recibe `aria-disabled="true"` y un `aria-describedby` que apunta al contenedor `[data-method-blocker]`, y su manejador de clic vuelve pronto y mueve el foco al bloqueador. Un botón deshabilitado de forma nativa no puede recibir el foco, así que un usuario de teclado nunca sabría por qué.
     - Al cambiar de paso, el foco pasa al `<h2 tabindex="-1">` del nuevo paso y una región `role="status"` educada lo anuncia, por ejemplo "Paso 2 de 3: Pago".
     - Los errores de validación se reúnen en un resumen `role="alert"` (`data-checkout-error-summary`) cuyas entradas son enlaces que enfocan el campo.
 - **Autocompletado de búsqueda** (`SearchAutocomplete.vue`). Una línea `role="status"` `aria-live="polite"` oculta visualmente anuncia "N sugerencias disponibles" o "Sin sugerencias" tras cada respuesta. Cada petición lleva la señal de un `AbortController`; una nueva pulsación, cerrar el panel y desmontar abortan la anterior, y un `AbortError` se ignora.
 - **Header** (`header.twig`, `AccountMenu.vue`). El hueco del disparador de la cuenta tiene un `min-width` y un `min-height` fijos en el `module.extend.css` de `module-customer`, definidos tanto para `:root[data-mo-auth="0"]` como para `:root[data-mo-auth="1"]`. Los esqueletos de invitado y de sesión iniciada que se pintan antes de que Vue monte ocupan la misma caja que el disparador montado, así que cambiar de estado no provoca desplazamiento de layout. Si cambias el estilo del disparador, cambia ambos estados a la vez.
+
+---
+
+## La cabecera nativa { #native-header }
+
+!!! info "Novedad en 4.6"
+    `theme-default` renderiza su cabecera con HTML nativo: paneles emergentes (popover), un `<dialog>` modal para el menú móvil y dos scripts pequeños. Para que la cabecera abra, cierre o cuente no hace falta ninguna isla Vue.
+
+El modo es un ajuste de la tienda, `mage_obsidian/storefront/header_mode`, con dos valores: `native` (la cabecera 4.6, el valor por defecto en una instalación nueva) e `islands` (la cabecera 4.5, que se conserva durante toda la línea 4.x). Una plantilla lo lee mediante el ViewModel `HeaderMode` y bifurca una sola vez; la rama `islands` de cada plantilla es el marcado de 4.5, sin tocar. Consulta las [rutas de configuración](../../reference/config-paths.md#storefront) y, para una tienda que se actualiza, [De 4.5 a 4.6](../../upgrade/4-5-to-4-6.md#header).
+
+### Contrato del marcado
+
+Los dos scripts encuentran lo que controlan mediante atributos, así que un tema hijo que escribe su propia cabecera conserva el comportamiento si conserva los atributos:
+
+| Atributo | En | Significado |
+|---|---|---|
+| `popover="auto"` y `data-layer-panel` | un panel (`<ul>` o `<div>`) | Una capa que se abre desde un disparador y se cierra al hacer clic fuera y con `Escape`. |
+| `data-layer-trigger` y `popovertarget="<id del panel>"` | un `<button>` | Abre el panel. Funciona sin JavaScript donde el navegador admite Popover. |
+| `data-layer-hover` | el elemento que envuelve disparador y panel | Con ratón y pantalla que admite hover, el panel también se abre tras 120 ms de hover y se cierra 180 ms después de que el puntero sale. El tacto y el teclado usan el disparador. |
+| `data-layer-align="end"` | un panel | Alinea el panel con el borde final de su disparador. |
+| `<dialog data-layer-dialog>` | el menú móvil, el minicarrito | Un diálogo modal. El script bloquea el desplazamiento de la página mientras está abierto y lo cierra al hacer clic en su fondo. |
+| `data-dialog-open`, `data-dialog-close` con `command` y `commandfor` | un `<button>` | Abre (`show-modal`) o cierra (`close`) el diálogo con ese id. |
+| `data-accordion-toggle` con `aria-controls` | un `<button>` | Expande o contrae la región `hidden` que controla y mantiene `aria-expanded` al día. |
+| `data-dialog-notices` | un elemento dentro de un diálogo | La [región de avisos](../vue/events.md#dialog-notices). |
+
+`header-layers` también cierra todos los paneles abiertos en `pagehide`, de modo que una página restaurada desde la caché de ida y vuelta nunca vuelve con un menú abierto.
+
+Donde el navegador carece de una pieza, el script la aporta. Sin Invoker Commands (`command` / `commandfor`) abre y cierra los diálogos con `showModal()` y `close()`. Sin posicionamiento por anclas de CSS (`position-area`) mide el disparador y coloca el panel por su cuenta. Sin Popover en absoluto, los paneles quedan ocultos y los enlaces de la navegación principal se muestran en línea y se reparten en varias filas. Consulta los [requisitos](../../getting-started/requirements.md#browsers).
+
+### Contadores, nombres y precios
+
+Los contadores y los textos se enlazan a las secciones de cliente mediante atributos, y `section-bindings` los mantiene al día:
+
+| Atributo | Efecto |
+|---|---|
+| `data-section-count="cart:summary_count"` | Escribe el número en el elemento y lo oculta cuando es cero. |
+| `data-section-label="cart:summary_count"` con `data-section-template="{count} en tu bolsa"` | Fija una etiqueta accesible reemplazando `{count}`. |
+| `data-section-text="customer:firstname"` | Reemplaza el texto del elemento por el valor, cuando lo hay. |
+| `data-section-price="cart:subtotal"` | Muestra el importe con formato de un campo de precio. |
+| `data-section-busy="cart"` | Añade `is-syncing` mientras el rastreador de actividad informa de que el ámbito está ocupado. |
+
+El valor es `sección:ruta`, donde la ruta recorre claves separadas por puntos. Marca el elemento como `hidden` en el marcado: mientras la sección no tiene valor, el enlace no cambia nada, así que un contador nunca muestra un cero erróneo.
+
+{% raw %}
+```twig
+<span class="cart-count" data-section-busy="cart">
+    <span class="mo-badge" aria-hidden="true" data-section-count="cart:summary_count" hidden></span>
+    <span class="sr-only" data-section-label="cart:summary_count"
+          data-section-template="{count} {{ __('in your bag')|escape_html_attr }}"></span>
+</span>
+{{ script('MageObsidian_Storefront::js/section-bindings') }}
+```
+{% endraw %}
+
+### Variantes con sesión iniciada y de invitado
+
+El menú de cuenta se renderiza dos veces, de invitado y con sesión iniciada, y el CSS elige una a partir del atributo `data-mo-auth` de `<html>`, que un pequeño script del `<head>` fija antes del primer pintado a partir de la sección `customer` en caché (`1` si tiene nombre, `0` en caso contrario). El servidor nunca tiene que saber quién mira, así que la página sigue siendo cacheable.
+
+### Estilos de los paneles
+
+Los estilos de los paneles viven en el CSS del tema. Animan la entrada con `@starting-style` solo bajo `prefers-reduced-motion: no-preference`, se anclan con `position-area` dentro de un bloque `@supports` y, si falta el anclaje, recurren a la colocación del script.
+
+### Minicarrito y búsqueda
+
+En modo `native` el minicarrito es un `<dialog id="minicart">` renderizado en el servidor, con un esqueleto de altura reservada, los totales y los enlaces ya en el HTML, y una región de avisos. Las líneas del carrito son una isla Vue, `MiniCartPanel`, montada [con la interacción](../vue/islands.md#strategies): el primer hover, toque, foco o clic sobre la bolsa descarga por adelantado Vue y el panel, y `minicart-shell` abre el diálogo de inmediato, muestra el esqueleto y lo rellena cuando el panel está listo. Si la descarga falla, el diálogo muestra un mensaje y conserva los enlaces a la bolsa y al pago. La búsqueda de la cabecera es un popover con la misma forma: su formulario es HTML simple que funciona como formulario `GET`, y el autocompletado se monta con la interacción.
 
 ---
 

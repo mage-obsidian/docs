@@ -26,6 +26,7 @@ Los eventos se declaran en `MageObsidian_Storefront::js/analytics-events`, que a
 | `analytics:purchase` | `transactionId`, `currency`, `value`, `tax`, `shipping`, `coupon?`, `items` |
 | `analytics:view_promotion` | `promotionId?`, `promotionName?`, `creativeName?`, `creativeSlot?`, `items?` |
 | `analytics:select_promotion` | `promotionId?`, `promotionName?`, `creativeName?`, `creativeSlot?`, `items?` |
+| `analytics:web_vitals` | `metric`, `value`, `rating`, `pageType`, `navigation`, `target?`, `detail?` (consulta [Métricas de visitantes reales](#web-vitals)) |
 
 Los ítems son neutros respecto al proveedor y no llevan datos personales:
 
@@ -62,7 +63,7 @@ const stop = onAnalytics((event) => {
 }, { replay: true });
 ```
 
-`onAnalytics(handler, { replay })` se suscribe a todos los eventos `analytics:*` y devuelve una función que cancela la suscripción.
+`onAnalytics(handler, { replay })` se suscribe a todos los eventos `analytics:*` y devuelve una función que cancela la suscripción. El manejador recibe un sobre, `{ event, payload }`. Para escuchar un solo evento, `onAnalyticsEvent(name, handler, { replay })` entrega al manejador el payload ya tipado.
 
 ### Replay
 
@@ -130,6 +131,81 @@ Como es `application/json` y no ejecutable, no necesita hash ni nonce de CSP. Cu
 
 ---
 
+## Métricas de visitantes reales { #web-vitals }
+
+!!! info "Novedad en 4.6"
+    El storefront puede medir Largest Contentful Paint (LCP), Interaction to Next Paint (INP) y Cumulative Layout Shift (CLS) en visitas reales y publicarlas como eventos `analytics:web_vitals`. Viene desactivado por defecto.
+
+Una medición de laboratorio dice lo que una página puede hacer en una máquina; estos eventos dicen lo que obtuvieron los visitantes, por tipo de página y de navegación. La medición vive en el motor (`mage-obsidian/runtime/vitals.ts`) y el storefront la conecta al bus de analítica, de modo que cualquier consumidor la lee igual que lee `purchase`.
+
+### Activarlas
+
+En **Stores → Configuration → MageObsidian → Frontend → Real Visitor Metrics**:
+
+| Ajuste | Ruta | Por defecto |
+|---|---|---|
+| Enable Real Visitor Metrics | `mage_obsidian/vitals/enabled` | `0` |
+| Sample Rate (%) | `mage_obsidian/vitals/sample_rate` | `100` |
+
+Con el indicador apagado, o con la tasa de muestreo en `0`, la página no incluye ningún script de medición ni bloque de configuración. Con él encendido, se carga un pequeño script `type="module"` con `fetchpriority="low"`, junto a un bloque `application/json` que lleva la tasa de muestreo, el tipo de página y los ajustes de restricción de cookies que necesita la compuerta de consentimiento. Ambos pasan por el renderizador compatible con CSP, así que una política estricta no necesita excepciones.
+
+El sorteo del muestreo ocurre **en el navegador, en cada visita**, no en el servidor; así la página sigue siendo cacheable y el mismo HTML en caché sirve a visitas medidas y no medidas. Una tasa de `10` mide aproximadamente una visita de cada diez.
+
+### El evento
+
+```ts
+interface AnalyticsWebVitalsEvent {
+    schema: 1;
+    metric: 'LCP' | 'INP' | 'CLS';
+    value: number;
+    rating: 'good' | 'needs-improvement' | 'poor';
+    pageType: 'home' | 'category' | 'product' | 'cart' | 'checkout' | 'search' | 'cms' | 'account' | 'other';
+    navigation: 'navigate' | 'reload' | 'back-forward-cache' | 'prerender';
+    target?: string;
+    detail?: {
+        eventType: string;
+        inputDelay: number;
+        processingTime: number;
+        presentationDelay: number;
+    };
+}
+```
+
+| Campo | Significado |
+|---|---|
+| `metric`, `value` | LCP e INP en milisegundos enteros; CLS como puntuación sin unidad redondeada a cuatro decimales. |
+| `rating` | Los umbrales de Chrome: LCP 2500 / 4000 ms, INP 200 / 500 ms, CLS 0,1 / 0,25. |
+| `pageType` | Se resuelve en el servidor a partir del nombre de la acción, para que un consumidor segmente sin analizar URL. |
+| `navigation` | Cómo se llegó a la página. Una restauración desde la caché de ida y vuelta y un prerender activado se informan como tales, porque sus cifras no son comparables con una carga en frío. |
+| `target` | Un nombre tipo selector del elemento detrás del valor (por ejemplo `img.hero__image`): el elemento de LCP, el elemento que más se desplazó o el destino de la interacción. Nunca incluye texto ni valores de atributos. |
+| `detail` | Solo INP: el tipo de evento y las tres fases de la interacción más lenta, en milisegundos. |
+
+Un valor se envía cuando la página pasa a segundo plano, y de nuevo solo si cambió, de modo que una visita normal produce un evento por métrica. Una métrica que el navegador no admite, o que no llegó a ocurrir (sin interacción no hay INP), no se envía.
+
+### Privacidad y límites
+
+- **Consentimiento.** No se mide nada hasta que `consentGate("analytics")` lo permite; consulta la [compuerta de consentimiento](#compuerta-de-consentimiento). Una visita muestreada pero sin consentimiento no envía nada.
+- **Sin datos personales.** El evento no lleva URL, cadena de consulta, texto ni identificador. `target` se valida contra un patrón estricto y una longitud de 100 caracteres, y todo lo demás se descarta.
+- **No se guarda nada en el dispositivo.** No hay cookie ni entrada en `localStorage`; el sorteo del muestreo no se recuerda, así que un visitante puede medirse en una página y no en la siguiente.
+- **Prerender y bfcache.** Una página prerenderizada no se mide hasta que se activa, y una página restaurada desde la caché de ida y vuelta inicia una medición nueva.
+- **Navegadores.** Las métricas usan las APIs Largest Contentful Paint, Layout Shift y Event Timing. En un navegador que carezca de alguna, esa métrica simplemente no aparece.
+
+### Leer el evento
+
+Cualquier código de la página puede suscribirse, con la misma API del resto del bus. `onAnalyticsEvent` acota el manejador a un solo evento:
+
+```ts
+import { onAnalyticsEvent } from 'MageObsidian_Storefront::js/analytics-events';
+
+onAnalyticsEvent('analytics:web_vitals', (payload) => {
+    sendToDashboard(payload);
+}, { replay: true });
+```
+
+Aquí `replay: true` importa: una métrica suele emitirse cuando la página pasa a segundo plano, pero un consumidor que carga tarde igualmente recibe las anteriores. `module-google-analytics` ya traduce el evento; consulta más abajo.
+
+---
+
 ## Google Analytics y Google Ads { #google-analytics }
 
 El paquete `mage-obsidian/module-google-analytics` (módulo Magento `MageObsidian_GoogleAnalytics`) es un consumidor puro del bus. Instálalo para enviar eventos a Google:
@@ -148,6 +224,7 @@ El paquete tiene el tag `4.5.0`, pero todavía no está registrado en Packagist,
 - Se suscribe con `onAnalytics(handler, { replay: true })` y asigna cada evento a la llamada oficial `gtag("event", …)` de GA4, o a `gtag("event", "conversion", …)` en Google Ads.
 - Valida cada `src` externo contra una lista explícita de hosts HTTPS de Google.
 - En la página de éxito del pedido mantiene `defer_until="now"`, de modo que una compra nunca espera a una interacción.
+- Desde 4.6 también envía `analytics:web_vitals` como un evento de GA4 con el nombre de la métrica (`LCP`, `INP` o `CLS`), con `value` (CLS multiplicado por 1000 y redondeado), `metric_value`, `metric_rating`, `page_type` y `navigation_type`, además de `debug_target` y las fases de INP (`event_type`, `input_delay`, `processing_time`, `presentation_delay`) cuando existen.
 
 ### Shim heredado { #legacy-shim }
 
