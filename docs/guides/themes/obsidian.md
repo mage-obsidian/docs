@@ -175,6 +175,8 @@ no JavaScript config involved.
 }
 ```
 
+`theme-default` 4.6.2 ships the Bodoni Moda and JetBrains Mono font files subsetted to the 400–700 weight axis and to the Latin characters of the English and Spanish sites, which takes them from 45.41 KiB to 34.65 KiB (−23.7 %).
+
 Templates consume these as Tailwind utilities (`font-display`, `text-ink`, `bg-alabaster`,
 `rounded-edge`, …), so editing a token re-flows every screen at once.
 

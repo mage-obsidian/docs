@@ -101,8 +101,8 @@ Detalles en la [guía de actualización de 4.5 a 4.6](../upgrade/4-5-to-4-6.md).
 - **module-storefront**, **module-sales**, **theme-default** — los avisos generados mientras hay un diálogo
   modal abierto aparecen en la región `data-dialog-notices` del diálogo. Consulta
   [Avisos con un diálogo abierto](../guides/vue/events.md#dialog-notices).
-- **module-modern-frontend-twig** — `adopt_fragment_styles()` adopta los estilos de los bloques ESI antes del primer pintado, y `hero_icon()` acepta un indicador `inline` que incrusta el icono. Consulta [Helpers de Twig](../reference/twig.es.md#funciones).
-- **module-search**, **module-storefront** — los cambios de filtro, orden y paginación de un listado muestran la barra de progreso superior mientras cargan, y las tarjetas de producto pasan a su nuevo lugar con una animación que no bloquea. Consulta [Rendimiento](../guides/features/performance.es.md).
+- **module-modern-frontend-twig** — `adopt_fragment_styles()` adopta los estilos de los bloques ESI antes del primer pintado, y `hero_icon()` acepta un indicador `inline` que incrusta el icono. Consulta [Helpers de Twig](../reference/twig.md#funciones).
+- **module-search**, **module-storefront** — los cambios de filtro, orden y paginación de un listado muestran la barra de progreso superior mientras cargan, y las tarjetas de producto pasan a su nuevo lugar con una animación que no bloquea. Consulta [Rendimiento](../guides/features/performance.md#runtime-network-dom-efficiency).
 
 ### Cambiado
 

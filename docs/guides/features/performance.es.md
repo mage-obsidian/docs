@@ -113,12 +113,13 @@ Puedes dejar el flag activo globalmente; ni el storefront ni los correos en cola
 
 ---
 
-## Eficiencia de red y DOM en runtime
+## Eficiencia de red y DOM en runtime { #runtime-network-dom-efficiency }
 
 - **Cero peticiones `customer/section/load` en frío:** cuando un visitante no tiene cookie `private_content_version` (y ningún módulo declara `requiredSections`), tanto el prefetch del `<head>` como `hydrate()` omiten por completo `GET customer/section/load`. En el servidor, un plugin `afterCheck` sobre `SessionStartChecker` asegura que cualquier `GET`/`HEAD customer/section/load` sin cookies retorne sin abrir una sesión PHP; consulta [Estado compartido](../vue/state.md).
 - **Intercambio de fragmentos sin reflow y adopción de estilos por CSSOM:** las actualizaciones dinámicas de HTML (fragmentos de filtros/paginación y bloques ESI) pasan por `swapRegion(target, source)` y `createFragmentStyleAdopter()`, analizando el marcado en un documento inerte, adoptando payloads `[data-mage-obsidian-style]` mediante `CSSStyleSheet` (`document.adoptedStyleSheets`) y montando marcadores nuevos de forma idempotente con `mountIslands(target)`; consulta [Islas Vue](../vue/islands.md#dynamic-fragments).
 - **Los intercambios de listado muestran progreso y mueven las tarjetas:** un cambio de filtro, orden o paginación en un listado activa la barra de progreso superior hasta que la petición termina, y los cambios solapados la mantienen hasta que termina el último. Las tarjetas que permanecen en la página se deslizan a su nuevo lugar con una animación FLIP de Web Animations que no bloquea, y las nuevas aparecen con un fundido. El intercambio nunca espera a estas animaciones y, con `prefers-reduced-motion`, las tarjetas se cambian sin movimiento.
 - **Primer pintado de la cabecera:** la cabecera nativa adopta sus estilos de navegación antes del primer pintado, pinta sus contadores desde los valores de prepintado y, donde el navegador lo admite, retiene el primer render hasta su ancla de fin. Consulta [Primer pintado](../themes/components.es.md#header-first-paint).
+- **Se eliminan las etiquetas de script de módulo repetidas:** desde 4.6.2 la respuesta HTML ya ensamblada quita las etiquetas `<script type="module" src="...">` externas y vacías que se repiten. Los scripts en línea, el contenido de `<template>` y los fragmentos ESI no cambian.
 - **Slot `head.critical` previo al importmap:** `theme-base` renderiza `$block->getChildHtml('head.critical')` estrictamente antes de `<script type="importmap">` para que agentes tempranos de RUM/APM (como New Relic Browser) se inicialicen sin retrasar la resolución de módulos.
 
 ## Varnish y el back/forward cache
@@ -273,7 +274,7 @@ Se combinan tres cambios, y cada uno puede adoptarse por separado:
 
 En el listado de productos, las tres islas laterales (comparar, deseos y últimos artículos pedidos) se montan solo cuando su sección tiene contenido, y el estimador de envío del carrito se monta con la interacción, con su resumen ya en el HTML.
 
-El resultado práctico es que una página cuyas islas están todas diferidas no descarga Vue ni Pinia hasta que el visitante usa alguna. Una página que aún tiene una isla `eager` o `visible`, como una caja de compra, carga Vue para ella como antes. Cuánto se ahorra depende del tema, de las islas propias de la tienda y de la red, así que mide tus páginas con las métricas de visitantes reales descritas arriba o con Lighthouse en lugar de dar por supuesta una cifra. Las mediciones de la versión 4.6.0 se publicarán con las notas finales de la versión.
+El resultado práctico es que una página cuyas islas están todas diferidas no descarga Vue ni Pinia hasta que el visitante usa alguna. Una página que aún tiene una isla `eager` o `visible`, como una caja de compra, carga Vue para ella como antes. Cuánto se ahorra depende del tema, de las islas propias de la tienda y de la red, así que mide tus páginas con las métricas de visitantes reales descritas arriba o con Lighthouse en lugar de dar por supuesta una cifra. Las mediciones de la versión 4.6.0 están en el [changelog](../../project/changelog.md#4-6-0).
 
 !!! tip "Mantén tus propias islas fuera de la ruta crítica"
     Si añades una isla a una página, asígnale la estrategia más barata que siga siendo correcta y renderiza un markup del servidor que ya funcione. Consulta el costo de cada estrategia en las [estrategias de isla](../vue/islands.md#strategies).

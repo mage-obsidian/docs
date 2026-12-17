@@ -50,9 +50,15 @@ milestones:
   - date: "2026-12-15"
     version: "4.5.0"
     link: "../changelog/#4-5-0"
-    now: true
+    now: false
     en: {title: "4.5: open checkout, analytics and emails", text: "A payment contract for gateways, checkout extension points, vendor-neutral analytics events, styled order emails and in-store pickup without a personal address, plus fixes to prices, dates and sessions."}
     es: {title: "4.5: checkout abierto, analítica y correos", text: "Un contrato de pagos para pasarelas, puntos de extensión del checkout, eventos de analítica neutrales, correos de pedido con estilo y retiro en tienda sin dirección personal, además de correcciones en precios, fechas y sesiones."}
+  - date: "2026-12-16"
+    version: "4.6.0"
+    link: "../changelog/#4-6-0"
+    now: true
+    en: {title: "4.6: native header and Vue on demand", text: "The default header, the mini-cart and the private counters run without Vue, and islands load on interaction, on a section or when the browser is idle. On the reference store, the mobile home page went from 139 KB to 50.8 KB of JavaScript."}
+    es: {title: "4.6: cabecera nativa y Vue bajo demanda", text: "La cabecera por defecto, el minicarrito y los contadores privados funcionan sin Vue, y las islas se cargan con la interacción, con una sección o cuando el navegador queda inactivo. En la tienda de referencia, la portada móvil pasó de 139 KB a 50,8 KB de JavaScript."}
   - date: null
     version: null
     link: null

@@ -20,7 +20,7 @@ The rendering block is read from the Twig context automatically, so nested and r
 | `__(text, ...args)` | Magento's `__()` | Translated text with `%1`/`%2` argument substitution (auto-escaped). |
 | `feature(name)` | `FeatureAvailabilityInterface::isAvailable()` | `true` when the store offers the feature; see [Feature availability](#feature-availability). |
 | `child_html(alias = '', use_cache = true)` | `getChildHtml()` | A child block's HTML (safe). |
-| `hero_icon(name, set = 'solid', size = '24', class = '', inline = false)` | `getHeroIcon()` | A Heroicons `<svg>` (safe). With `inline` set to `true`, the icon's paths are embedded in the markup instead of referenced from the sprite, so the icon paints without a sprite request. It falls back to the sprite reference when the icon cannot be read. |
+| `hero_icon(name, set = 'solid', size = '24', class = '', inline = false)` | `getHeroIcon()` | A Heroicons `<svg>` (safe). With `inline` set to `true`, the icon's paths are embedded in the markup instead of referenced from the sprite, so the icon paints without a sprite request. It falls back to the sprite reference when the icon cannot be read. The paths are also inlined automatically when the static assets are served cross-origin (`isStaticCrossOrigin()`). |
 | `vite_url(path)` | `getViteFileUrl()` | URL of a Vite-generated file. |
 | `component_path(name)` | `resolveComponentPath()` | Resolved URL of a component by its `Vendor::Component` name. |
 | `view_file_url(file_id, params = {})` | `getViewFileUrl()` | URL of a view file. |

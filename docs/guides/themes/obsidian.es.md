@@ -178,6 +178,8 @@ JavaScript.
 }
 ```
 
+`theme-default` 4.6.2 incluye los archivos de las fuentes Bodoni Moda y JetBrains Mono subconjuntados al eje de pesos 400–700 y a los caracteres latinos de los sitios en inglés y en español, lo que las lleva de 45,41 KiB a 34,65 KiB (−23,7 %).
+
 Las plantillas consumen estos tokens como utilidades de Tailwind (`font-display`, `text-ink`,
 `bg-alabaster`, `rounded-edge`, …), así que editar un token re-fluye todas las pantallas a la vez.
 

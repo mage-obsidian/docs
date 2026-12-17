@@ -6,7 +6,7 @@ description: "Every bin/magento mage-obsidian command with its options and examp
 Every command runs through `bin/magento` from the Magento root. Besides the options listed, they accept the global Symfony Console options (`--help`, `--quiet`, `--verbose`, `--no-interaction`, `--ansi`).
 
 !!! warning "Production mode safety (`DevelopmentOnly`)"
-    `mage-obsidian:frontend:dev` and `mage-obsidian:frontend:hmr --enable` are guarded by `DevelopmentOnly` and refuse to run when Magento is in `production` mode (exiting non-zero without changing deploy mode). `mage-obsidian:frontend:hmr --disable` and `--show` remain available in `production` mode so an accidentally enabled HMR flag can always be turned off. No MageObsidian CLI command ever switches Magento's deploy mode from `production` to `developer`.
+    These commands are guarded by `DevelopmentOnly` and refuse to run when Magento is in `production` mode (exiting non-zero without changing deploy mode): `mage-obsidian:frontend:dev`, `mage-obsidian:frontend:hmr --enable`, `mage-obsidian:generate:module`, `mage-obsidian:generate:theme`, `mage-obsidian:generate:component` and `mage-obsidian:i18n:collect`. `mage-obsidian:frontend:hmr --disable` and `--show` remain available in `production` mode so an accidentally enabled HMR flag can always be turned off. No MageObsidian CLI command ever switches Magento's deploy mode from `production` to `developer`.
 
 ## `mage-obsidian:cms:export` { data-toc-label="cms:export" }
 

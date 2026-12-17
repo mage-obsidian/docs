@@ -20,7 +20,7 @@ El bloque que renderiza se lee automáticamente del contexto de Twig, así que l
 | `__(text, ...args)` | El `__()` de Magento | Texto traducido con sustitución de argumentos `%1`/`%2` (auto-escapado). |
 | `feature(name)` | `FeatureAvailabilityInterface::isAvailable()` | `true` cuando la tienda ofrece la funcionalidad; consulta [Disponibilidad de funcionalidades](#feature-availability). |
 | `child_html(alias = '', use_cache = true)` | `getChildHtml()` | El HTML de un bloque hijo (seguro). |
-| `hero_icon(name, set = 'solid', size = '24', class = '', inline = false)` | `getHeroIcon()` | Un `<svg>` de Heroicons (seguro). Con `inline` en `true`, las rutas del icono se incrustan en el markup en lugar de referenciarse desde el sprite, así que el icono se pinta sin una petición al sprite. Si no se puede leer el icono, recurre a la referencia al sprite. |
+| `hero_icon(name, set = 'solid', size = '24', class = '', inline = false)` | `getHeroIcon()` | Un `<svg>` de Heroicons (seguro). Con `inline` en `true`, las rutas del icono se incrustan en el markup en lugar de referenciarse desde el sprite, así que el icono se pinta sin una petición al sprite. Si no se puede leer el icono, recurre a la referencia al sprite. Las rutas también se incrustan automáticamente cuando los assets estáticos se sirven desde otro origen (`isStaticCrossOrigin()`). |
 | `vite_url(path)` | `getViteFileUrl()` | URL de un archivo generado por Vite. |
 | `component_path(name)` | `resolveComponentPath()` | URL resuelta de un componente por su nombre `Vendor::Component`. |
 | `view_file_url(file_id, params = {})` | `getViewFileUrl()` | URL de un archivo de vista. |
