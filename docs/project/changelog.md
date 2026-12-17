@@ -14,6 +14,36 @@ package, see its releases on [GitHub](https://github.com/mage-obsidian).
 
 ---
 
+## 4.6.2 — 2026-12-16 { #4-6-2 }
+
+Framework (`mage-obsidian` 4.6.2 and all framework packages) and `theme-default` 4.6.2.
+
+### Performance
+
+- **module-modern-frontend** — deduplicates repeated empty external `<script type="module" src="...">` tags
+  in the assembled HTML response while leaving block caches, ESI fragments, inline scripts and `<template>`
+  contents untouched.
+- **theme-default** — moves the native mobile menu `<dialog id="mobile-menu">` out of `<header>` into
+  `before.body.end` (`obsidian.mobile_menu_dialog`), trimming initial HTML ahead of `<main>` and
+  `#obsidian-header-end`.
+- **theme-default** — subsets the variable `Bodoni Moda` and `JetBrains Mono` fonts to the declared
+  `400–700` weight axis and EN/ES Latin characters (`45.41` → `34.65 KiB`, −23.7 %).
+
+---
+
+## 4.6.1 — 2026-12-16 { #4-6-1 }
+
+`theme-default` 4.6.1.
+
+### Fixed
+
+- **theme-default** — emits `<link rel="expect" href="#obsidian-header-end" blocking="render">` only when
+  `header_mode` is `native` and the layout contains `header.container`, and adds `<span id="obsidian-header-end"
+  hidden></span>` to `header-checkout.twig` so checkout, `islands` overrides and empty/print layouts never
+  block waiting for a missing anchor.
+
+---
+
 ## 4.6.0 — 2026-12-16 { #4-6-0 }
 
 Framework, storefront and theme-default 4.6.0. This release moves the header, the mini-cart and the

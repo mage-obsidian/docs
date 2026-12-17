@@ -14,6 +14,36 @@ paquete concreto, consulta sus releases en [GitHub](https://github.com/mage-obsi
 
 ---
 
+## 4.6.2 — 2026-12-16 { #4-6-2 }
+
+Framework (`mage-obsidian` 4.6.2 y todos los paquetes del framework) y `theme-default` 4.6.2.
+
+### Rendimiento
+
+- **module-modern-frontend** — deduplica etiquetas externas `<script type="module" src="...">` vacías y
+  repetidas en la respuesta HTML ensamblada, sin afectar la caché de bloques, los fragmentos ESI, los
+  scripts inline ni el contenido dentro de `<template>`.
+- **theme-default** — mueve el `<dialog id="mobile-menu">` del menú móvil nativo fuera de `<header>` hacia
+  `before.body.end` (`obsidian.mobile_menu_dialog`), reduciendo el HTML inicial antes de `<main>` y de
+  `#obsidian-header-end`.
+- **theme-default** — recorta las fuentes variables `Bodoni Moda` y `JetBrains Mono` al eje `400–700`
+  declarado y al conjunto de caracteres latinos EN/ES (`45,41` → `34,65 KiB`, −23,7 %).
+
+---
+
+## 4.6.1 — 2026-12-16 { #4-6-1 }
+
+`theme-default` 4.6.1.
+
+### Corregido
+
+- **theme-default** — emite `<link rel="expect" href="#obsidian-header-end" blocking="render">` solo cuando
+  `header_mode` es `native` y el layout incluye `header.container`, y añade `<span id="obsidian-header-end"
+  hidden></span>` a `header-checkout.twig` para que el checkout, los overrides en modo `islands` y los
+  layouts vacíos o de impresión no bloqueen el pintado esperando un ancla ausente.
+
+---
+
 ## 4.6.0 — 2026-12-16 { #4-6-0 }
 
 Framework, storefront y theme-default 4.6.0. Esta versión saca de Vue la cabecera, el minicarrito y los
