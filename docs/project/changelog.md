@@ -14,6 +14,69 @@ package, see its releases on [GitHub](https://github.com/mage-obsidian).
 
 ---
 
+## Unreleased { #unreleased }
+
+Framework (*unreleased*), storefront (*unreleased*) and `theme-default` (*unreleased*).
+
+### Before you upgrade
+
+- **Pin HMR in `app/etc/env.php` on `default`-mode development installs.** Outside `developer` mode,
+  `mage_obsidian/hmr/enabled` now counts only when `system/default/mage_obsidian/hmr/enabled` is pinned in
+  `app/etc/env.php` or `app/etc/config.php`. Run `bin/magento mage-obsidian:frontend:hmr --enable` once on
+  `default`-mode development stores; `production` never runs HMR. See [HMR](../guides/features/hmr.md).
+- **Run `bin/magento setup:di:compile`.** `ConfigProvider`, `DevWorkflow`, `FrontendHmrCommand` and
+  `WishlistSection` updated their constructor dependencies; recompile (or clear `generated/code` in
+  `developer` mode) after updating.
+- **Check JS interceptor targets and `ADDRESS_FIELD_LABELS` imports.** Interceptor targets that are not
+  `Vendor_Module::path` `.js`/`.ts` identifiers (such as `@/…` aliases or `.vue` files) now fail the Vite
+  build, and `ADDRESS_FIELD_LABELS` in `MageObsidian_Storefront::js/address` is replaced by
+  `addressFieldDefaults()`.
+- **Configure store name and footer copyright on `theme-default`.** `theme-default` now ships empty
+  `branding/*` variables in `etc/view.xml` and reads the store brand from
+  `general/store_information/name` and the footer notice from `design/footer/copyright` (falling back to
+  `© <brand>`).
+
+Details in [Upgrade notes](../upgrade/index.md#unreleased).
+
+### Added
+
+- **module-cloudflare-turnstile**, **module-storefront** — optional Cloudflare Turnstile captcha type
+  (`turnstile`) for Magento's ReCaptcha framework, with dynamic CSP authorization for
+  `https://challenges.cloudflare.com`, `siteverify` hostname and form-action validation, fail-closed timeout
+  handling, rejection of Cloudflare test keys and admin-panel form protection against lockout. See
+  [Cloudflare Turnstile](../guides/modules/cloudflare-turnstile.md).
+- **theme-base**, **storefront** — `en_US` and `es_ES` translation dictionaries in `theme-base`, and an
+  i18n CI gate that fails when package dictionaries lag `__()`, `$t()`, `translate="true"` or layout title
+  phrases, when `es_ES.csv` lags `en_US.csv`, or when `.vue`/`.ts`/`.js` sources carry literal English
+  fallbacks.
+
+### Changed
+
+- **module-modern-frontend**, **module-modern-frontend-cli** — outside `developer` mode, HMR is honoured
+  only when `system/default/mage_obsidian/hmr/enabled` is pinned in `app/etc/env.php` or `app/etc/config.php`;
+  `mage-obsidian:frontend:hmr` and `mage-obsidian:frontend:dev` write `app/etc/env.php` in `default` mode,
+  and `production` mode never enables HMR. `ConfigProvider`, `DevWorkflow` and `FrontendHmrCommand` update
+  their constructors accordingly.
+- **module-storefront** — replaces the static `ADDRESS_FIELD_LABELS` export in
+  `MageObsidian_Storefront::js/address` with `addressFieldDefaults()` so default field labels resolve
+  through `i18n.$t()` when read, and moves remaining island and script label fallbacks to the translation
+  dictionaries.
+- **theme-default** — removes hardcoded demo branding from `etc/view.xml` (`branding/*` defaults are now
+  empty) and falls back to `general/store_information/name` and `design/footer/copyright`.
+
+### Fixed
+
+- **mage-obsidian** — fails the Vite build when a JS interceptor `target` is not a `Vendor_Module::path`
+  `.js`/`.ts` identifier (rejecting aliased, relative, bare and `.vue` targets instead of dropping them with
+  a warning).
+- **module-modern-frontend-twig** — keeps retired compiled-template generation directories for `3600`
+  seconds (1 hour, up from `300` s) before `mage_obsidian_twig_prune_compiled_templates` prunes them,
+  preventing recompilation during rolling deployments longer than five minutes.
+- **module-wishlist** — `WishlistSection` injects `LoggerInterface` and logs failures when resolving saved
+  products instead of swallowing exceptions.
+
+---
+
 ## 4.6.2 — 2026-12-16 { #4-6-2 }
 
 Framework (`mage-obsidian` 4.6.2 and all framework packages) and `theme-default` 4.6.2.

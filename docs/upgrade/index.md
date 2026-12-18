@@ -5,6 +5,18 @@ description: "Upgrade notes for each minor release of MageObsidian 4.x, with eve
 
 One section per minor release of 4.x with any manual step and every deprecation.
 
+## Unreleased { #unreleased }
+
+Framework (*unreleased*), storefront (*unreleased*) and `theme-default` (*unreleased*). See the [changelog](../project/changelog.md#unreleased) for the full list of changes. Manual steps and breaking fixes:
+
+- **HMR `env.php` pin in `default` mode.** Outside `developer` mode, `mage_obsidian/hmr/enabled` now takes effect only when `system/default/mage_obsidian/hmr/enabled` is pinned in `app/etc/env.php` or `app/etc/config.php` (`production` never runs HMR). On `default`-mode development installs, run `bin/magento mage-obsidian:frontend:hmr --enable` once (or `mage-obsidian:frontend:dev --up`) to write the pin into `app/etc/env.php`. See [HMR](../guides/features/hmr.md).
+- **Run `setup:di:compile` for updated constructors.** `MageObsidian\ModernFrontend\Model\Config\ConfigProvider`, `MageObsidian\ModernFrontend\Service\Dev\DevWorkflow`, `MageObsidian\ModernFrontendCli\Console\Command\FrontendHmrCommand` and `MageObsidian\Wishlist\Plugin\CustomerData\WishlistSection` have new constructor parameters. Run `bin/magento setup:di:compile` (or remove `generated/code` in `developer` mode) after updating.
+- **Interceptor targets validated strictly.** Any JS interceptor whose `target` is not a `Vendor_Module::path` `.js` or `.ts` module identifier (including `@/…` aliases, relative paths, bare specifiers and `.vue` files) now fails the Vite build instead of being skipped with a warning. Review custom `module.config.ts` declarations against [JS interceptors](../guides/modules/interceptors.md).
+- **`ADDRESS_FIELD_LABELS` replaced by `addressFieldDefaults()`.** `MageObsidian_Storefront::js/address` replaces the exported `ADDRESS_FIELD_LABELS` constant with `addressFieldDefaults()` so default labels are translated lazily through `i18n.$t()`. Update custom imports to call `addressFieldDefaults()`.
+- **`theme-default` brand comes from store configuration.** `theme-default` now ships empty `branding/*` variables in `etc/view.xml` instead of demo copy. Set `general/store_information/name` (**Stores → Configuration → General → General → Store Information → Store Name**) and `design/footer/copyright` (**Content → Design → Configuration → Footer → Copyright**), or define `branding/*` in your child theme's `etc/view.xml`.
+- **Compiled Twig prune grace and i18n gate.** Compiled Twig generation directories are kept for `3600` s (1 hour) before cron pruning, and the storefront CI i18n gate now rejects missing `en_US.csv`/`es_ES.csv` entries and literal English fallbacks in components.
+- **Optional Cloudflare Turnstile module.** Install `mage-obsidian/module-cloudflare-turnstile` when you want Cloudflare Turnstile as a captcha type in Magento's ReCaptcha framework; see [Cloudflare Turnstile](../guides/modules/cloudflare-turnstile.md).
+
 ## 4.6
 
 Framework, storefront and `theme-default` 4.6.0. The full procedure is [From 4.5 to 4.6](4-5-to-4-6.md). The manual steps in short:

@@ -14,6 +14,71 @@ paquete concreto, consulta sus releases en [GitHub](https://github.com/mage-obsi
 
 ---
 
+## Sin publicar { #unreleased }
+
+Framework (*sin publicar*), storefront (*sin publicar*) y `theme-default` (*sin publicar*).
+
+### Antes de actualizar
+
+- **Fija HMR en `app/etc/env.php` en instalaciones de desarrollo en modo `default`.** Fuera del modo
+  `developer`, `mage_obsidian/hmr/enabled` solo tiene efecto cuando
+  `system/default/mage_obsidian/hmr/enabled` está fijado en `app/etc/env.php` o `app/etc/config.php`.
+  Ejecuta `bin/magento mage-obsidian:frontend:hmr --enable` una vez en entornos de desarrollo en modo
+  `default`; en `production` HMR nunca se ejecuta. Consulta [HMR](../guides/features/hmr.md).
+- **Ejecuta `bin/magento setup:di:compile`.** `ConfigProvider`, `DevWorkflow`, `FrontendHmrCommand` y
+  `WishlistSection` actualizaron las dependencias de sus constructores; recompila (o limpia `generated/code`
+  en modo `developer`) tras actualizar.
+- **Revisa los objetivos de interceptores JS y las importaciones de `ADDRESS_FIELD_LABELS`.** Los objetivos
+  de interceptores que no sean identificadores `Vendor_Module::path` de módulos `.js`/`.ts` (como alias
+  `@/…` o archivos `.vue`) ahora hacen fallar el build de Vite, y `ADDRESS_FIELD_LABELS` en
+  `MageObsidian_Storefront::js/address` se reemplaza por `addressFieldDefaults()`.
+- **Configura el nombre de la tienda y el copyright del pie en `theme-default`.** `theme-default` trae ahora
+  vacías las variables `branding/*` en `etc/view.xml` y toma la marca desde
+  `general/store_information/name` y el aviso del pie desde `design/footer/copyright` (con respaldo a
+  `© <marca>`).
+
+Detalles en [Notas de actualización](../upgrade/index.md#unreleased).
+
+### Añadido
+
+- **module-cloudflare-turnstile**, **module-storefront** — paquete opcional con Cloudflare Turnstile como
+  tipo de captcha (`turnstile`) del framework ReCaptcha de Magento, con autorización CSP dinámica para
+  `https://challenges.cloudflare.com`, validación de `hostname` y `action` en `siteverify`, fallo cerrado
+  ante timeouts, rechazo de las claves de prueba de Cloudflare y bloqueo en formularios del panel de
+  administración. Consulta [Cloudflare Turnstile](../guides/modules/cloudflare-turnstile.md).
+- **theme-base**, **storefront** — diccionarios de traducción `en_US` y `es_ES` en `theme-base`, y una
+  compuerta de i18n en CI que falla cuando un diccionario va por detrás de las frases de `__()`, `$t()`,
+  `translate="true"` o títulos de layout, cuando `es_ES.csv` se desfasa respecto a `en_US.csv`, o cuando
+  componentes `.vue`/`.ts`/`.js` contienen textos de respaldo literales en inglés.
+
+### Cambiado
+
+- **module-modern-frontend**, **module-modern-frontend-cli** — fuera del modo `developer`, HMR solo se
+  respeta cuando `system/default/mage_obsidian/hmr/enabled` está fijado en `app/etc/env.php` o
+  `app/etc/config.php`; `mage-obsidian:frontend:hmr` y `mage-obsidian:frontend:dev` escriben
+  `app/etc/env.php` en modo `default`, y en `production` HMR nunca se activa. `ConfigProvider`,
+  `DevWorkflow` y `FrontendHmrCommand` actualizan sus constructores en consecuencia.
+- **module-storefront** — reemplaza la constante exportada `ADDRESS_FIELD_LABELS` de
+  `MageObsidian_Storefront::js/address` por `addressFieldDefaults()` para resolver las etiquetas por defecto
+  mediante `i18n.$t()` al consultarlas, y traslada a los diccionarios el resto de respaldos de islas y
+  scripts.
+- **theme-default** — elimina los textos de marca de demostración de `etc/view.xml` (`branding/*` queda
+  vacío por defecto) y recurre a `general/store_information/name` y `design/footer/copyright`.
+
+### Corregido
+
+- **mage-obsidian** — hace fallar el build de Vite cuando el `target` de un interceptor JS no es un
+  identificador `Vendor_Module::path` de módulo `.js`/`.ts` (rechazando alias, rutas relativas, paquetes
+  npm y archivos `.vue` en lugar de omitirlos con un aviso).
+- **module-modern-frontend-twig** — conserva durante `3600` segundos (1 hora, frente a `300` s antes) los
+  directorios retirados de plantillas Twig compiladas antes de que
+  `mage_obsidian_twig_prune_compiled_templates` los pode, evitando recompilaciones durante despliegues
+  graduales de más de cinco minutos.
+- **module-wishlist** — `WishlistSection` inyecta `LoggerInterface` y registra en el log los fallos al
+  resolver productos guardados en lugar de silenciarlos.
+
+---
+
 ## 4.6.2 — 2026-12-16 { #4-6-2 }
 
 Framework (`mage-obsidian` 4.6.2 y todos los paquetes del framework) y `theme-default` 4.6.2.

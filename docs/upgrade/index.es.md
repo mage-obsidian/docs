@@ -5,6 +5,18 @@ description: "Notas de actualización de cada versión menor de MageObsidian 4.x
 
 Una sección por cada versión menor de 4.x, con cualquier paso manual y cada deprecación.
 
+## Sin publicar { #unreleased }
+
+Framework (*sin publicar*), storefront (*sin publicar*) y `theme-default` (*sin publicar*). Consulta el [registro de cambios](../project/changelog.md#unreleased) para la lista completa. Pasos manuales y ajustes requeridos:
+
+- **Fijado de HMR en `env.php` en modo `default`.** Fuera del modo `developer`, `mage_obsidian/hmr/enabled` solo surte efecto cuando `system/default/mage_obsidian/hmr/enabled` está fijado en `app/etc/env.php` o `app/etc/config.php` (en `production` HMR nunca se ejecuta). En instalaciones de desarrollo en modo `default`, ejecuta `bin/magento mage-obsidian:frontend:hmr --enable` una vez (o `mage-obsidian:frontend:dev --up`) para escribir la clave en `app/etc/env.php`. Consulta [HMR](../guides/features/hmr.md).
+- **Ejecuta `setup:di:compile` por cambios en constructores.** `MageObsidian\ModernFrontend\Model\Config\ConfigProvider`, `MageObsidian\ModernFrontend\Service\Dev\DevWorkflow`, `MageObsidian\ModernFrontendCli\Console\Command\FrontendHmrCommand` y `MageObsidian\Wishlist\Plugin\CustomerData\WishlistSection` cambiaron las firmas de sus constructores. Ejecuta `bin/magento setup:di:compile` (o borra `generated/code` en modo `developer`) tras actualizar.
+- **Validación estricta de objetivos en interceptores JS.** Cualquier interceptor cuyo `target` no sea un identificador `Vendor_Module::path` de módulo `.js` o `.ts` (incluidos alias `@/…`, rutas relativas, especificadores npm y archivos `.vue`) hace fallar ahora el build de Vite en lugar de omitirse con un aviso. Revisa tus `module.config.ts` frente a [Interceptores JS](../guides/modules/interceptors.md).
+- **`ADDRESS_FIELD_LABELS` reemplazado por `addressFieldDefaults()`.** `MageObsidian_Storefront::js/address` sustituye la constante exportada `ADDRESS_FIELD_LABELS` por `addressFieldDefaults()` para traducir las etiquetas por defecto mediante `i18n.$t()` en el momento de usarlas. Actualiza cualquier importación propia para llamar a `addressFieldDefaults()`.
+- **La marca de `theme-default` sale de la configuración de la tienda.** `theme-default` trae ahora vacías las variables `branding/*` en `etc/view.xml` en lugar de textos de demostración. Define `general/store_information/name` (**Stores → Configuration → General → General → Store Information → Store Name**) y `design/footer/copyright` (**Content → Design → Configuration → Footer → Copyright**), o sobrescribe `branding/*` en el `etc/view.xml` de tu tema hijo.
+- **Ventana de gracia de Twig compilado y compuerta de i18n.** Los directorios retirados de plantillas Twig compiladas se conservan durante `3600` s (1 hora) antes de la poda por cron, y la compuerta de i18n en CI rechaza frases ausentes en `en_US.csv`/`es_ES.csv` y textos de respaldo literales en inglés dentro de componentes.
+- **Módulo opcional de Cloudflare Turnstile.** Instala `mage-obsidian/module-cloudflare-turnstile` para usar Cloudflare Turnstile como tipo de captcha en el framework ReCaptcha de Magento; consulta [Cloudflare Turnstile](../guides/modules/cloudflare-turnstile.md).
+
 ## 4.6
 
 Framework, storefront y `theme-default` 4.6.0. El procedimiento completo está en [De 4.5 a 4.6](4-5-to-4-6.md). Los pasos manuales, en resumen:
