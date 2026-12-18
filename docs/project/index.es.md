@@ -8,6 +8,7 @@ Cómo se versiona MageObsidian, hacia dónde va y cómo participar.
 <div class="grid cards" markdown>
 
 - **[Versiones y soporte](versioning.md)** — los dos trenes de versiones y qué tiene soporte.
+- **[Política de seguridad](security.md)** — cómo reportar una vulnerabilidad y qué versiones reciben parches.
 - **[Hoja de ruta](roadmap.md)** — lo que se planea a continuación.
 - **[Alcance conocido](known-scope.md)** — lo que está y no está cubierto hoy.
 - **[Registro de cambios](changelog.md)** — qué cambió en cada versión.

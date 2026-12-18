@@ -45,7 +45,7 @@ Lo que no está en la Referencia no forma parte del contrato y puede cambiar en 
 
 Nada del contrato se elimina en una minor ni en un parche. Una deprecación se marca en una versión minor, se anuncia en las [Notas de actualización](../upgrade/index.md) y se elimina en la siguiente major.
 
-## Versiones con soporte
+## Versiones con soporte { #supported-versions }
 
 | Línea | Soporte |
 |---|---|
@@ -54,7 +54,7 @@ Nada del contrato se elimina en una minor ni en un parche. Una deprecación se m
 
 4.x requiere PHP 8.3+, Node 22+, pnpm 11+ y Magento Open Source o Mage-OS 2.4.7+, según la [tabla de compatibilidad](../getting-started/compatibility.md).
 
-Las preguntas y los reportes van a las Discussions de los monorepos de [framework]({{ config.extra.gh_discussions_framework }}) y [storefront]({{ config.extra.gh_discussions_storefront }}).
+Para reportar una vulnerabilidad, sigue la [política de seguridad](security.md). Las preguntas y los reportes de errores van a las Discussions de los monorepos de [framework]({{ config.extra.gh_discussions_framework }}) y [storefront]({{ config.extra.gh_discussions_storefront }}).
 
 ## Restricciones en tu composer.json
 

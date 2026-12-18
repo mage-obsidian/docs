@@ -45,7 +45,7 @@ Anything that is not in the Reference is not part of the contract and may change
 
 Nothing in the contract is removed in a minor or a patch. A deprecation is marked in a minor release, announced in the [Upgrade notes](../upgrade/index.md) and removed in the next major.
 
-## Supported versions
+## Supported versions { #supported-versions }
 
 | Line | Support |
 |---|---|
@@ -54,7 +54,7 @@ Nothing in the contract is removed in a minor or a patch. A deprecation is marke
 
 4.x requires PHP 8.3+, Node 22+, pnpm 11+ and Magento Open Source or Mage-OS 2.4.7+, as shown in the [compatibility table](../getting-started/compatibility.md).
 
-Questions and reports go to the Discussions of the [framework]({{ config.extra.gh_discussions_framework }}) and [storefront]({{ config.extra.gh_discussions_storefront }}) monorepos.
+To report a vulnerability, follow the [security policy](security.md). Questions and bug reports go to the Discussions of the [framework]({{ config.extra.gh_discussions_framework }}) and [storefront]({{ config.extra.gh_discussions_storefront }}) monorepos.
 
 ## Constraints in your composer.json
 

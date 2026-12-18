@@ -5,8 +5,6 @@ repo_name: mage-obsidian/framework
 edit_uri: ""
 exclude_docs: |
   data/
-  project/security.md
-  project/security.es.md
 theme:
   logo: assets/logo.svg
   favicon: assets/favicon.png
@@ -154,6 +152,7 @@ plugins:
             Package map: Mapa de paquetes
             Project: Proyecto
             Versioning & support: Versiones y soporte
+            Security policy: Política de seguridad
             Roadmap: Hoja de ruta
             Known scope: Alcance conocido
             Changelog: Registro de cambios
@@ -284,6 +283,7 @@ nav:
   - Project:
     - project/index.md
     - Versioning & support: project/versioning.md
+    - Security policy: project/security.md
     - Roadmap: project/roadmap.md
     - Known scope: project/known-scope.md
     - Changelog: project/changelog.md

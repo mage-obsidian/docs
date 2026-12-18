@@ -8,6 +8,7 @@ How MageObsidian is versioned, where it is heading and how to take part.
 <div class="grid cards" markdown>
 
 - **[Versioning & support](versioning.md)** — the two release trains and what is supported.
+- **[Security policy](security.md)** — how to report a vulnerability and which versions get patches.
 - **[Roadmap](roadmap.md)** — what is planned next.
 - **[Known scope](known-scope.md)** — what is and is not covered today.
 - **[Changelog](changelog.md)** — what changed in each release.
