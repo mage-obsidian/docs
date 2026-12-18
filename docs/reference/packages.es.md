@@ -20,13 +20,14 @@ El tren del framework está en {{ releases.framework }}. Los cinco paquetes llev
 
 ## Storefront
 
-El tren del storefront está en {{ releases.storefront }}. Los veintidós paquetes llevan la misma versión. `theme-default` incorpora `theme-base`; los módulos que `theme-base` requiere llegan con él.
+El tren del storefront está en {{ releases.storefront }}. Los veintitrés paquetes llevan la misma versión. `theme-default` incorpora `theme-base`; los módulos que `theme-base` requiere llegan con él.
 
 | Paquete | Registro | Tren | Obligatorio / opcional | Fuente |
 |---|---|---|---|---|
 | `mage-obsidian/module-catalog` | Packagist | Storefront | Lo requiere `theme-base` | [`module-catalog`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-catalog) |
 | `mage-obsidian/module-catalog-search` | Packagist | Storefront | Lo requiere `theme-base` | [`module-catalog-search`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-catalog-search) |
 | `mage-obsidian/module-checkout` | Packagist | Storefront | Lo requiere `theme-base` | [`module-checkout`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-checkout) |
+| `mage-obsidian/module-cloudflare-turnstile` | Packagist | Storefront | Opcional (tipo de captcha Cloudflare Turnstile — ver [Cloudflare Turnstile](../guides/modules/cloudflare-turnstile.md)) | [`module-cloudflare-turnstile`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-cloudflare-turnstile) |
 | `mage-obsidian/module-customer` | Packagist | Storefront | Lo requiere `theme-base` | [`module-customer`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-customer) |
 | `mage-obsidian/module-downloadable` | Packagist | Storefront | Lo requiere `theme-base` | [`module-downloadable`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-downloadable) |
 | `mage-obsidian/module-gift-message` | Packagist | Storefront | Lo requiere `theme-base` | [`module-gift-message`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/module-gift-message) |

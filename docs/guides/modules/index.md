@@ -16,5 +16,6 @@ Make a Magento module work with the new frontend and wire its CSS, JavaScript an
 - **[Totals](totals.md)** — one row model for the bag, checkout, orders and emails.
 - **[Stock messages and MSI](inventory.md)** — the neutral stock seam and the optional MSI adapter.
 - **[In-store pickup](in-store-pickup.md)** — the optional pickup package and the checkout carrier renderers.
+- **[Cloudflare Turnstile](cloudflare-turnstile.md)** — Cloudflare Turnstile as a captcha type of Magento's ReCaptcha framework.
 
 </div>

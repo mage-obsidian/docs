@@ -117,6 +117,7 @@ plugins:
             JavaScript & imports: JavaScript e imports
             JS interceptors: Interceptores JS
             In-store pickup: Recogida en tienda
+            Cloudflare Turnstile: Cloudflare Turnstile
             Payment methods: Métodos de pago
             Totals: Totales
             Stock messages and MSI: Mensajes de stock y MSI
@@ -250,6 +251,7 @@ nav:
       - Totals: guides/modules/totals.md
       - Stock messages and MSI: guides/modules/inventory.md
       - In-store pickup: guides/modules/in-store-pickup.md
+      - Cloudflare Turnstile: guides/modules/cloudflare-turnstile.md
     - Vue & interactivity:
       - guides/vue/index.md
       - Vue components: guides/vue/components.md

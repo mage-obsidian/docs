@@ -117,6 +117,18 @@ These are the `core_config_data` paths the MageObsidian frontend reads. Edit the
 
 > **Non-overridable Speculation Rules exclusions:** regardless of edits to `mage_obsidian/speculation/exclude_paths` or `exclude_selectors`, `SpeculationRules` always appends fixed exclusions for state-mutating and auth routes (`directory/currency/switch`, `stores/store/switch`, `customer/account/logout`, `customer/account/logoutSuccess`, and `checkout/*`) as well as `[rel=nofollow]` and `[target=_blank|_parent|_top]`.
 
+## Cloudflare Turnstile { #cloudflare-turnstile }
+
+Provided by the optional `mage-obsidian/module-cloudflare-turnstile` package under **Stores → Configuration → Security → Google reCAPTCHA Storefront → Cloudflare Turnstile**. See [Cloudflare Turnstile](../guides/modules/cloudflare-turnstile.md).
+
+| Path | Admin label | Default | Scope |
+|---|---|---|---|
+| `recaptcha_frontend/type_turnstile/public_key` | Turnstile Site Key | — | Website |
+| `recaptcha_frontend/type_turnstile/private_key` | Turnstile Secret Key | — | Website |
+| `recaptcha_frontend/type_turnstile/theme` | Theme | `auto` | Website |
+| `recaptcha_frontend/type_turnstile/size` | Widget Size | `normal` | Website |
+| `recaptcha_frontend/type_turnstile/lang` | Language Code | — | Store View |
+
 ## Paths without an admin field
 
 | Path | Default | Scope |

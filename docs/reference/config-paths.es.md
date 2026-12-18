@@ -117,6 +117,18 @@ Estas son las rutas de `core_config_data` que lee el frontend de MageObsidian. S
 
 > **Exclusiones fijas no sobrescribibles en Speculation Rules:** con independencia de los cambios en `mage_obsidian/speculation/exclude_paths` o `exclude_selectors`, `SpeculationRules` añade siempre exclusiones fijas para rutas que mutan estado o sesión (`directory/currency/switch`, `stores/store/switch`, `customer/account/logout`, `customer/account/logoutSuccess` y `checkout/*`), además de `[rel=nofollow]` y `[target=_blank|_parent|_top]`.
 
+## Cloudflare Turnstile { #cloudflare-turnstile }
+
+Proporcionadas por el paquete opcional `mage-obsidian/module-cloudflare-turnstile` en **Stores → Configuration → Security → Google reCAPTCHA Storefront → Cloudflare Turnstile**. Consulta [Cloudflare Turnstile](../guides/modules/cloudflare-turnstile.md).
+
+| Ruta | Etiqueta en el admin | Valor por defecto | Alcance |
+|---|---|---|---|
+| `recaptcha_frontend/type_turnstile/public_key` | Turnstile Site Key | — | Sitio web |
+| `recaptcha_frontend/type_turnstile/private_key` | Turnstile Secret Key | — | Sitio web |
+| `recaptcha_frontend/type_turnstile/theme` | Theme | `auto` | Sitio web |
+| `recaptcha_frontend/type_turnstile/size` | Widget Size | `normal` | Sitio web |
+| `recaptcha_frontend/type_turnstile/lang` | Language Code | — | Vista de tienda |
+
 ## Rutas sin campo en el admin
 
 | Ruta | Valor por defecto | Alcance |

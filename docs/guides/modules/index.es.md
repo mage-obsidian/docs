@@ -16,5 +16,6 @@ Haz que un módulo de Magento funcione con el nuevo frontend y conecta su CSS, J
 - **[Totales](totals.md)** — un solo modelo de filas para la bolsa, el checkout, los pedidos y los correos.
 - **[Mensajes de stock y MSI](inventory.md)** — la costura neutra de stock y el adaptador MSI opcional.
 - **[Recogida en tienda](in-store-pickup.md)** — el paquete opcional de recogida y los renderizadores de transportista del checkout.
+- **[Cloudflare Turnstile](cloudflare-turnstile.md)** — Cloudflare Turnstile como tipo de captcha del framework ReCaptcha de Magento.
 
 </div>
