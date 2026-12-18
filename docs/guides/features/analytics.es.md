@@ -216,7 +216,7 @@ composer require mage-obsidian/module-google-analytics:^4.5
 bin/magento setup:upgrade
 ```
 
-El paquete tiene el tag `4.5.0`, pero todavía no está registrado en Packagist, así que un `composer require` simple no lo encuentra; el primer comando añade su repositorio y deja de hacer falta cuando se confirme el registro.
+El paquete tiene tags en su repositorio (`{{ releases.storefront }}` es el último), pero todavía no está registrado en Packagist, así que un `composer require` simple no lo encuentra; el primer comando añade su repositorio y deja de hacer falta cuando se confirme el registro.
 
 - Conserva las rutas de configuración de admin existentes: `google/gtag/analytics4/*`, `google/gtag/adwords/*` y la heredada `google/adwords/*`.
 - Lee el ID de medición, el ID y la etiqueta de conversión, `deferUntil` y los ajustes de consentimiento de payloads `application/json` o `data-*` renderizados en el servidor.

@@ -59,7 +59,7 @@ bin/magento setup:upgrade
 bin/magento setup:di:compile
 ```
 
-El paquete tiene el tag `4.5.0`, pero todavía no está registrado en Packagist, así que un `composer require` simple no lo encuentra; el primer comando añade su repositorio y deja de hacer falta cuando se confirme el registro.
+El paquete tiene tags en su repositorio (`{{ releases.storefront }}` es el último), pero todavía no está registrado en Packagist, así que un `composer require` simple no lo encuentra; el primer comando añade su repositorio y deja de hacer falta cuando se confirme el registro.
 
 ### Qué recibe el navegador { #variant-stock }
 

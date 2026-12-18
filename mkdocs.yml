@@ -67,6 +67,7 @@ plugins:
   - macros:
       include_yaml:
         - docs/data/verification.yml
+        - docs/data/releases.yml
         - docs/data/roadmap.yml
   - privacy
   - social:

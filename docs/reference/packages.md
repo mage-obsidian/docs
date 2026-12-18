@@ -8,7 +8,7 @@ Everything MageObsidian publishes, with its registry, release train and role. Th
 
 ## Framework
 
-The framework train is at 4.5.0. All five packages carry the same version.
+The framework train is at {{ releases.framework }}. All five packages carry the same version.
 
 | Package | Registry | Train | Required / optional | Source |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ The framework train is at 4.5.0. All five packages carry the same version.
 
 ## Storefront
 
-The storefront train is at 4.5.0. All twenty-two packages carry the same version. `theme-base` is pulled in by `theme-default`; the modules that `theme-base` requires come with it.
+The storefront train is at {{ releases.storefront }}. All twenty-two packages carry the same version. `theme-base` is pulled in by `theme-default`; the modules that `theme-base` requires come with it.
 
 | Package | Registry | Train | Required / optional | Source |
 |---|---|---|---|---|
@@ -48,7 +48,7 @@ The storefront train is at 4.5.0. All twenty-two packages carry the same version
 | `mage-obsidian/theme-base` | Packagist | Storefront | Required (the base theme) | [`theme-base`]({{ config.extra.gh_storefront_monorepo_url }}/tree/master/packages/theme-base) |
 
 !!! warning "Two packages are not on Packagist yet"
-    `module-google-analytics` and `module-inventory-catalog` are tagged `4.5.0` in their repositories but are not registered on Packagist yet, so a plain `composer require` cannot find them. Until the registration is confirmed, add the repository first, for example `composer config repositories.mage-obsidian-google-analytics vcs https://github.com/mage-obsidian/module-google-analytics`, and then require the package.
+    `module-google-analytics` and `module-inventory-catalog` are tagged in their repositories (`{{ releases.storefront }}` is the latest) but are not registered on Packagist yet, so a plain `composer require` cannot find them. Until the registration is confirmed, add the repository first, for example `composer config repositories.mage-obsidian-google-analytics vcs https://github.com/mage-obsidian/module-google-analytics`, and then require the package.
 
 ## Outside the two trains
 
@@ -56,7 +56,7 @@ Versioned on their own.
 
 | Package | Registry | Train | Required / optional | Source |
 |---|---|---|---|---|
-| `mage-obsidian/theme-default` (4.5.0) | Packagist | Own versioning | Required for the OBSIDIAN skin; optional if you write your own theme | [`theme-default`]({{ config.extra.gh_theme_default_url }}) |
+| `mage-obsidian/theme-default` ({{ releases.theme_default }}) | Packagist | Own versioning | Required for the OBSIDIAN skin; optional if you write your own theme | [`theme-default`]({{ config.extra.gh_theme_default_url }}) |
 | `mage-obsidian/module-inventory-stock-visualizer` (2.0.0) | Private repository, not on Packagist | Own versioning | Optional | Private repository |
 
 `module-showcase` is the feature switchboard of the demo store. Install it from its repository, not with `composer require`. `module-inventory-stock-visualizer` adapts a panel of the MSI fork `jeanmarcos/inventory` and does not apply to Adobe Commerce.

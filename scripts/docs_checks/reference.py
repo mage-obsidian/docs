@@ -1,6 +1,9 @@
+import json
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+import yaml
 
 COMMAND = re.compile(r"""(?:setName\(\s*|name:\s*|\$defaultName\s*=\s*)['"](mage-obsidian:[a-z0-9:-]+)['"]""")
 ENV = re.compile(r"process\.env\.([A-Z][A-Z0-9_]+)")
@@ -63,6 +66,15 @@ def undocumented_twig(names, page):
     ]
 
 
+def release_mismatches(framework, releases_file):
+    declared = yaml.safe_load(Path(releases_file).read_text(encoding="utf-8"))["releases"]["framework"]
+    manifest = Path(framework, "packages/js-package-utils/package.json")
+    actual = json.loads(manifest.read_text(encoding="utf-8"))["version"]
+    if str(declared) == actual:
+        return []
+    return [f"releases.yml: framework is {declared} but packages/js-package-utils is {actual}"]
+
+
 def undocumented(items, page):
     text = Path(page).read_text(encoding="utf-8")
     return [item for item in items if f"`{item}`" not in text]
@@ -77,6 +89,9 @@ def run(args):
     findings = [f"cli.md: {c}" for c in undocumented(commands(packages), reference / "cli.md")]
     findings += [f"config-paths.md: {p}" for p in undocumented(config_paths(packages), reference / "config-paths.md")]
     findings += [f"env.md: {v}" for v in undocumented(env_vars(engine, sample), reference / "env.md")]
+    releases_file = Path(docs, "data/releases.yml")
+    if releases_file.exists():
+        findings += release_mismatches(framework, releases_file)
     twig = twig_helpers(packages)
     for page in ("twig.md", "twig.es.md"):
         findings += [f"{page}: {name}" for name in undocumented_twig(twig, reference / page)]

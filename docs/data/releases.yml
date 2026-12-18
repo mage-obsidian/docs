@@ -1,0 +1,5 @@
+---
+releases:
+  framework: "4.6.2"
+  storefront: "4.6.0"
+  theme_default: "4.6.2"

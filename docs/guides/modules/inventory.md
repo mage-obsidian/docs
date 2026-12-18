@@ -59,7 +59,7 @@ bin/magento setup:upgrade
 bin/magento setup:di:compile
 ```
 
-The package is tagged `4.5.0` but is not registered on Packagist yet, so a plain `composer require` cannot find it; the first command adds its repository and is not needed once the registration is confirmed.
+The package is tagged in its repository (`{{ releases.storefront }}` is the latest) but is not registered on Packagist yet, so a plain `composer require` cannot find it; the first command adds its repository and is not needed once the registration is confirmed.
 
 ### What the browser receives { #variant-stock }
 
