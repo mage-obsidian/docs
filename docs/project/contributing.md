@@ -33,7 +33,7 @@ Every package is also published as its own repository, such as `mage-obsidian/mo
 
 ## Running the checks
 
-Run the checks of the part you changed before you open a pull request.
+Run the checks of the part you changed before you open a pull request. If you change the build engine or the PHP to JavaScript contract, read the [Maintainer guide](maintainers.md) first.
 
 In the `framework` and `storefront` monorepos:
 

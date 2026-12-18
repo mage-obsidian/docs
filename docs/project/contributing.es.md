@@ -33,7 +33,7 @@ Cada paquete también se publica como su propio repositorio, por ejemplo `mage-o
 
 ## Ejecutar las verificaciones
 
-Ejecuta las verificaciones de la parte que cambiaste antes de abrir un pull request.
+Ejecuta las verificaciones de la parte que cambiaste antes de abrir un pull request. Si cambias el motor de build o el contrato entre PHP y JavaScript, lee antes la [Guía del mantenedor](maintainers.md).
 
 En los monorepos `framework` y `storefront`:
 

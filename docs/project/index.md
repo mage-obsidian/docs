@@ -13,6 +13,7 @@ How MageObsidian is versioned, where it is heading and how to take part.
 - **[Known scope](known-scope.md)** — what is and is not covered today.
 - **[Changelog](changelog.md)** — what changed in each release.
 - **[Contributing](contributing.md)** — how to contribute code, docs and feedback.
+- **[Maintainer guide](maintainers.md)** — how the build engine, the PHP to JavaScript contract and releases work inside.
 - **[Support the project](sponsor.md)** — fund the work.
 
 </div>

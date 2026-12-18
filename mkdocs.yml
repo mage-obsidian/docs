@@ -153,6 +153,7 @@ plugins:
             Project: Proyecto
             Versioning & support: Versiones y soporte
             Security policy: Política de seguridad
+            Maintainer guide: Guía del mantenedor
             Roadmap: Hoja de ruta
             Known scope: Alcance conocido
             Changelog: Registro de cambios
@@ -284,6 +285,7 @@ nav:
     - project/index.md
     - Versioning & support: project/versioning.md
     - Security policy: project/security.md
+    - Maintainer guide: project/maintainers.md
     - Roadmap: project/roadmap.md
     - Known scope: project/known-scope.md
     - Changelog: project/changelog.md
