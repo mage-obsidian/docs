@@ -5,7 +5,7 @@ description: "Install the MageObsidian theme from Packagist, generate the contra
 
 {{ verified('install') }}
 
-Steps 1 to 6 are the recipe the release matrix runs on every platform listed in [Compatibility](compatibility.md): the published packages, installed from Packagist on a clean store and built, followed by a storefront smoke check. Step 7 is the production step and is not part of the matrix run. With `^4.0`, Composer installs the storefront modules 4.0.1 and the framework and `theme-default` 4.0.0. Check the [requirements](requirements.md) first. On Adobe Commerce, read [Install on Adobe Commerce](adobe-commerce.md) as well.
+Steps 1 to 6 are the recipe the release matrix runs on every platform listed in [Compatibility](compatibility.md): the published packages, installed from Packagist on a clean store and built, followed by a storefront smoke check. Step 7 is the production step and is not part of the matrix run. With `^4.0`, Composer installs the latest 4.x of each train: framework {{ releases.framework }}, storefront {{ releases.storefront }} and `theme-default` {{ releases.theme_default }}. Check the [requirements](requirements.md) first. On Adobe Commerce, read [Install on Adobe Commerce](adobe-commerce.md) as well.
 
 ## 1. Require the theme
 

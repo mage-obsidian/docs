@@ -5,7 +5,7 @@ description: "Instala el tema MageObsidian desde Packagist, genera el contrato, 
 
 {{ verified('install') }}
 
-Los pasos 1 a 6 son la receta que la matriz de versiones ejecuta en cada plataforma listada en [Compatibilidad](compatibility.md): los paquetes publicados, instalados desde Packagist en una tienda limpia y construidos, seguidos de una verificación rápida del storefront. El paso 7 es el paso de producción y no forma parte de la corrida de la matriz. Con `^4.0`, Composer instala los módulos del storefront 4.0.1 y el framework y `theme-default` 4.0.0. Revisa primero los [requisitos](requirements.md). En Adobe Commerce, lee también [Instalar en Adobe Commerce](adobe-commerce.md).
+Los pasos 1 a 6 son la receta que la matriz de versiones ejecuta en cada plataforma listada en [Compatibilidad](compatibility.md): los paquetes publicados, instalados desde Packagist en una tienda limpia y construidos, seguidos de una verificación rápida del storefront. El paso 7 es el paso de producción y no forma parte de la corrida de la matriz. Con `^4.0`, Composer instala la última 4.x de cada tren: framework {{ releases.framework }}, storefront {{ releases.storefront }} y `theme-default` {{ releases.theme_default }}. Revisa primero los [requisitos](requirements.md). En Adobe Commerce, lee también [Instalar en Adobe Commerce](adobe-commerce.md).
 
 ## 1. Requerir el tema
 
