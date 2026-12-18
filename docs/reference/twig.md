@@ -40,7 +40,7 @@ Twig supports named arguments, which is worth using once a call reaches the tail
 {{ render_vue('Acme_Catalog::BuyBox', props, true, server_html, hydrate = true) }}
 ```
 
-> **Note:** `render_vue`, `hero_icon`, `vite_url`, `component_path` and `json_ld` require the rendering block to extend `MageObsidian\ModernFrontend\Block\Template`. If a `.twig` is rendered by an unrelated block, the helper raises an actionable error naming the missing method. `child_html` and `view_file_url` work on every Magento block; `__`, `image`, `script`, `style_rules`, `inline_style`, `inline_view_file` and `adopt_fragment_styles` are block-independent.
+> **Note:** `render_vue`, `hero_icon`, `vite_url`, `component_path` and `json_ld` require the rendering block to extend `MageObsidian\ModernFrontend\Block\Template`. If a `.twig` is rendered by an unrelated block, the helper raises an actionable error naming the missing method. `child_html` and `view_file_url` work on every Magento block. `style_rules` and `inline_style` work on any block, but read `block` (or `esi`) from the Twig context to detect ESI blocks (`ttl > 0`) — inside `{% include … only %}` without `block`, they lose that detection silently. `__`, `image`, `script`, `inline_view_file` and `adopt_fragment_styles` are block-independent.
 
 ### Feature availability { #feature-availability }
 
@@ -229,8 +229,10 @@ Each copy resolves its own level, so a three-theme chain works: the child extend
 {% include '@catalog/partials/badge.twig' with { label: 'New', tone: 'accent' } only %}
 ```
 
-!!! warning "`only` drops `block` too"
-    `render_vue`, `child_html`, `hero_icon`, `json_ld`, `vite_url`, `component_path` and `view_file_url` all read the rendering block from the context. A partial included with `only` does not inherit it, so pass it through — `with { block: block, … } only` — or the helper raises an error saying exactly this. `image`, `script`, `inline_view_file` and `__` do not read the block and work inside any partial.
+!!! warning "`only` drops `block` too — and `style_rules` / `inline_style` lose ESI detection silently"
+    `render_vue`, `child_html`, `hero_icon`, `json_ld`, `vite_url`, `component_path` and `view_file_url` all read the rendering block from the context. A partial included with `only` does not inherit it, so pass it through — `with { block: block, … } only` — or the helper raises an error saying exactly this.
+
+    `style_rules` and `inline_style` also read `block` (or `esi: true`) from the context to detect whether the template renders inside an ESI block (`ttl > 0`). Inside `{% include … only %}` without `block` (or `esi: true`), they do **not** throw: they silently fall back to non-ESI mode and emit an inline `<style>` tag instead of the `data-mage-obsidian-style` carrier, which breaks CSP when the ESI fragment is fetched separately. Pass `block: block` (or `esi: true`) whenever a partial included with `only` calls `style_rules` or `inline_style`. `image`, `script`, `inline_view_file`, `adopt_fragment_styles` and `__` do not read the block and work inside any partial.
 
 **`{% embed %}` — the Twig equivalent of slots.** Include a shell and fill its blocks at the call site. Ideal for cards/sections whose chrome is shared but whose contents vary:
 

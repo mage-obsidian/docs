@@ -75,6 +75,9 @@ Wire it from layout with any block — for the MageObsidian helpers (`render_vue
 </referenceContainer>
 ```
 
+!!! warning "`include … only` drops `block`"
+    Partials included with `{% include '…' with { … } only %}` do not inherit `block`. Block-bound helpers throw when `block` is missing, whereas `style_rules` and `inline_style` read `block` to detect ESI blocks (`ttl > 0`) and lose that detection **silently** (emitting `<style>` instead of `data-mage-obsidian-style`). Pass `block: block` (or `esi: true`) through `with`; see [Helpers & Filters](../reference/twig.md#composition-includes-embeds-macros).
+
 ---
 
 ## Caching
@@ -91,7 +94,7 @@ Disabling the type is the supported way to debug a template that seems stuck —
 
 You should never have to clear this cache after a deploy. Compiled Twig classes use **generational cache directories** (`var/cache/twig/<signature>-<generation>/`) derived from `BuildSignature`:
 
-- **Zero in-flight deletion races:** when the cache is invalidated or a new signature becomes active, MageObsidian switches to the new generation directory without deleting compiled PHP files while concurrent requests are executing them. A cron job (`mage_obsidian_twig_prune_compiled_templates`, every 15 minutes) prunes inactive generation directories once they pass a safe grace window (5 minutes by default).
+- **Zero in-flight deletion races:** when the cache is invalidated or a new signature becomes active, MageObsidian switches to the new generation directory without deleting compiled PHP files while concurrent requests are executing them. A cron job (`mage_obsidian_twig_prune_compiled_templates`, every 15 minutes) prunes inactive generation directories once they pass a safe grace window (1 hour — `3600` seconds — by default).
 - **Package set and local `.twig` digest:** `BuildSignature` hashes both Composer package versions/template namespaces and a deterministic digest (`@local_twig`) of local `.twig` files under `app/design/` and `app/code/`. Deploying or editing local theme or module `.twig` overrides without changing `composer.lock` automatically advances the generation even when `auto_reload=false` in production — solving the mtime trap where Composer or release archives carry older file timestamps than the previous cache build.
 
 In **developer mode** `{{ dump() }}` is available and an undefined variable raises an error (`strict_variables`) instead of rendering as an empty string. HTML auto-escaping is always on, in every mode.

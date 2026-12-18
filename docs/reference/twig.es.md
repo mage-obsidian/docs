@@ -40,7 +40,7 @@ Twig admite argumentos nombrados, que vale la pena usar en cuanto una llamada ll
 
 Los helpers que emiten markup (`render_vue`, `child_html`, `hero_icon`, `json_ld`, `image`, `script`, `style_rules`, `inline_style`, `inline_view_file`, `adopt_fragment_styles`) están marcados como seguros, así que el auto-escaping de Twig deja su HTML intacto. Los helpers de URL devuelven cadenas planas y se auto-escapan como cualquier valor.
 
-> **Nota:** `render_vue`, `hero_icon`, `vite_url`, `component_path` y `json_ld` requieren que el bloque que renderiza extienda `MageObsidian\ModernFrontend\Block\Template`. Si un `.twig` lo renderiza un bloque no relacionado, el helper lanza un error accionable que nombra el método ausente. `child_html` y `view_file_url` funcionan en cualquier bloque de Magento; `__`, `image`, `script`, `style_rules`, `inline_style`, `inline_view_file` y `adopt_fragment_styles` son independientes del bloque.
+> **Nota:** `render_vue`, `hero_icon`, `vite_url`, `component_path` y `json_ld` requieren que el bloque que renderiza extienda `MageObsidian\ModernFrontend\Block\Template`. Si un `.twig` lo renderiza un bloque no relacionado, el helper lanza un error accionable que nombra el método ausente. `child_html` y `view_file_url` funcionan en cualquier bloque de Magento. `style_rules` e `inline_style` funcionan en cualquier bloque, pero leen `block` (o `esi`) del contexto de Twig para detectar bloques ESI (`ttl > 0`) — dentro de `{% include … only %}` sin `block`, pierden esa detección en silencio. `__`, `image`, `script`, `inline_view_file` y `adopt_fragment_styles` son independientes del bloque.
 
 ### Disponibilidad de funcionalidades { #feature-availability }
 
@@ -229,8 +229,10 @@ Cada copia resuelve su propio nivel, así que una cadena de tres temas funciona:
 {% include '@catalog/partials/badge.twig' with { label: 'New', tone: 'accent' } only %}
 ```
 
-!!! warning "`only` también descarta `block`"
-    `render_vue`, `child_html`, `hero_icon`, `json_ld`, `vite_url`, `component_path` y `view_file_url` leen el bloque que renderiza desde el contexto. Una parcial incluida con `only` no lo hereda, así que pásalo — `with { block: block, … } only` — o el helper lanza un error diciendo exactamente esto. `image`, `script`, `inline_view_file` y `__` no leen el bloque y funcionan dentro de cualquier parcial.
+!!! warning "`only` también descarta `block` — y `style_rules` / `inline_style` pierden la detección de ESI en silencio"
+    `render_vue`, `child_html`, `hero_icon`, `json_ld`, `vite_url`, `component_path` y `view_file_url` leen el bloque que renderiza desde el contexto. Una parcial incluida con `only` no lo hereda, así que pásalo — `with { block: block, … } only` — o el helper lanza un error diciendo exactamente esto.
+
+    `style_rules` e `inline_style` también leen `block` (o `esi: true`) desde el contexto para detectar si la plantilla se renderiza dentro de un bloque ESI (`ttl > 0`). Dentro de `{% include … only %}` sin `block` (ni `esi: true`), **no** lanzan ningún error: pierden la detección de ESI en silencio y emiten una etiqueta `<style>` en línea en vez del portador `data-mage-obsidian-style`, lo que rompe la CSP cuando el fragmento ESI se sirve por separado. Pasa `block: block` (o `esi: true`) siempre que una parcial incluida con `only` llame a `style_rules` o `inline_style`. `image`, `script`, `inline_view_file`, `adopt_fragment_styles` y `__` no leen el bloque y funcionan dentro de cualquier parcial.
 
 **`{% embed %}` — el equivalente de slots en Twig.** Incluye una carcasa y rellena sus bloques en el sitio de llamada. Ideal para cards/secciones cuyo armazón es compartido pero el contenido varía:
 

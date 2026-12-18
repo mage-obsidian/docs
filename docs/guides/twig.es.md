@@ -75,6 +75,9 @@ Cablealo desde el layout con cualquier bloque —para los helpers de MageObsidia
 </referenceContainer>
 ```
 
+!!! warning "`include … only` descarta `block`"
+    Las parciales incluidas con `{% include '…' with { … } only %}` no heredan `block`. Los helpers ligados al bloque lanzan un error si falta `block`, mientras que `style_rules` e `inline_style` leen `block` para detectar bloques ESI (`ttl > 0`) y pierden esa detección **en silencio** (emitiendo `<style>` en lugar de `data-mage-obsidian-style`). Pasa `block: block` (o `esi: true`) en `with`; consulta [Helpers y Filtros](../reference/twig.md#composicion-includes-embeds-y-macros).
+
 ---
 
 ## Caché
@@ -91,7 +94,7 @@ Deshabilitar el tipo es la forma soportada de depurar una plantilla que parece t
 
 No deberías tener que limpiar esta caché después de un deploy. Las clases compiladas de Twig usan **directorios de caché generacionales** (`var/cache/twig/<signature>-<generation>/`) derivados de `BuildSignature`:
 
-- **Sin carreras de borrado en vuelo:** cuando la caché se invalida o entra en vigor una firma nueva, MageObsidian cambia al nuevo directorio generacional sin borrar archivos PHP compilados mientras otras peticiones en curso los están ejecutando. Una tarea cron (`mage_obsidian_twig_prune_compiled_templates`, cada 15 minutos) poda las generaciones inactivas una vez superada una ventana de gracia segura (5 minutos por defecto).
+- **Sin carreras de borrado en vuelo:** cuando la caché se invalida o entra en vigor una firma nueva, MageObsidian cambia al nuevo directorio generacional sin borrar archivos PHP compilados mientras otras peticiones en curso los están ejecutando. Una tarea cron (`mage_obsidian_twig_prune_compiled_templates`, cada 15 minutos) poda las generaciones inactivas una vez superada una ventana de gracia segura (1 hora — `3600` segundos — por defecto).
 - **Conjunto de paquetes y digest local de `.twig`:** `BuildSignature` combina las versiones de paquetes de Composer y los namespaces de plantillas con un digest determinista (`@local_twig`) de los archivos `.twig` locales bajo `app/design/` y `app/code/`. Desplegar o editar overrides `.twig` locales en un tema o módulo sin modificar `composer.lock` avanza automáticamente la generación incluso con `auto_reload=false` en producción, evitando el problema de `mtime` cuando Composer o un artefacto de release conserva marcas de tiempo más antiguas que la caché anterior.
 
 En **modo developer** `{{ dump() }}` está disponible y una variable indefinida lanza un error (`strict_variables`) en lugar de renderizarse como cadena vacía. El auto-escaping de HTML siempre está activo, en todos los modos.
