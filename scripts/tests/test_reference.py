@@ -1,4 +1,4 @@
-from docs_checks.reference import commands, config_paths, env_vars, undocumented
+from docs_checks.reference import commands, config_paths, env_vars, twig_helpers, undocumented, undocumented_twig, run
 
 
 def test_commands_are_read_from_console_classes(docs_tree):
@@ -43,3 +43,69 @@ def test_env_vars_from_engine_and_sample(docs_tree):
 def test_undocumented_items_are_reported(docs_tree):
     root = docs_tree({"cli.md": "Run `mage-obsidian:frontend:config` to generate."})
     assert undocumented(["mage-obsidian:frontend:config", "mage-obsidian:cms:jit"], root / "cli.md") == ["mage-obsidian:cms:jit"]
+
+
+TWIG_EXTENSION = """<?php
+class MageObsidianExtension extends AbstractExtension
+{
+    public function getFunctions(): array
+    {
+        return [
+            new TwigFunction(
+                'script',
+                fn(string $path): string => $this->scriptTag->module($path),
+                ['is_safe' => ['html']]
+            ),
+            new TwigFunction('__', static fn(string $text): string => $text),
+        ];
+    }
+
+    public function getFilters(): array
+    {
+        return [
+            new TwigFilter('island_list', fn($value): string => $value, $markup),
+        ];
+    }
+}
+"""
+
+
+def test_twig_helpers_are_read_from_extension_classes(docs_tree):
+    root = docs_tree({
+        "pkg/src/Model/Template/Extension/MageObsidianExtension.php": TWIG_EXTENSION,
+        "pkg/src/Model/Template/EnvironmentFactory.php": "<?php new TwigFilter('escape', [A::class, 'escape']);",
+        "pkg/src/Test/Unit/Model/Template/Extension/FakeExtension.php": "<?php new TwigFunction('only_in_tests', fn() => 1);",
+    })
+    assert twig_helpers([root / "pkg"]) == ["__", "island_list", "script"]
+
+
+def test_twig_helpers_span_multiple_lines(docs_tree):
+    root = docs_tree({"pkg/src/Model/Template/Extension/PriceExtension.php": "<?php\nnew TwigFilter(\n    'price',\n    fn() => 1\n);"})
+    assert twig_helpers([root / "pkg"]) == ["price"]
+
+
+def test_undocumented_twig_matches_names_inside_code_spans(docs_tree):
+    root = docs_tree({"twig.md": "| `script(path)` | tag |\n| `value\\|number` | filter |\n| `__(text, ...args)` | i18n |\nPlain prose about island_list."})
+    assert undocumented_twig(["__", "island_list", "number", "script"], root / "twig.md") == ["island_list"]
+
+
+def test_undocumented_twig_does_not_match_longer_names(docs_tree):
+    root = docs_tree({"twig.md": "`inline_style(css)` and `adopt_fragment_styles()`"})
+    assert undocumented_twig(["style", "styles"], root / "twig.md") == ["style", "styles"]
+
+
+def test_run_reports_twig_helpers_missing_from_both_languages(docs_tree):
+    root = docs_tree({
+        "framework/packages/twig/src/Model/Template/Extension/MageObsidianExtension.php": TWIG_EXTENSION,
+        "storefront/packages/none/.keep": "",
+        "framework/packages/js-package-utils/src/.keep": "",
+        "framework/packages/component-modern-frontend/vite/.env.sample": "",
+        "docs/reference/cli.md": "",
+        "docs/reference/cli.es.md": "",
+        "docs/reference/config-paths.md": "",
+        "docs/reference/env.md": "",
+        "docs/reference/twig.md": "`script(path)` `__(text)` `island_list`",
+        "docs/reference/twig.es.md": "`script(path)`",
+    })
+    findings = run([str(root / "framework"), str(root / "storefront"), str(root / "docs")])
+    assert findings == ["twig.es.md: __", "twig.es.md: island_list"]

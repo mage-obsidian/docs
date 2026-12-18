@@ -27,7 +27,7 @@ The rendering block is read from the Twig context automatically, so nested and r
 | `json_ld(type, data = {})` | `renderJsonLd()` | A [schema.org JSON-LD](../guides/features/structured-data.md) `<script>` for a custom type (safe HTML). |
 | `image(src, options = {})` | `Image::render()` | A CWV-friendly [`<img>`/`<picture>`](../guides/features/images.md) (safe HTML). |
 | `script(path)` | `ScriptTag::module()` | A CSP-authorized `<script type="module" fetchpriority="low">` tag (with SRI attributes on payment pages) for a Vite-built asset (safe HTML). |
-| `style_rules(rules, attributes = {})` | `StyleTag::rules()` | A CSP-authorized inline `<style>` built from a `selector => declarations` map (safe HTML). |
+| `style_rules(rules, attributes = {})` | `StyleTag::rules()` | A CSP-authorized inline `<style>` built from a `selector => declarations` map (safe HTML). It builds the CSS and hands it to the same path as `inline_style`, so inside an ESI-rendered block it emits the `data-mage-obsidian-style` carrier too. |
 | `inline_style(css, attributes = {})` | `StyleTag::inline()` | A CSP-authorized inline `<style>` tag for raw CSS (safe HTML). Inside an ESI-rendered block (such as `primary-nav.twig`), emits a `data-mage-obsidian-style` attribute instead of `<style>` so the parent response's CSP header stays valid and the client fragment style adopter applies the rules via `CSSStyleSheet`. |
 | `adopt_fragment_styles()` | `StyleTag::adoptPending()` | A CSP-authorized inline `<script>` (safe HTML) that adopts the pending `template[data-mage-obsidian-style]` elements of ESI blocks into `document.adoptedStyleSheets` synchronously, before the first paint, and then removes them. Place it right after an ESI block such as `primary_nav` in `header.twig`, so that block's container queries apply on the first frame. Where `adoptedStyleSheets` is missing, it does nothing and the templates stay for the client adopter. |
 | `inline_view_file(file_id)` | `ViewFileInliner::inline()` | Contents of a static view file resolved through theme fallback, with any leading SPDX header stripped (safe HTML). |
@@ -230,7 +230,7 @@ Each copy resolves its own level, so a three-theme chain works: the child extend
 ```
 
 !!! warning "`only` drops `block` too"
-    `render_vue`, `hero_icon`, `image` and `json_ld` all read the rendering block from the context. A partial included with `only` does not inherit it, so pass it through — `with { block: block, … } only` — or the helper raises an error saying exactly this.
+    `render_vue`, `child_html`, `hero_icon`, `json_ld`, `vite_url`, `component_path` and `view_file_url` all read the rendering block from the context. A partial included with `only` does not inherit it, so pass it through — `with { block: block, … } only` — or the helper raises an error saying exactly this. `image`, `script`, `inline_view_file` and `__` do not read the block and work inside any partial.
 
 **`{% embed %}` — the Twig equivalent of slots.** Include a shell and fill its blocks at the call site. Ideal for cards/sections whose chrome is shared but whose contents vary:
 

@@ -5,6 +5,8 @@ from pathlib import Path
 COMMAND = re.compile(r"""(?:setName\(\s*|name:\s*|\$defaultName\s*=\s*)['"](mage-obsidian:[a-z0-9:-]+)['"]""")
 ENV = re.compile(r"process\.env\.([A-Z][A-Z0-9_]+)")
 IGNORED_ENV = {"NODE_ENV", "PATH", "HOME", "CI"}
+TWIG_HELPER = re.compile(r"""new\s+Twig(?:Function|Filter)\(\s*['"]([A-Za-z0-9_]+)['"]""")
+CODE_SPAN = re.compile(r"`([^`\n]+)`")
 
 
 def commands(packages_dirs):
@@ -43,6 +45,24 @@ def env_vars(engine_src, env_sample):
     return sorted(found - IGNORED_ENV)
 
 
+def twig_helpers(packages_dirs):
+    found = set()
+    for package in packages_dirs:
+        for php in Path(package).rglob("Template/Extension/*.php"):
+            if "Test" in php.parts:
+                continue
+            found.update(TWIG_HELPER.findall(php.read_text(encoding="utf-8", errors="ignore")))
+    return sorted(found)
+
+
+def undocumented_twig(names, page):
+    spans = CODE_SPAN.findall(Path(page).read_text(encoding="utf-8"))
+    return [
+        name for name in names
+        if not any(re.search(rf"(?<![A-Za-z0-9_]){re.escape(name)}(?![A-Za-z0-9_])", span) for span in spans)
+    ]
+
+
 def undocumented(items, page):
     text = Path(page).read_text(encoding="utf-8")
     return [item for item in items if f"`{item}`" not in text]
@@ -57,4 +77,7 @@ def run(args):
     findings = [f"cli.md: {c}" for c in undocumented(commands(packages), reference / "cli.md")]
     findings += [f"config-paths.md: {p}" for p in undocumented(config_paths(packages), reference / "config-paths.md")]
     findings += [f"env.md: {v}" for v in undocumented(env_vars(engine, sample), reference / "env.md")]
+    twig = twig_helpers(packages)
+    for page in ("twig.md", "twig.es.md"):
+        findings += [f"{page}: {name}" for name in undocumented_twig(twig, reference / page)]
     return findings

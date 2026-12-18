@@ -27,7 +27,7 @@ El bloque que renderiza se lee automáticamente del contexto de Twig, así que l
 | `json_ld(type, data = {})` | `renderJsonLd()` | Un `<script>` [JSON-LD de schema.org](../guides/features/structured-data.md) para un tipo personalizado (HTML seguro). |
 | `image(src, options = {})` | `Image::render()` | Un [`<img>`/`<picture>`](../guides/features/images.md) amigable con CWV (HTML seguro). |
 | `script(path)` | `ScriptTag::module()` | Una etiqueta `<script type="module" fetchpriority="low">` autorizada por CSP (con atributos SRI en páginas de pago) para un asset compilado con Vite (HTML seguro). |
-| `style_rules(rules, attributes = {})` | `StyleTag::rules()` | Un `<style>` en línea autorizado por CSP construido a partir de un mapa `selector => declaraciones` (HTML seguro). |
+| `style_rules(rules, attributes = {})` | `StyleTag::rules()` | Un `<style>` en línea autorizado por CSP construido a partir de un mapa `selector => declaraciones` (HTML seguro). Construye el CSS y lo entrega al mismo camino que `inline_style`, así que dentro de un bloque renderizado por ESI también emite el portador `data-mage-obsidian-style`. |
 | `inline_style(css, attributes = {})` | `StyleTag::inline()` | Una etiqueta `<style>` en línea autorizada por CSP para CSS sin procesar (HTML seguro). Dentro de un bloque renderizado por ESI (como `primary-nav.twig`), emite un atributo `data-mage-obsidian-style` en vez de `<style>` para que la cabecera CSP de la respuesta padre siga siendo válida y el adoptador de estilos de fragmentos aplique las reglas en el cliente mediante `CSSStyleSheet`. |
 | `adopt_fragment_styles()` | `StyleTag::adoptPending()` | Una etiqueta `<script>` en línea autorizada por CSP (HTML seguro) que adopta de forma síncrona, antes del primer pintado, los elementos `template[data-mage-obsidian-style]` pendientes de los bloques ESI en `document.adoptedStyleSheets`, y después los elimina. Colócala justo después de un bloque ESI como `primary_nav` en `header.twig`, para que las consultas de contenedor de ese bloque se apliquen en el primer frame. Si falta `adoptedStyleSheets`, no hace nada y las plantillas se quedan para el adoptador del cliente. |
 | `inline_view_file(file_id)` | `ViewFileInliner::inline()` | Contenido de un archivo de vista estático resuelto por el fallback de temas, sin la cabecera de licencia SPDX inicial (HTML seguro). |
@@ -230,7 +230,7 @@ Cada copia resuelve su propio nivel, así que una cadena de tres temas funciona:
 ```
 
 !!! warning "`only` también descarta `block`"
-    `render_vue`, `hero_icon`, `image` y `json_ld` leen el bloque que renderiza desde el contexto. Una parcial incluida con `only` no lo hereda, así que pásalo — `with { block: block, … } only` — o el helper lanza un error diciendo exactamente esto.
+    `render_vue`, `child_html`, `hero_icon`, `json_ld`, `vite_url`, `component_path` y `view_file_url` leen el bloque que renderiza desde el contexto. Una parcial incluida con `only` no lo hereda, así que pásalo — `with { block: block, … } only` — o el helper lanza un error diciendo exactamente esto. `image`, `script`, `inline_view_file` y `__` no leen el bloque y funcionan dentro de cualquier parcial.
 
 **`{% embed %}` — el equivalente de slots en Twig.** Incluye una carcasa y rellena sus bloques en el sitio de llamada. Ideal para cards/secciones cuyo armazón es compartido pero el contenido varía:
 
