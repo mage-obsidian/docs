@@ -1,0 +1,3900 @@
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Upgrade notes for each minor release of MageObsidian 4.x, with every manual step and deprecation.">
+      
+      
+      
+        <link rel="canonical" href="https://mage-obsidian.jeanmarcos.dev/upgrade/">
+      
+      
+        <link rel="prev" href="../getting-started/deploy/">
+      
+      
+        <link rel="next" href="4-5-to-4-6/">
+      
+      
+        
+          <link rel="alternate" href="./" hreflang="en">
+        
+          <link rel="alternate" href="../es/upgrade/" hreflang="es">
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Upgrade notes - MageObsidian</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+<link rel="preload" href="../assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/Inter-Bold.woff2" as="font" type="font/woff2" crossorigin>
+
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Upgrade notes - MageObsidian" />
+<meta property="og:description" content="Upgrade notes for each minor release of MageObsidian 4.x, with every manual step and deprecation." />
+<meta property="og:image" content="https://mage-obsidian.jeanmarcos.dev/assets/images/social/upgrade/index.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://mage-obsidian.jeanmarcos.dev/upgrade/" />
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:title" content="Upgrade notes - MageObsidian" />
+<meta property="twitter:description" content="Upgrade notes for each minor release of MageObsidian 4.x, with every manual step and deprecation." />
+<meta property="twitter:image" content="https://mage-obsidian.jeanmarcos.dev/assets/images/social/upgrade/index.png" />
+</head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#upgrade-notes" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+              <button class="md-banner__button md-icon" aria-label="Don't show this again">
+                
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+              </button>
+            
+            
+
+<a href="../why/whats-new-4/" class="mo-announce"><span class="mo-announce__full"><strong>MageObsidian 4.0 is stable.</strong> What changed and how to upgrade →</span><span class="mo-announce__short" aria-hidden="true"><strong>4.0 is stable</strong> · What's new →</span></a>
+
+
+          </div>
+          
+            <script>var el=document.querySelector("[data-md-component=announce]");if(el){var content=el.querySelector(".md-typeset");__md_hash(content.innerHTML)===__md_get("__announce")&&(el.hidden=!0)}</script>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MageObsidian" class="md-header__button md-logo" aria-label="MageObsidian" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MageObsidian
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Upgrade notes
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 2c-1.79 1.15-3 3.18-3 5.5s1.21 4.35 3.03 5.5C4.46 13 2 10.54 2 7.5A5.5 5.5 0 0 1 7.5 2m11.57 1.5 1.43 1.43L4.93 20.5 3.5 19.07zm-6.18 2.43L11.41 5 9.97 6l.42-1.7L9 3.24l1.75-.12.58-1.65L12 3.1l1.73.03-1.35 1.13zm-3.3 3.61-1.16-.73-1.12.78.34-1.32-1.09-.83 1.36-.09.45-1.29.51 1.27 1.36.03-1.05.87zM19 13.5a5.5 5.5 0 0 1-5.5 5.5c-1.22 0-2.35-.4-3.26-1.07l7.69-7.69c.67.91 1.07 2.04 1.07 3.26m-4.4 6.58 2.77-1.15-.24 3.35zm4.33-2.7 1.15-2.77 2.2 2.54zm1.15-4.96-1.14-2.78 3.34.24zM9.63 18.93l2.77 1.15-2.53 2.19z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+<div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" lang="en" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../es/upgrade/" lang="es" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mage-obsidian/framework" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mage-obsidian/framework
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../why/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Why
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../getting-started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Upgrade
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../guides/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../project/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MageObsidian" class="md-nav__button md-logo" aria-label="MageObsidian" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    MageObsidian
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mage-obsidian/framework" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mage-obsidian/framework
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../why/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Why
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../why/comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vs Hyvä and Luma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../why/whats-new-4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What's new in 4.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../why/showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/adobe-commerce/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install on Adobe Commerce
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/first-theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your first child theme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/scaffolding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaffolding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy to production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Upgrade
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="4-5-to-4-6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 4.5 to 4.6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="4-4-to-4-5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 4.4 to 4.5
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="3-to-4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From 3.x to 4.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guides/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guides/themes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Themes
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Themes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/themes/obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The OBSIDIAN theme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/themes/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build a theme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/themes/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/themes/css/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CSS & Tailwind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/themes/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scripts and components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/themes/navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Navigation continuity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/themes/emails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transactional emails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guides/modules/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Make a module compatible
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/porting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Port an existing extension
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/optional-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional Magento modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/extension-points/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extension points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/javascript/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JavaScript & imports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/interceptors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JS interceptors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/phtml/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Templates (.phtml)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/payments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Payment methods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/totals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Totals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stock messages and MSI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/in-store-pickup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    In-store pickup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/modules/cloudflare-turnstile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Turnstile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guides/vue/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue & interactivity
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Vue & interactivity
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/vue/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/vue/islands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Islands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/vue/state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shared state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/vue/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storefront events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/vue/optimistic-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimistic UI & motion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/vue/i18n/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Internationalization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/vue/safe-html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Safe HTML
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/vue/passing-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Passing data to islands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/twig/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Twig engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guides/features/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_6" id="__nav_5_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/features/seo-head/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SEO & head
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/features/structured-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structured data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/features/images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Images
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/features/analytics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analytics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/features/cms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CMS content
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/features/performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance & critical CSS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/features/content-security-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Content Security Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/features/vite-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vite build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/features/hmr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HMR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/config-paths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/env/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/build-config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility XML & contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/twig/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Twig helpers & filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../project/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../project/versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning & support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../project/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../project/maintainers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Maintainer guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../project/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../project/known-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Known scope
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../project/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../project/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../project/sponsor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Support the project
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#4-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#46" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publish-and-install-order-getfsdenylist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publish and install order (getFsDenyList)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-setupdicompile-for-updated-constructors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run setup:di:compile for updated constructors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#allow-twigtwig-3311" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Allow twig/twig ^3.31.1
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#new-acl-resource-for-hmr-mageobsidian_modernfrontendhmr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New ACL resource for HMR (MageObsidian_ModernFrontend::hmr)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#private-sections-expire-with-the-session-cookie" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Private sections expire with the session cookie
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#store-scoped-payment-providers-under-cacheable_shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Store-scoped payment providers under cacheable_shell
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#order-cancellation-uses-mageobsidian-salesordercancel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Order cancellation uses mageobsidian-sales/order/cancel
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#theme-branding-moves-to-etcviewxml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Theme branding moves to etc/view.xml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vite-dev-server-no-longer-serves-the-magento-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vite dev server no longer serves the Magento root
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#package-requirements-theme-default-430-and-module-sales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Package requirements (theme-default 4.3.0 and module-sales)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-tooling-node-22180-and-tsconfigtypecheckjson-location" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build tooling: Node &gt;=22.18.0 and tsconfig.typecheck.json location
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v-html-safe-strips-rich-html-from-agreements-toasts-and-prices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v-html-safe strips rich HTML from agreements, toasts and prices
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#theme-base-changes-removed-templateslayouts-rgb-color-tokens-and-vueruntimeonly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        theme-base changes: removed templates/layouts, rgb() color tokens and vue.runtimeOnly
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#js-interceptors-now-run-and-fail-the-build-on-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JS interceptors now run and fail the build on errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#twig-loader-restrictions-and-production-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Twig loader restrictions and production cache
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stricter-validation-in-hero_icon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stricter validation in hero_icon
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storefront-endpoints-and-showcase-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storefront endpoints and Showcase changes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#40" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="./" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Upgrade
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+
+
+<details class="mo-toc-mobile">
+  <summary>On this page</summary>
+  <ul>
+    
+    <li><a href="#upgrade-notes">Upgrade notes</a>
+      <ul><li><a href="#4-7">4.7</a></li><li><a href="#46">4.6</a></li><li><a href="#45">4.5</a></li><li><a href="#44">4.4</a></li><li><a href="#40">4.0</a></li></ul>
+    </li>
+    
+  </ul>
+</details>
+
+
+                  
+
+
+
+<h1 id="upgrade-notes">Upgrade notes<a class="headerlink" href="#upgrade-notes" title="Permanent link">&para;</a></h1>
+<p>One section per minor release of 4.x with any manual step and every deprecation.</p>
+<h2 id="4-7">4.7<a class="headerlink" href="#4-7" title="Permanent link">&para;</a></h2>
+<p>Framework, storefront and <code>theme-default</code> 4.7.0. See the <a href="../project/changelog/#4-7-0">changelog</a> for the full list of changes. Manual steps and breaking fixes:</p>
+<ul>
+<li><strong>HMR <code>env.php</code> pin in <code>default</code> mode.</strong> Outside <code>developer</code> mode, <code>mage_obsidian/hmr/enabled</code> now takes effect only when <code>system/default/mage_obsidian/hmr/enabled</code> is pinned in <code>app/etc/env.php</code> or <code>app/etc/config.php</code> (<code>production</code> never runs HMR). On <code>default</code>-mode development installs, run <code>bin/magento mage-obsidian:frontend:hmr --enable</code> once (or <code>mage-obsidian:frontend:dev --up</code>) to write the pin into <code>app/etc/env.php</code>. See <a href="../guides/features/hmr/">HMR</a>.</li>
+<li><strong>Run <code>setup:di:compile</code> for updated constructors.</strong> <code>MageObsidian\ModernFrontend\Model\Config\ConfigProvider</code>, <code>MageObsidian\ModernFrontend\Service\Dev\DevWorkflow</code>, <code>MageObsidian\ModernFrontendCli\Console\Command\FrontendHmrCommand</code> and <code>MageObsidian\Wishlist\Plugin\CustomerData\WishlistSection</code> have new constructor parameters. Run <code>bin/magento setup:di:compile</code> (or remove <code>generated/code</code> in <code>developer</code> mode) after updating.</li>
+<li><strong>Interceptor targets validated strictly.</strong> Any JS interceptor whose <code>target</code> is not a <code>Vendor_Module::path</code> <code>.js</code> or <code>.ts</code> module identifier (including <code>@/…</code> aliases, relative paths, bare specifiers and <code>.vue</code> files) now fails the Vite build instead of being skipped with a warning. Review custom <code>module.config.ts</code> declarations against <a href="../guides/modules/interceptors/">JS interceptors</a>.</li>
+<li><strong><code>ADDRESS_FIELD_LABELS</code> replaced by <code>addressFieldDefaults()</code>.</strong> <code>MageObsidian_Storefront::js/address</code> replaces the exported <code>ADDRESS_FIELD_LABELS</code> constant with <code>addressFieldDefaults()</code> so default labels are translated lazily through <code>i18n.$t()</code>. Update custom imports to call <code>addressFieldDefaults()</code>.</li>
+<li><strong><code>theme-default</code> brand comes from store configuration.</strong> <code>theme-default</code> now ships empty <code>branding/*</code> variables in <code>etc/view.xml</code> instead of demo copy. Set <code>general/store_information/name</code> (<strong>Stores → Configuration → General → General → Store Information → Store Name</strong>) and <code>design/footer/copyright</code> (<strong>Content → Design → Configuration → Footer → Copyright</strong>), or define <code>branding/*</code> in your child theme's <code>etc/view.xml</code>.</li>
+<li><strong>Compiled Twig prune grace and i18n gate.</strong> Compiled Twig generation directories are kept for <code>3600</code> s (1 hour) before cron pruning, and the storefront CI i18n gate now rejects missing <code>en_US.csv</code>/<code>es_ES.csv</code> entries and literal English fallbacks in components.</li>
+<li><strong>Optional Cloudflare Turnstile module.</strong> Install <code>mage-obsidian/module-cloudflare-turnstile</code> when you want Cloudflare Turnstile as a captcha type in Magento's ReCaptcha framework; see <a href="../guides/modules/cloudflare-turnstile/">Cloudflare Turnstile</a>.</li>
+</ul>
+<h2 id="46">4.6<a class="headerlink" href="#46" title="Permanent link">&para;</a></h2>
+<p>Framework, storefront and <code>theme-default</code> 4.6.0. The full procedure is <a href="4-5-to-4-6/">From 4.5 to 4.6</a>. The manual steps in short:</p>
+<ul>
+<li><strong>Header mode.</strong> <code>mage_obsidian/storefront/header_mode</code> is <code>native</code> by default. A store with earlier MageObsidian data is kept on <code>islands</code> (the 4.5 header) by <code>setup:upgrade</code>; check it with <code>config:show</code> and <code>mage-obsidian:frontend:doctor</code>. A store with no earlier rows starts on <code>native</code>. Go back with <code>config:set mage_obsidian/storefront/header_mode islands</code>. See <a href="4-5-to-4-6/#header">The header</a>.</li>
+<li><strong>Theme overrides.</strong> A theme override of a header Vue component has no effect on <code>native</code>; the guide lists them with their Twig equivalents.</li>
+<li><strong>Browsers.</strong> The native header needs the Popover API, from Safari 17, Chrome and Edge 114 and Firefox 125. See <a href="../getting-started/requirements/#browsers">Browsers</a>.</li>
+<li><strong>Update together.</strong> Update the framework, the storefront and <code>theme-default</code> in the same <code>composer update 'mage-obsidian/*'</code>.</li>
+<li><strong>Speculation.</strong> <code>listing_eager_cards</code> defaults to <code>2</code>; set <code>0</code> to keep the 4.5 behavior. See <a href="../guides/features/performance/#speculation-surface">Speculation by surface</a>.</li>
+<li><strong>Types.</strong> <code>renderVueComponent()</code> and <code>render_vue</code> take <code>bool|string</code>; widen the signature of any plugin on them. A consumer that switches over all analytics events needs a case for <code>analytics:web_vitals</code>.</li>
+</ul>
+<h2 id="45">4.5<a class="headerlink" href="#45" title="Permanent link">&para;</a></h2>
+<p>Framework, storefront and <code>theme-default</code> 4.5.0. The full procedure is <a href="4-4-to-4-5/">From 4.4 to 4.5</a>. The manual steps and deprecations in short:</p>
+<ul>
+<li><strong>Rebuild.</strong> Run <code>setup:upgrade</code>, <code>setup:di:compile</code> and a theme build, then flush the cache so cached HTML starts emitting <code>SiteConfig</code> v2.</li>
+<li><strong>Update together.</strong> Update the framework and the storefront in the same <code>composer update 'mage-obsidian/*'</code>: storefront 4.5.0 needs the 4.5 engine to build.</li>
+<li><strong>Payment methods.</strong> <code>withdraw_incompletable_methods</code> is <code>1</code> on every store, including one upgraded from 4.4, so a method the storefront cannot complete disappears from the checkout. To keep the old behaviour, set <code>0</code> before <code>setup:upgrade</code>. See <a href="../guides/modules/payments/#withdraw-incompletable">Payment methods</a>.</li>
+<li><strong>Gateways that redirect.</strong> A gateway with a hosted payment page must have its host in the <code>allowedHosts</code> argument of <code>RedirectPolicy</code>, which is empty by default; otherwise the shopper lands on the success page with an unpaid order. See <a href="../guides/modules/payments/#handover">Handover and redirects</a>.</li>
+<li><strong>Login as Customer.</strong> The opt-in saves the values Magento persists from now on. There is no automatic backfill; customers see a reconfirmation notice.</li>
+<li><strong>Deprecation, removed in 5.0.0.</strong> The built-in GA4 and Google Ads code of <code>module-storefront</code>; install <code>mage-obsidian/module-google-analytics</code> to replace it. The package is not on Packagist yet, so add its repository first. See <a href="../guides/features/analytics/#google-analytics">Analytics</a>.</li>
+<li><strong>Optional Magento modules.</strong> Layouts no longer name <code>Magento_Msrp</code>, <code>Magento_GoogleAdwords</code>, <code>Magento_LoginAsCustomer*</code>, <code>Magento_OrderCancellationUi</code> or <code>Magento_ReCaptcha*</code> classes; require explicitly what your store relied on. See <a href="../guides/modules/optional-modules/">Optional Magento modules</a>.</li>
+</ul>
+<h2 id="44">4.4<a class="headerlink" href="#44" title="Permanent link">&para;</a></h2>
+<p>Framework 4.4.2, storefront 4.4.0 and <code>theme-default</code> 4.3.0.</p>
+<h3 id="publish-and-install-order-getfsdenylist">Publish and install order (<code>getFsDenyList</code>)<a class="headerlink" href="#publish-and-install-order-getfsdenylist" title="Permanent link">&para;</a></h3>
+<p>The Vite harness imports <code>getFsDenyList</code> from <code>mage-obsidian/vite/sharedPlugins.ts</code>, which ships in engine <code>mage-obsidian</code> 4.4.0. Install framework 4.4.2: from 4.4.1 on the harness requires the matching engine, and 4.4.2 also builds several themes in parallel without tripping Vite 8.4's build lock; the 4.4.0 harness still locks engine 4.3.0, and theme builds with it fail to resolve <code>getFsDenyList</code>.</p>
+<p>When upgrading a store, update Composer packages and then refresh the Vite harness dependencies before building themes:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1">composer<span class="w"> </span>update<span class="w"> </span><span class="s1">'mage-obsidian/*'</span><span class="w"> </span>twig/twig
+</span><span id="__span-0-2">pnpm<span class="w"> </span>--prefix<span class="w"> </span>vite<span class="w"> </span>install
+</span></code></pre></div>
+<p>The 4.4.2 harness installs engine 4.4.2, published on 2026-12-12 at 16:43 UTC. If you install before 2026-12-13 at 16:43 UTC, exempt that version explicitly for pnpm:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><span class="nv">pnpm_config_minimum_release_age_exclude</span><span class="o">=</span><span class="s1">'["mage-obsidian@4.4.2"]'</span><span class="w"> </span>pnpm<span class="w"> </span>--prefix<span class="w"> </span>vite<span class="w"> </span>install
+</span></code></pre></div>
+<h3 id="run-setupdicompile-for-updated-constructors">Run <code>setup:di:compile</code> for updated constructors<a class="headerlink" href="#run-setupdicompile-for-updated-constructors" title="Permanent link">&para;</a></h3>
+<p><code>MageObsidian\ModernFrontend\ViewModel\ViteResolver</code> now injects <code>Psr\Log\LoggerInterface</code> in its constructor. Run <code>bin/magento setup:di:compile</code> (or clear <code>generated/code</code> in developer mode) after updating so regenerated factories and interceptors match the new constructor signature.</p>
+<h3 id="allow-twigtwig-3311">Allow <code>twig/twig ^3.31.1</code><a class="headerlink" href="#allow-twigtwig-3311" title="Permanent link">&para;</a></h3>
+<p><code>mage-obsidian/module-modern-frontend-twig</code> 4.4.0 requires <code>twig/twig: ^3.31.1</code> for autoescape and sandbox security fixes. Include <code>twig/twig</code> in your <code>composer update</code> command so Composer can upgrade it alongside <code>mage-obsidian/*</code>.</p>
+<h3 id="new-acl-resource-for-hmr-mageobsidian_modernfrontendhmr">New ACL resource for HMR (<code>MageObsidian_ModernFrontend::hmr</code>)<a class="headerlink" href="#new-acl-resource-for-hmr-mageobsidian_modernfrontendhmr" title="Permanent link">&para;</a></h3>
+<p>The <strong>Enable HMR</strong> setting (<code>mage_obsidian/hmr/enabled</code>) moved to its own configuration section (<code>mage_obsidian_hmr</code>) protected by the <code>MageObsidian_ModernFrontend::hmr</code> ACL resource. Non-administrator roles that previously toggled HMR via <code>MageObsidian_ModernFrontend::config</code> must be granted <code>MageObsidian_ModernFrontend::hmr</code> explicitly under <strong>System → User Roles</strong>.</p>
+<p>HMR remains forced off whenever Magento runs in <code>production</code> mode, regardless of the stored flag; it continues to work in <code>developer</code> and <code>default</code> modes.</p>
+<h3 id="private-sections-expire-with-the-session-cookie">Private sections expire with the session cookie<a class="headerlink" href="#private-sections-expire-with-the-session-cookie" title="Permanent link">&para;</a></h3>
+<p>Cached private sections in <code>localStorage</code> now expire once <code>web/cookie/cookie_lifetime</code> elapses since the last section load, when <code>mage-cache-sessid</code> disappears or carries another session's token (sign-in, sign-out or a closed browser), or when <code>private_content_version</code> disappears.</p>
+<p>Snapshots stored before 4.4 carry no session marker, so each browser clears its cached private sections once on the first page load after upgrading and reloads them from the server automatically. No manual step is required.</p>
+<p>Modules that want specific sections kept only for the current browser tab (<code>sessionStorage</code> instead of <code>localStorage</code>) can add them to <code>MageObsidian\ModernFrontend\ViewModel\SectionDataConfig</code> via the <code>sessionSections</code> DI argument.</p>
+<h3 id="store-scoped-payment-providers-under-cacheable_shell">Store-scoped payment providers under <code>cacheable_shell</code><a class="headerlink" href="#store-scoped-payment-providers-under-cacheable_shell" title="Permanent link">&para;</a></h3>
+<p>When <code>mage_obsidian/checkout/cacheable_shell</code> is enabled, <code>MageObsidian\Checkout\Model\Payment\StoreScopedConfigProviders</code> now caches only providers explicitly listed in its <code>storeScoped</code> DI argument (by default <code>ccform</code>, <code>cc_card_config_provider</code>, <code>offline_payment_instructions_config_provider</code> and <code>offline_payment_checkmo_config_provider</code>).</p>
+<p>If your store uses a third-party payment module whose checkout configuration is store-scoped (containing no customer- or quote-specific data), register its provider name in <code>etc/frontend/di.xml</code> so it is included in the cached shell:</p>
+<div class="language-xml highlight"><pre><span></span><code><span id="__span-2-1"><span class="nt">&lt;type</span><span class="w"> </span><span class="na">name=</span><span class="s">"MageObsidian\Checkout\Model\Payment\StoreScopedConfigProviders"</span><span class="nt">&gt;</span>
+</span><span id="__span-2-2"><span class="w">    </span><span class="nt">&lt;arguments&gt;</span>
+</span><span id="__span-2-3"><span class="w">        </span><span class="nt">&lt;argument</span><span class="w"> </span><span class="na">name=</span><span class="s">"storeScoped"</span><span class="w"> </span><span class="na">xsi:type=</span><span class="s">"array"</span><span class="nt">&gt;</span>
+</span><span id="__span-2-4"><span class="w">            </span><span class="nt">&lt;item</span><span class="w"> </span><span class="na">name=</span><span class="s">"vendor_payment_config_provider"</span><span class="w"> </span><span class="na">xsi:type=</span><span class="s">"string"</span><span class="nt">&gt;</span>vendor_payment_config_provider<span class="nt">&lt;/item&gt;</span>
+</span><span id="__span-2-5"><span class="w">        </span><span class="nt">&lt;/argument&gt;</span>
+</span><span id="__span-2-6"><span class="w">    </span><span class="nt">&lt;/arguments&gt;</span>
+</span><span id="__span-2-7"><span class="nt">&lt;/type&gt;</span>
+</span></code></pre></div>
+<h3 id="order-cancellation-uses-mageobsidian-salesordercancel">Order cancellation uses <code>mageobsidian-sales/order/cancel</code><a class="headerlink" href="#order-cancellation-uses-mageobsidian-salesordercancel" title="Permanent link">&para;</a></h3>
+<p>Customer order cancellation now posts to the form-key protected action <code>mageobsidian-sales/order/cancel</code> (verifying that the signed-in customer owns the order). Custom themes that mount the <code>CancelOrder</code> island should pass <code>cancelUrl</code> (<code>block.getUrl('mageobsidian-sales/order/cancel')</code>) instead of <code>graphqlUrl</code>.</p>
+<p><strong>Deprecation:</strong> passing <code>graphqlUrl</code> to <code>CancelOrder</code> is deprecated. In 4.4 it still works by routing requests to <code>mageobsidian-sales/order/cancel</code> under the given base path, and will be removed in 5.0.</p>
+<p>In addition, under a MageObsidian theme, <code>/graphql</code> rejects <code>POST</code> requests whose <code>Content-Type</code> is neither <code>application/json</code> nor <code>application/graphql</code> as CSRF protection; cross-origin integrations calling <code>/graphql</code> must send <code>application/json</code>.</p>
+<h3 id="theme-branding-moves-to-etcviewxml">Theme branding moves to <code>etc/view.xml</code><a class="headerlink" href="#theme-branding-moves-to-etcviewxml" title="Permanent link">&para;</a></h3>
+<p>In <code>theme-default</code> 4.3.0, the demo wordmark, taglines, footer copy and copyright come from <code>Magento_Theme</code> <code>branding/*</code> variables in <code>etc/view.xml</code> (<code>branding/name</code>, <code>branding/header_tagline</code>, <code>branding/footer_tagline</code>, <code>branding/footer_note</code>, <code>branding/copyright</code>) instead of being hardcoded in header, footer, logo, checkout and mobile-menu templates.</p>
+<p>Child themes can now rebrand by overriding those variables in their own <code>etc/view.xml</code> instead of overriding the templates:</p>
+<div class="language-xml highlight"><pre><span></span><code><span id="__span-3-1"><span class="nt">&lt;vars</span><span class="w"> </span><span class="na">module=</span><span class="s">"Magento_Theme"</span><span class="nt">&gt;</span>
+</span><span id="__span-3-2"><span class="w">    </span><span class="nt">&lt;var</span><span class="w"> </span><span class="na">name=</span><span class="s">"branding"</span><span class="nt">&gt;</span>
+</span><span id="__span-3-3"><span class="w">        </span><span class="nt">&lt;var</span><span class="w"> </span><span class="na">name=</span><span class="s">"name"</span><span class="nt">&gt;</span>YOUR<span class="w"> </span>BRAND<span class="nt">&lt;/var&gt;</span>
+</span><span id="__span-3-4"><span class="w">        </span><span class="nt">&lt;var</span><span class="w"> </span><span class="na">name=</span><span class="s">"header_tagline"</span><span class="nt">&gt;</span>Your<span class="w"> </span>storefront<span class="w"> </span>tagline<span class="nt">&lt;/var&gt;</span>
+</span><span id="__span-3-5"><span class="w">        </span><span class="nt">&lt;var</span><span class="w"> </span><span class="na">name=</span><span class="s">"footer_tagline"</span><span class="nt">&gt;</span>Short<span class="w"> </span>store<span class="w"> </span>description.<span class="nt">&lt;/var&gt;</span>
+</span><span id="__span-3-6"><span class="w">        </span><span class="nt">&lt;var</span><span class="w"> </span><span class="na">name=</span><span class="s">"footer_note"</span><span class="nt">&gt;</span>Your<span class="w"> </span>footer<span class="w"> </span>note<span class="nt">&lt;/var&gt;</span>
+</span><span id="__span-3-7"><span class="w">        </span><span class="nt">&lt;var</span><span class="w"> </span><span class="na">name=</span><span class="s">"copyright"</span><span class="nt">&gt;</span>©<span class="w"> </span>Your<span class="w"> </span>Brand<span class="nt">&lt;/var&gt;</span>
+</span><span id="__span-3-8"><span class="w">    </span><span class="nt">&lt;/var&gt;</span>
+</span><span id="__span-3-9"><span class="nt">&lt;/vars&gt;</span>
+</span></code></pre></div>
+<h3 id="vite-dev-server-no-longer-serves-the-magento-root">Vite dev server no longer serves the Magento root<a class="headerlink" href="#vite-dev-server-no-longer-serves-the-magento-root" title="Permanent link">&para;</a></h3>
+<p><code>server.fs.allow</code> now filters out any path that exposes the Magento root directory, and <code>server.fs.deny</code> blocks sensitive paths (<code>app/etc/**</code>, <code>var/**</code>, <code>pub/media/**</code>, <code>auth.json</code>, <code>.env*</code>, <code>*.sql</code>, <code>*.gz</code>, <code>**/.git/**</code>, private key/certificate files, <code>.npmrc</code> and <code>.yarnrc.yml</code>). Any custom Vite setup or module that imported files directly from the Magento root during development must move those assets into a registered module or theme directory.</p>
+<h3 id="package-requirements-theme-default-430-and-module-sales">Package requirements (<code>theme-default</code> 4.3.0 and <code>module-sales</code>)<a class="headerlink" href="#package-requirements-theme-default-430-and-module-sales" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>theme-default</code> 4.3.0 requires storefront 4.4:</strong> <code>mage-obsidian/theme-default</code> 4.3.0 requires storefront <code>^4.4</code> (and storefront 4.4 requires framework <code>^4.4</code>). Upgrade the framework, storefront and <code>theme-default</code> together.</li>
+<li><strong><code>module-sales</code> requires <code>magento/module-order-cancellation</code>:</strong> <code>mage-obsidian/module-sales</code> 4.4.0 now requires <code>magento/module-order-cancellation</code> for the order cancellation action. Ensure that module is available in your Magento or Mage-OS installation before updating.</li>
+</ul>
+<h3 id="build-tooling-node-22180-and-tsconfigtypecheckjson-location">Build tooling: Node <code>&gt;=22.18.0</code> and <code>tsconfig.typecheck.json</code> location<a class="headerlink" href="#build-tooling-node-22180-and-tsconfigtypecheckjson-location" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Node <code>&gt;=22.18.0</code>:</strong> both the build engine (<code>mage-obsidian</code> on npm) and the Vite harness (<code>mage-obsidian/component-modern-frontend</code>) now require Node.js <code>&gt;=22.18.0</code>. Upgrade Node in local and CI build environments before running <code>pnpm install</code> or building themes.</li>
+<li><strong><code>tsconfig.typecheck.json</code> moved to <code>.precompiled/&lt;theme&gt;/</code>:</strong> the generated <code>tsconfig.typecheck.json</code> moved from the theme directory to <code>vite/.precompiled/&lt;theme&gt;/tsconfig.typecheck.json</code>. Update any IDE configuration, scripts or CI commands that pointed at the previous path inside the theme folder.</li>
+</ul>
+<h3 id="v-html-safe-strips-rich-html-from-agreements-toasts-and-prices"><code>v-html-safe</code> strips rich HTML from agreements, toasts and prices<a class="headerlink" href="#v-html-safe-strips-rich-html-from-agreements-toasts-and-prices" title="Permanent link">&para;</a></h3>
+<p>Checkout agreements, toast messages and formatted prices now render through <a href="../guides/vue/safe-html/"><code>v-html-safe</code></a>, which strips <code>img</code>, <code>style</code>, <code>id</code> and any CSS classes outside the allowed price classes. A store whose checkout agreements use rich HTML (images, inline styles, ids or custom classes) will see that markup stripped; update the agreement content to stay within the safe HTML allowlist.</p>
+<h3 id="theme-base-changes-removed-templateslayouts-rgb-color-tokens-and-vueruntimeonly"><code>theme-base</code> changes: removed templates/layouts, <code>rgb()</code> color tokens and <code>vue.runtimeOnly</code><a class="headerlink" href="#theme-base-changes-removed-templateslayouts-rgb-color-tokens-and-vueruntimeonly" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Removed blocks, layouts and templates:</strong> <code>theme-base</code> drops the <code>catalog.topnav</code> and <code>search.panel</code> blocks, the <code>Magento_Directory</code> and <code>Magento_Store</code> layouts (as well as <code>Magento_Catalog/layout/default.xml</code>), and the templates <code>topmenu.phtml</code>, <code>currency.phtml</code>, <code>form.mini.phtml</code> and <code>search_panel.phtml</code>. Child themes inheriting directly from <code>theme-base</code> that relied on those blocks, layouts or templates must provide their own.</li>
+<li><strong><code>--color-*</code> tokens switch to <code>rgb(…)</code>:</strong> <code>theme-base</code>'s <code>--color-*</code> CSS custom properties changed from bare RGB channels to complete <code>rgb(…)</code> values. Any custom CSS wrapping them as <code>rgb(var(--color-x))</code> stops working; reference <code>var(--color-x)</code> directly (or use <code>color-mix()</code> / Tailwind opacity utilities for alpha).</li>
+<li><strong><code>vue.runtimeOnly</code> enabled:</strong> <code>theme-base</code> now sets <code>vue.runtimeOnly: true</code> in <code>web/theme.config.js</code> (matching <code>theme-default</code> for strict CSP without <code>'unsafe-eval'</code>). String <code>template</code> options and in-DOM Vue templates stop rendering in child themes; compile them as <code>.vue</code> components or render functions.</li>
+</ul>
+<h3 id="js-interceptors-now-run-and-fail-the-build-on-errors">JS interceptors now run and fail the build on errors<a class="headerlink" href="#js-interceptors-now-run-and-fail-the-build-on-errors" title="Permanent link">&para;</a></h3>
+<p>JS interceptors are now executed during the build (fixing a bug that silently skipped them), and any interceptor error — such as targeting a <code>.vue</code> file, a missing target export or non-static exports — now fails the Vite build instead of being silently ignored. Review existing interceptors against <a href="../guides/modules/interceptors/">JS interceptors</a>.</p>
+<h3 id="twig-loader-restrictions-and-production-cache">Twig loader restrictions and production cache<a class="headerlink" href="#twig-loader-restrictions-and-production-cache" title="Permanent link">&para;</a></h3>
+<p>The Twig template loader now rejects absolute paths outside registered module and theme directories as well as template names containing <code>..</code> segments. In addition, Twig <code>auto_reload</code> is disabled in <code>production</code> mode, so an edited template is not recompiled until you clean the <code>twig_templates</code> cache (<code>bin/magento cache:clean twig_templates</code>).</p>
+<h3 id="stricter-validation-in-hero_icon">Stricter validation in <code>hero_icon</code><a class="headerlink" href="#stricter-validation-in-hero_icon" title="Permanent link">&para;</a></h3>
+<p><code>hero_icon</code> (and <code>ViteResolver::getHeroIcon</code>) now returns an empty string and logs a warning for icon names with uppercase letters or underscores (only lowercase kebab-case with optional <code>.svg</code> is accepted) and for nonexistent set/size combinations (<code>solid</code>/<code>outline</code> matched against the sizes <code>16</code>/<code>20</code>/<code>24</code> shipped on disk).</p>
+<h3 id="storefront-endpoints-and-showcase-changes">Storefront endpoints and <code>Showcase</code> changes<a class="headerlink" href="#storefront-endpoints-and-showcase-changes" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>Recent/Cards</code>:</strong> the recently-viewed product cards endpoint (<code>Recent/Cards</code>) now returns HTTP <code>400</code> for malformed requests (invalid IDs or more than 20 IDs) and HTTP <code>404</code> on store views that do not use a MageObsidian theme.</li>
+<li><strong><code>Showcase</code>:</strong> <code>mage-obsidian/module-showcase</code> no longer exposes <code>cacheable_checkout</code> as a visitor override (cache and privacy settings are excluded from visitor overrides).</li>
+</ul>
+<h2 id="40">4.0<a class="headerlink" href="#40" title="Permanent link">&para;</a></h2>
+<p>No manual steps beyond <a href="3-to-4/">upgrading from 3.x</a>. No deprecations.</p>
+<p>See the <a href="../project/versioning/#deprecation-policy">deprecation policy</a>.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../getting-started/deploy/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Deploy to production">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Deploy to production
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="4-5-to-4-6/" class="md-footer__link md-footer__link--next" aria-label="Next: From 4.5 to 4.6">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                From 4.5 to 4.6
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Jeanmarcos Juarez | MageObsidian
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/mage-obsidian" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://discord.gg/bfeVCZt4Us" target="_blank" rel="noopener" title="Discord" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M492.5 69.8c-.2-.3-.4-.6-.8-.7-38.1-17.5-78.4-30-119.7-37.1-.4-.1-.8 0-1.1.1s-.6.4-.8.8c-5.5 9.9-10.5 20.2-14.9 30.6-44.6-6.8-89.9-6.8-134.4 0-4.5-10.5-9.5-20.7-15.1-30.6-.2-.3-.5-.6-.8-.8s-.7-.2-1.1-.2C162.5 39 122.2 51.5 84.1 69c-.3.1-.6.4-.8.7C7.1 183.5-13.8 294.6-3.6 404.2c0 .3.1.5.2.8s.3.4.5.6c44.4 32.9 94 58 146.8 74.2.4.1.8.1 1.1 0s.7-.4.9-.7c11.3-15.4 21.4-31.8 30-48.8.1-.2.2-.5.2-.8s0-.5-.1-.8-.2-.5-.4-.6-.4-.3-.7-.4c-15.8-6.1-31.2-13.4-45.9-21.9-.3-.2-.5-.4-.7-.6s-.3-.6-.3-.9 0-.6.2-.9.3-.5.6-.7c3.1-2.3 6.2-4.7 9.1-7.1.3-.2.6-.4.9-.4s.7 0 1 .1c96.2 43.9 200.4 43.9 295.5 0 .3-.1.7-.2 1-.2s.7.2.9.4c2.9 2.4 6 4.9 9.1 7.2.2.2.4.4.6.7s.2.6.2.9-.1.6-.3.9-.4.5-.6.6c-14.7 8.6-30 15.9-45.9 21.8-.2.1-.5.2-.7.4s-.3.4-.4.7-.1.5-.1.8.1.5.2.8c8.8 17 18.8 33.3 30 48.8.2.3.6.6.9.7s.8.1 1.1 0c52.9-16.2 102.6-41.3 147.1-74.2.2-.2.4-.4.5-.6s.2-.5.2-.8c12.3-126.8-20.5-236.9-86.9-334.5zm-302 267.7c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.4 59.2-52.8 59.2m195.4 0c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.2 59.2-52.8 59.2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "announce.dismiss", "navigation.tabs", "navigation.indexes", "navigation.path", "navigation.top", "navigation.progress", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+<script>
+  (function () {
+    var afterLoad = new Promise(function (resolve) {
+      var later = function () { setTimeout(resolve, 1000); };
+      if (document.readyState === "complete") later();
+      else addEventListener("load", later, { once: true });
+    });
+    var open = XMLHttpRequest.prototype.open;
+    var send = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      this.moAfterLoad = /\/search_index\.json$/.test(String(url));
+      this.moSitemap = /\/sitemap\.xml$/.test(String(url));
+      return open.apply(this, arguments);
+    };
+    XMLHttpRequest.prototype.send = function () {
+      var request = this;
+      var args = arguments;
+      if (request.moSitemap) {
+        setTimeout(function () { request.dispatchEvent(new ProgressEvent("error")); });
+        return;
+      }
+      if (!request.moAfterLoad) return send.apply(request, args);
+      afterLoad.then(function () { send.apply(request, args); });
+    };
+  })();
+</script>
+
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../javascripts/shortcuts.js"></script>
+      
+        <script src="../javascripts/a11y.js"></script>
+      
+    
+
+  </body>
+</html>

@@ -1,0 +1,4300 @@
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://mage-obsidian.jeanmarcos.dev/es/guides/themes/components/">
+      
+      
+        <link rel="prev" href="../css/">
+      
+      
+        <link rel="next" href="../navigation/">
+      
+      
+        
+          <link rel="alternate" href="../../../../guides/themes/components/" hreflang="en">
+        
+          <link rel="alternate" href="./" hreflang="es">
+        
+      
+      
+      <link rel="icon" href="../../../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Scripts y componentes - MageObsidian</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+<link rel="preload" href="../../../../assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../../assets/fonts/Inter-Bold.woff2" as="font" type="font/woff2" crossorigin>
+
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Scripts y componentes - MageObsidian" />
+<meta property="og:image" content="https://mage-obsidian.jeanmarcos.dev/assets/images/social/es/guides/themes/components.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://mage-obsidian.jeanmarcos.dev/es/guides/themes/components/" />
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:title" content="Scripts y componentes - MageObsidian" />
+<meta property="twitter:image" content="https://mage-obsidian.jeanmarcos.dev/assets/images/social/es/guides/themes/components.png" />
+</head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#crear-scripts-y-componentes" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+              <button class="md-banner__button md-icon" aria-label="No mostrar esto de nuevo">
+                
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+              </button>
+            
+            
+
+<a href="../../../../es/why/whats-new-4/" class="mo-announce"><span class="mo-announce__full"><strong>MageObsidian 4.0 es estable.</strong> Qué cambia y cómo actualizar →</span><span class="mo-announce__short" aria-hidden="true"><strong>4.0 es estable</strong> · Novedades →</span></a>
+
+
+          </div>
+          
+            <script>var el=document.querySelector("[data-md-component=announce]");if(el){var content=el.querySelector(".md-typeset");__md_hash(content.innerHTML)===__md_get("__announce")&&(el.hidden=!0)}</script>
+          
+        </aside>
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../../../" title="MageObsidian" class="md-header__button md-logo" aria-label="MageObsidian" data-md-component="logo">
+      
+  <img src="../../../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MageObsidian
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Scripts y componentes
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 2c-1.79 1.15-3 3.18-3 5.5s1.21 4.35 3.03 5.5C4.46 13 2 10.54 2 7.5A5.5 5.5 0 0 1 7.5 2m11.57 1.5 1.43 1.43L4.93 20.5 3.5 19.07zm-6.18 2.43L11.41 5 9.97 6l.42-1.7L9 3.24l1.75-.12.58-1.65L12 3.1l1.73.03-1.35 1.13zm-3.3 3.61-1.16-.73-1.12.78.34-1.32-1.09-.83 1.36-.09.45-1.29.51 1.27 1.36.03-1.05.87zM19 13.5a5.5 5.5 0 0 1-5.5 5.5c-1.22 0-2.35-.4-3.26-1.07l7.69-7.69c.67.91 1.07 2.04 1.07 3.26m-4.4 6.58 2.77-1.15-.24 3.35zm4.33-2.7 1.15-2.77 2.2 2.54zm1.15-4.96-1.14-2.78 3.34.24zM9.63 18.93l2.77 1.15-2.53 2.19z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      
+<div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Seleccionar idioma">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../../guides/themes/components/" lang="en" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" lang="es" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Compartir" aria-label="Compartir" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mage-obsidian/framework" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mage-obsidian/framework
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../why/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Por qué
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../getting-started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Primeros pasos
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../upgrade/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Actualizar
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Referencia
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../project/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Proyecto
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../" title="MageObsidian" class="md-nav__button md-logo" aria-label="MageObsidian" data-md-component="logo">
+      
+  <img src="../../../../assets/logo.svg" alt="logo">
+
+    </a>
+    MageObsidian
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mage-obsidian/framework" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mage-obsidian/framework
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../why/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Por qué
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Por qué
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../why/comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frente a Hyvä y Luma
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../why/whats-new-4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Novedades de 4.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../why/showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vitrina
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeros pasos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Primeros pasos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requisitos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibilidad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/adobe-commerce/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalación en Adobe Commerce
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/first-theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tu primer tema hijo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flujo de desarrollo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/scaffolding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generadores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Despliegue a producción
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../upgrade/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Actualizar
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Actualizar
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../upgrade/4-5-to-4-6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    De 4.5 a 4.6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../upgrade/4-4-to-4-5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    De 4.4 a 4.5
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../upgrade/3-to-4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    De 3.x a 4.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guías
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guías
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Temas
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Temas
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    El tema OBSIDIAN
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crear un tema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración del tema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../css/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CSS y Tailwind
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scripts y componentes
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scripts y componentes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#flujo-de-trabajo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flujo de trabajo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Flujo de trabajo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-scripts-en-webjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Scripts en web/js
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-componentes-vue-en-webcomponents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Componentes Vue en web/components
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plantillas-twig-o-phtml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plantillas: Twig o phtml
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recomendaciones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recomendaciones
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accessibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comportamiento de accesibilidad que debes conservar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#native-header" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La cabecera nativa
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="La cabecera nativa">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contrato-del-marcado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contrato del marcado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contadores-nombres-y-precios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contadores, nombres y precios
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#header-first-paint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Primer pintado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variantes-con-sesion-iniciada-y-de-invitado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variantes con sesión iniciada y de invitado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#estilos-de-los-paneles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estilos de los paneles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#minicarrito-y-busqueda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Minicarrito y búsqueda
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#containers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contenedores y child_html()
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#buy-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El formulario de compra canónico
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variant-videos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Videos de variantes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#report-beacons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Beacons de reportes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#anadir-algo-a-una-pagina-existente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Añadir algo a una página existente
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Continuidad de navegación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../emails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Correos transaccionales
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../modules/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulos
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Módulos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hacer compatible un módulo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/porting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Portar una extensión existente
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración del módulo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/optional-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Módulos opcionales de Magento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/extension-points/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Puntos de extensión
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/javascript/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JavaScript e imports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/interceptors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interceptores JS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/phtml/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plantillas (.phtml)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/payments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Métodos de pago
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/totals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Totales
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mensajes de stock y MSI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/in-store-pickup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recogida en tienda
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/cloudflare-turnstile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloudflare Turnstile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../vue/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue e interactividad
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Vue e interactividad
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vue/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Componentes Vue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vue/islands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Islas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vue/state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Estado compartido
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vue/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Eventos del storefront
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vue/optimistic-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI optimista y movimiento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vue/i18n/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Internacionalización
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vue/safe-html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTML seguro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vue/passing-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pasar datos a las islas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../twig/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Motor Twig
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../features/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Funcionalidades
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_6" id="__nav_5_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Funcionalidades
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/seo-head/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SEO y head
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/structured-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datos estructurados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Imágenes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/analytics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analítica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/cms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contenido CMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rendimiento y CSS crítico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/content-security-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Política de seguridad de contenido
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/vite-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build con Vite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/hmr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HMR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Referencia
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Referencia
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comandos CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/config-paths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rutas de configuración
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/env/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables de entorno
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/build-config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración del build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XML de compatibilidad y contrato
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/twig/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Helpers y filtros Twig
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mapa de paquetes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../project/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proyecto
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Proyecto
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../project/versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versiones y soporte
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../project/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Política de seguridad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../project/maintainers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guía del mantenedor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../project/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hoja de ruta
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../project/known-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alcance conocido
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../project/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registro de cambios
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../project/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribuir
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../project/sponsor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apoyar el proyecto
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#flujo-de-trabajo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flujo de trabajo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Flujo de trabajo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-scripts-en-webjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Scripts en web/js
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-componentes-vue-en-webcomponents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Componentes Vue en web/components
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plantillas-twig-o-phtml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plantillas: Twig o phtml
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recomendaciones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recomendaciones
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accessibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comportamiento de accesibilidad que debes conservar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#native-header" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La cabecera nativa
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="La cabecera nativa">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contrato-del-marcado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contrato del marcado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contadores-nombres-y-precios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contadores, nombres y precios
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#header-first-paint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Primer pintado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variantes-con-sesion-iniciada-y-de-invitado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variantes con sesión iniciada y de invitado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#estilos-de-los-paneles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estilos de los paneles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#minicarrito-y-busqueda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Minicarrito y búsqueda
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#containers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contenedores y child_html()
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#buy-form" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El formulario de compra canónico
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variant-videos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Videos de variantes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#report-beacons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Beacons de reportes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#anadir-algo-a-una-pagina-existente" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Añadir algo a una página existente
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navegación" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../../" class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Inicio
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Guías
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Temas
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+
+
+<details class="mo-toc-mobile">
+  <summary>En esta página</summary>
+  <ul>
+    
+    <li><a href="#crear-scripts-y-componentes">Crear Scripts y Componentes</a>
+      <ul><li><a href="#flujo-de-trabajo">Flujo de trabajo</a></li><li><a href="#plantillas-twig-o-phtml">Plantillas: Twig o phtml</a></li><li><a href="#recomendaciones">Recomendaciones</a></li><li><a href="#accessibility">Comportamiento de accesibilidad que debes conservar</a></li><li><a href="#native-header">La cabecera nativa</a></li><li><a href="#containers">Contenedores y child_html()</a></li><li><a href="#buy-form">El formulario de compra canónico</a></li><li><a href="#variant-videos">Videos de variantes</a></li><li><a href="#report-beacons">Beacons de reportes</a></li><li><a href="#anadir-algo-a-una-pagina-existente">Añadir algo a una página existente</a></li></ul>
+    </li>
+    
+  </ul>
+</details>
+
+
+                  
+
+
+
+<h1 id="crear-scripts-y-componentes">Crear Scripts y Componentes<a class="headerlink" href="#crear-scripts-y-componentes" title="Permanent link">&para;</a></h1>
+<p>En <strong>MageObsidian Components</strong>, los temas llevan su propio JavaScript y sus componentes Vue, bajo el directorio del tema:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1">app/design/frontend/Vendor/Theme/web/js          # scripts sueltos (.ts / .js)
+</span><span id="__span-0-2">app/design/frontend/Vendor/Theme/web/components  # componentes Vue de un solo archivo
+</span></code></pre></div>
+<p>Los archivos de un módulo van en <code>view/frontend/web/</code>. Todo lo de abajo funciona igual en ambos casos — lo único que cambia es el espacio de nombres con el que los referencias: <code>Theme::</code> para los archivos propios del tema, <code>Vendor_Module::</code> para los de un módulo.</p>
+<hr />
+<h2 id="flujo-de-trabajo">Flujo de trabajo<a class="headerlink" href="#flujo-de-trabajo" title="Permanent link">&para;</a></h2>
+<h3 id="1-scripts-en-webjs">1. Scripts en <code>web/js</code><a class="headerlink" href="#1-scripts-en-webjs" title="Permanent link">&para;</a></h3>
+<p>Un script es un módulo, no una entrada de bundle. Se carga una vez, hace su trabajo y exporta lo que el resto necesite.</p>
+<div class="language-ts highlight"><pre><span></span><code><span id="__span-1-1"><span class="c1">// app/design/frontend/Vendor/Theme/web/js/greeting.ts</span>
+</span><span id="__span-1-2"><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">greetUser</span><span class="p">(</span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-3"><span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`¡Hola, </span><span class="si">${</span><span class="nx">name</span><span class="si">}</span><span class="sb">!`</span><span class="p">);</span>
+</span><span id="__span-1-4"><span class="p">}</span>
+</span></code></pre></div>
+<p>Cárgalo desde una plantilla con el helper <code>script()</code>, que emite un <code>&lt;script type="module"&gt;</code> apuntando al archivo construido:</p>
+<div class="language-twig highlight"><pre><span></span><code><span id="__span-2-1"><span class="cp">{{</span> <span class="nv">script</span><span class="o">(</span><span class="s1">'Theme::js/greeting'</span><span class="o">)</span> <span class="cp">}}</span>
+</span></code></pre></div>
+<p>Impórtalo desde otro JS con el especificador del framework — <strong>nunca con una ruta relativa</strong>:</p>
+<div class="language-ts highlight"><pre><span></span><code><span id="__span-3-1"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">greetUser</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"Theme::js/greeting"</span><span class="p">;</span>
+</span></code></pre></div>
+<p>El especificador es lo que hace funcionar la herencia de temas: un tema hijo que traiga <code>web/js/greeting.ts</code> reemplaza de forma transparente el del padre para todo el que lo importe. Una ruta relativa resuelve a un archivo concreto del disco y se salta esa herencia por completo. Un typo rompe el build con sugerencias en vez de llegar a producción.</p>
+<h3 id="2-componentes-vue-en-webcomponents">2. Componentes Vue en <code>web/components</code><a class="headerlink" href="#2-componentes-vue-en-webcomponents" title="Permanent link">&para;</a></h3>
+<p>Los componentes son archivos únicos con <strong><code>&lt;script setup&gt;</code></strong>. TypeScript es el default (<code>lang="ts"</code>).</p>
+<div class="language-vue highlight"><pre><span></span><code><span id="__span-4-1"><span class="cm">&lt;!-- app/design/frontend/Vendor/Theme/web/components/CartSummary.vue --&gt;</span>
+</span><span id="__span-4-2"><span class="p">&lt;</span><span class="nt">script</span> <span class="na">setup</span> <span class="na">lang</span><span class="o">=</span><span class="s">"ts"</span><span class="p">&gt;</span>
+</span><span id="__span-4-3"><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">computed</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"vue"</span><span class="p">;</span>
+</span><span id="__span-4-4">
+</span><span id="__span-4-5"><span class="kr">interface</span><span class="w"> </span><span class="nx">Item</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-4-6"><span class="w">    </span><span class="nx">price</span><span class="o">:</span><span class="w"> </span><span class="nx">number</span><span class="p">;</span>
+</span><span id="__span-4-7"><span class="p">}</span>
+</span><span id="__span-4-8">
+</span><span id="__span-4-9"><span class="kd">const</span><span class="w"> </span><span class="nx">props</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">defineProps</span><span class="o">&lt;</span><span class="p">{</span><span class="w"> </span><span class="nx">items</span><span class="o">:</span><span class="w"> </span><span class="nx">Item</span><span class="p">[]</span><span class="w"> </span><span class="p">}</span><span class="o">&gt;</span><span class="p">();</span>
+</span><span id="__span-4-10">
+</span><span id="__span-4-11"><span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">computed</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">props</span><span class="p">.</span><span class="nx">items</span><span class="p">.</span><span class="nx">reduce</span><span class="p">((</span><span class="nx">sum</span><span class="p">,</span><span class="w"> </span><span class="nx">item</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">item</span><span class="p">.</span><span class="nx">price</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">));</span>
+</span><span id="__span-4-12"><span class="p">&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+</span><span id="__span-4-13">
+</span><span id="__span-4-14"><span class="p">&lt;</span><span class="nt">template</span><span class="p">&gt;</span>
+</span><span id="__span-4-15">    <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>
+</span><span id="__span-4-16">        <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Total: <span class="cp">{{</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="cp">}}</span><span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+</span><span id="__span-4-17">    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+</span><span id="__span-4-18"><span class="p">&lt;/</span><span class="nt">template</span><span class="p">&gt;</span>
+</span></code></pre></div>
+<p>Móntalo desde una plantilla como <strong>isla</strong> — un marcador que el runtime hidrata, no una app que abarque toda la página:</p>
+<div class="language-twig highlight"><pre><span></span><code><span id="__span-5-1"><span class="cp">{{</span> <span class="nv">render_vue</span><span class="o">(</span><span class="s1">'Theme::components/CartSummary'</span><span class="o">,</span> <span class="o">{</span> <span class="nv">items</span><span class="o">:</span> <span class="nv">items</span> <span class="o">})</span> <span class="cp">}}</span>
+</span></code></pre></div>
+<p><code>render_vue(name, props, eager, serverHtml, hydrate)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Argumento</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>Theme::components/X</code> o <code>Vendor_Module::components/X</code></td>
+</tr>
+<tr>
+<td><code>props</code></td>
+<td>Se pasan al componente como sus props</td>
+</tr>
+<tr>
+<td><code>eager</code></td>
+<td><code>true</code> monta de inmediato; por defecto espera a que la isla entre en pantalla</td>
+</tr>
+<tr>
+<td><code>serverHtml</code></td>
+<td>Markup del estado inicial del componente, para que la isla muestre algo antes de que llegue Vue</td>
+</tr>
+<tr>
+<td><code>hydrate</code></td>
+<td>Junto con <code>serverHtml</code>, adopta ese markup en vez de reemplazarlo — sin salto de layout</td>
+</tr>
+</tbody>
+</table>
+<p>Genera el <code>serverHtml</code> con el bin <code>mage-obsidian:island-ssr</code> (ver <a href="../../vue/islands/">Islas Vue</a>). Una isla eager que reemplaza su contenedor mueve la página al montarse; <code>bin/magento mage-obsidian:frontend:doctor</code> reporta todas las que lo hacen.</p>
+<hr />
+<h2 id="plantillas-twig-o-phtml">Plantillas: Twig o phtml<a class="headerlink" href="#plantillas-twig-o-phtml" title="Permanent link">&para;</a></h2>
+<p>Con el módulo opcional de Twig instalado, las plantillas son <code>.twig</code> y los helpers de arriba son funciones Twig. Están declaradas <code>is_safe =&gt; html</code>, así que <strong>nunca necesitan <code>|raw</code></strong>.</p>
+<p>Sin él, las mismas capacidades son llamadas al ViewModel desde <code>.phtml</code>:</p>
+<div class="language-php highlight"><pre><span></span><code><span id="__span-6-1"><span class="cp">&lt;?</span><span class="o">=</span> <span class="nv">$block</span><span class="o">-&gt;</span><span class="na">renderVueComponent</span><span class="p">(</span><span class="s1">'Theme::components/CartSummary'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'items'</span> <span class="o">=&gt;</span> <span class="nv">$items</span><span class="p">])</span> <span class="cp">?&gt;</span>
+</span><span id="__span-6-2"><span class="x">&lt;script type="module" src="</span><span class="cp">&lt;?</span><span class="o">=</span> <span class="nv">$escaper</span><span class="o">-&gt;</span><span class="na">escapeUrl</span><span class="p">(</span><span class="nv">$block</span><span class="o">-&gt;</span><span class="na">getViteFileUrl</span><span class="p">(</span><span class="s1">'Theme::js/greeting'</span><span class="p">))</span> <span class="cp">?&gt;</span><span class="x">"&gt;&lt;/script&gt;</span>
+</span></code></pre></div>
+<p>Se espera que los temas nuevos se escriban en Twig; <code>.phtml</code> sigue soportado por compatibilidad y para el bloque puntual cuyo PHP el tema necesita conservar.</p>
+<hr />
+<h2 id="recomendaciones">Recomendaciones<a class="headerlink" href="#recomendaciones" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Ubicación.</strong> Scripts en <code>web/js</code>, componentes en <code>web/components</code>. En un módulo, esos mismos dos directorios dentro de <code>view/frontend/web/</code>.</li>
+<li><strong>Nombres.</strong> kebab-case para <code>web/js</code>, PascalCase para los componentes.</li>
+<li><strong>Imports.</strong> Siempre <code>Theme::</code> / <code>Vendor_Module::</code>. Una ruta relativa que cruce el límite de un módulo o un tema rompe la herencia.</li>
+<li><strong>Solo Composition API.</strong> <code>&lt;script setup&gt;</code>; la Options API no se usa en ninguna parte del storefront que se distribuye.</li>
+<li><strong>Los imports dinámicos</strong> funcionan con los mismos especificadores, y son la forma de mantener el código de una isla fuera de la ruta crítica:
+   <div class="language-ts highlight"><pre><span></span><code><span id="__span-7-1"><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">greetUser</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="k">import</span><span class="p">(</span><span class="s2">"Theme::js/greeting"</span><span class="p">);</span>
+</span></code></pre></div></li>
+<li><strong>Vite procesa ambos directorios</strong> — empaquetado, tree-shaking y huella digital en <code>web/generated</code>.</li>
+</ol>
+<hr />
+<h2 id="accessibility">Comportamiento de accesibilidad que debes conservar<a class="headerlink" href="#accessibility" title="Permanent link">&para;</a></h2>
+<p>Los componentes incluidos cumplen WCAG 2.2 AA. Un tema que sobrescriba alguno conserva su comportamiento:</p>
+<ul>
+<li><strong>Toasts</strong> (<code>Toast.vue</code>). Errores y avisos persistentes, una duración de al menos <code>5000 + 60 × caracteres</code> ms para el resto, pausa al pasar el ratón, con foco y con la pestaña oculta, y <code>Escape</code> para descartar. Las reglas viven en <code>resolveToastPolicy()</code>; consulta la <a href="../../vue/events/#notification-policy">política de notificaciones</a>. Llama a la política en lugar de copiar números.</li>
+<li><strong>Región de avisos en diálogos</strong> (<code>data-dialog-notices</code>). Un <code>&lt;dialog&gt;</code> modal que puede generar errores, como un panel de filtros, una confirmación o un formulario en un panel lateral, contiene un <code>&lt;div data-dialog-notices role="alert"&gt;&lt;/div&gt;</code>. Los avisos persistentes que se generan mientras está abierto llegan allí en lugar de quedar detrás del fondo, y los demás esperan a que se cierre. El encaminador es <code>routeNotification()</code>; consulta <a href="../../vue/events/#dialog-notices">Avisos con un diálogo abierto</a>. El contenedor de toasts sigue siendo un elemento <code>popover="manual"</code> en la capa superior; conserva ese atributo si sobrescribes <code>Toast.vue</code>.</li>
+<li><strong>Checkout</strong> (<code>OnePageCheckout.vue</code>, <code>Checkout.vue</code>, <code>PaymentStep.vue</code>, <code>ShippingStep.vue</code>):<ul>
+<li>El botón Place Order no está <code>disabled</code> de forma nativa mientras un método de pago lo bloquea. Recibe <code>aria-disabled="true"</code> y un <code>aria-describedby</code> que apunta al contenedor <code>[data-method-blocker]</code>, y su manejador de clic vuelve pronto y mueve el foco al bloqueador. Un botón deshabilitado de forma nativa no puede recibir el foco, así que un usuario de teclado nunca sabría por qué.</li>
+<li>Al cambiar de paso, el foco pasa al <code>&lt;h2 tabindex="-1"&gt;</code> del nuevo paso y una región <code>role="status"</code> educada lo anuncia, por ejemplo "Paso 2 de 3: Pago".</li>
+<li>Los errores de validación se reúnen en un resumen <code>role="alert"</code> (<code>data-checkout-error-summary</code>) cuyas entradas son enlaces que enfocan el campo.</li>
+</ul>
+</li>
+<li><strong>Autocompletado de búsqueda</strong> (<code>SearchAutocomplete.vue</code>). Una línea <code>role="status"</code> <code>aria-live="polite"</code> oculta visualmente anuncia "N sugerencias disponibles" o "Sin sugerencias" tras cada respuesta. Cada petición lleva la señal de un <code>AbortController</code>; una nueva pulsación, cerrar el panel y desmontar abortan la anterior, y un <code>AbortError</code> se ignora.</li>
+<li><strong>Header</strong> (<code>header.twig</code>, <code>AccountMenu.vue</code>). El hueco del disparador de la cuenta tiene un <code>min-width</code> y un <code>min-height</code> fijos en el <code>module.extend.css</code> de <code>module-customer</code>, definidos tanto para <code>:root[data-mo-auth="0"]</code> como para <code>:root[data-mo-auth="1"]</code>. Los esqueletos de invitado y de sesión iniciada que se pintan antes de que Vue monte ocupan la misma caja que el disparador montado, así que cambiar de estado no provoca desplazamiento de layout. Si cambias el estilo del disparador, cambia ambos estados a la vez.</li>
+</ul>
+<hr />
+<h2 id="native-header">La cabecera nativa<a class="headerlink" href="#native-header" title="Permanent link">&para;</a></h2>
+<div class="admonition info">
+<p class="admonition-title">Novedad en 4.6</p>
+<p><code>theme-default</code> renderiza su cabecera con HTML nativo: paneles emergentes (popover), un <code>&lt;dialog&gt;</code> modal para el menú móvil y dos scripts pequeños. Para que la cabecera abra, cierre o cuente no hace falta ninguna isla Vue.</p>
+</div>
+<p>El modo es un ajuste de la tienda, <code>mage_obsidian/storefront/header_mode</code>, con dos valores: <code>native</code> (la cabecera 4.6, el valor por defecto en una instalación nueva) e <code>islands</code> (la cabecera 4.5, que se conserva durante toda la línea 4.x). Una plantilla lo lee mediante el ViewModel <code>HeaderMode</code> y bifurca una sola vez; la rama <code>islands</code> de cada plantilla es el marcado de 4.5, sin tocar. Consulta las <a href="../../../reference/config-paths/#storefront">rutas de configuración</a> y, para una tienda que se actualiza, <a href="../../../upgrade/4-5-to-4-6/#header">De 4.5 a 4.6</a>.</p>
+<h3 id="contrato-del-marcado">Contrato del marcado<a class="headerlink" href="#contrato-del-marcado" title="Permanent link">&para;</a></h3>
+<p>Los dos scripts encuentran lo que controlan mediante atributos, así que un tema hijo que escribe su propia cabecera conserva el comportamiento si conserva los atributos:</p>
+<table>
+<thead>
+<tr>
+<th>Atributo</th>
+<th>En</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>popover="auto"</code> y <code>data-layer-panel</code></td>
+<td>un panel (<code>&lt;ul&gt;</code> o <code>&lt;div&gt;</code>)</td>
+<td>Una capa que se abre desde un disparador y se cierra al hacer clic fuera y con <code>Escape</code>.</td>
+</tr>
+<tr>
+<td><code>data-layer-trigger</code> y <code>popovertarget="&lt;id del panel&gt;"</code></td>
+<td>un <code>&lt;button&gt;</code></td>
+<td>Abre el panel. Funciona sin JavaScript donde el navegador admite Popover.</td>
+</tr>
+<tr>
+<td><code>data-layer-hover</code></td>
+<td>el elemento que envuelve disparador y panel</td>
+<td>Con ratón y pantalla que admite hover, el panel también se abre tras 120 ms de hover y se cierra 180 ms después de que el puntero sale. El tacto y el teclado usan el disparador.</td>
+</tr>
+<tr>
+<td><code>data-layer-align="end"</code></td>
+<td>un panel</td>
+<td>Alinea el panel con el borde final de su disparador.</td>
+</tr>
+<tr>
+<td><code>&lt;dialog data-layer-dialog&gt;</code></td>
+<td>el menú móvil, el minicarrito</td>
+<td>Un diálogo modal. El script bloquea el desplazamiento de la página mientras está abierto y lo cierra al hacer clic en su fondo.</td>
+</tr>
+<tr>
+<td><code>data-dialog-open</code>, <code>data-dialog-close</code> con <code>command</code> y <code>commandfor</code></td>
+<td>un <code>&lt;button&gt;</code></td>
+<td>Abre (<code>show-modal</code>) o cierra (<code>close</code>) el diálogo con ese id.</td>
+</tr>
+<tr>
+<td><code>data-accordion-toggle</code> con <code>aria-controls</code></td>
+<td>un <code>&lt;button&gt;</code></td>
+<td>Expande o contrae la región <code>hidden</code> que controla y mantiene <code>aria-expanded</code> al día.</td>
+</tr>
+<tr>
+<td><code>data-dialog-notices</code></td>
+<td>un elemento dentro de un diálogo</td>
+<td>La <a href="../../vue/events/#dialog-notices">región de avisos</a>.</td>
+</tr>
+</tbody>
+</table>
+<p>El menú móvil se compone de dos plantillas. El botón disparador está en <code>native/mobile-menu.twig</code>, dentro de la cabecera. El <code>&lt;dialog id="mobile-menu"&gt;</code> está en <code>native/mobile-menu-dialog.twig</code>, fuera de <code>&lt;header&gt;</code>: el bloque <code>obsidian.mobile_menu_dialog</code> lo renderiza en <code>before.body.end</code>, y el checkout lo elimina. Un tema hijo que escribe su propia cabecera debe conservar ese bloque en <code>before.body.end</code>, o el disparador no tendrá diálogo que abrir.</p>
+<p><code>header-layers</code> también cierra todos los paneles abiertos en <code>pagehide</code>, de modo que una página restaurada desde la caché de ida y vuelta nunca vuelve con un menú abierto.</p>
+<p>Donde el navegador carece de una pieza, el script la aporta. Sin Invoker Commands (<code>command</code> / <code>commandfor</code>) abre y cierra los diálogos con <code>showModal()</code> y <code>close()</code>. Sin posicionamiento por anclas de CSS (<code>position-area</code>) mide el disparador y coloca el panel por su cuenta. Sin Popover en absoluto, los paneles quedan ocultos y los enlaces de la navegación principal se muestran en línea y se reparten en varias filas. Consulta los <a href="../../../getting-started/requirements/#browsers">requisitos</a>.</p>
+<h3 id="contadores-nombres-y-precios">Contadores, nombres y precios<a class="headerlink" href="#contadores-nombres-y-precios" title="Permanent link">&para;</a></h3>
+<p>Los contadores y los textos se enlazan a las secciones de cliente mediante atributos, y <code>section-bindings</code> los mantiene al día:</p>
+<table>
+<thead>
+<tr>
+<th>Atributo</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data-section-count="cart:summary_count"</code></td>
+<td>Escribe el número en el elemento y lo oculta cuando es cero.</td>
+</tr>
+<tr>
+<td><code>data-section-label="cart:summary_count"</code> con <code>data-section-template="{count} en tu bolsa"</code></td>
+<td>Fija una etiqueta accesible reemplazando <code>{count}</code>.</td>
+</tr>
+<tr>
+<td><code>data-section-text="customer:firstname"</code></td>
+<td>Reemplaza el texto del elemento por el valor, cuando lo hay.</td>
+</tr>
+<tr>
+<td><code>data-section-price="cart:subtotal"</code></td>
+<td>Muestra el importe con formato de un campo de precio.</td>
+</tr>
+<tr>
+<td><code>data-section-busy="cart"</code></td>
+<td>Añade <code>is-syncing</code> mientras el rastreador de actividad informa de que el ámbito está ocupado.</td>
+</tr>
+</tbody>
+</table>
+<p>El valor es <code>sección:ruta</code>, donde la ruta recorre claves separadas por puntos. Marca el elemento como <code>hidden</code> en el marcado: mientras la sección no tiene valor, el enlace no cambia nada, así que un contador nunca muestra un cero erróneo. Los contadores de <code>theme-default</code> son la excepción desde 4.6: consulta <a href="#header-first-paint">Primer pintado</a>.</p>
+<div class="language-twig highlight"><pre><span></span><code><span id="__span-8-1"><span class="x">&lt;span class="cart-count" data-section-busy="cart"&gt;</span>
+</span><span id="__span-8-2"><span class="x">    &lt;span class="mo-badge" aria-hidden="true" data-section-count="cart:summary_count" hidden&gt;&lt;/span&gt;</span>
+</span><span id="__span-8-3"><span class="x">    &lt;span class="sr-only" data-section-label="cart:summary_count"</span>
+</span><span id="__span-8-4"><span class="x">          data-section-template="{count} </span><span class="cp">{{</span> <span class="nv">__</span><span class="o">(</span><span class="s1">'in your bag'</span><span class="o">)|</span><span class="nf">escape_html_attr</span> <span class="cp">}}</span><span class="x">"&gt;&lt;/span&gt;</span>
+</span><span id="__span-8-5"><span class="x">&lt;/span&gt;</span>
+</span><span id="__span-8-6"><span class="cp">{{</span> <span class="nv">script</span><span class="o">(</span><span class="s1">'MageObsidian_Storefront::js/section-bindings'</span><span class="o">)</span> <span class="cp">}}</span>
+</span></code></pre></div>
+<h3 id="header-first-paint">Primer pintado<a class="headerlink" href="#header-first-paint" title="Permanent link">&para;</a></h3>
+<p><code>theme-default</code> mantiene la cabecera quieta mientras la página se pinta:</p>
+<ul>
+<li><strong>Estilos antes del primer pintado.</strong> <code>header.twig</code> llama a <code>adopt_fragment_styles()</code> justo después de <code>child_html('primary_nav')</code>. Las reglas de desbordamiento de la navegación son consultas de contenedor dentro de un bloque ESI, y esta llamada las adopta de forma síncrona, así que se aplican en el primer frame.</li>
+<li><strong>Un ancla de fin de cabecera.</strong> El bloque <code>obsidian.header_expect</code> del head emite <code>&lt;link rel="expect" href="#obsidian-header-end" blocking="render"&gt;</code> solo cuando <code>header_mode</code> es <code>native</code> y el layout contiene <code>header.container</code>; en cualquier otro caso no se emite ningún enlace, así que nada espera un ancla que no existe. <code>header.twig</code> y <code>header-checkout.twig</code> terminan ambos con <code>&lt;span id="obsidian-header-end" hidden&gt;&lt;/span&gt;</code>. Donde el navegador implementa <code>expect</code>, retiene el primer render hasta que se analiza el ancla, así que la cabecera se pinta completa. Los demás navegadores ignoran el enlace. Conserva el ancla después del marcado de la cabecera en cualquier copia de cualquiera de las dos plantillas.</li>
+<li><strong>El diálogo móvil no está en la cabecera.</strong> <code>&lt;dialog id="mobile-menu"&gt;</code> lo renderiza <code>obsidian.mobile_menu_dialog</code> en <code>before.body.end</code>, así que el HTML anterior a <code>&lt;main&gt;</code> y a <code>#obsidian-header-end</code> es más pequeño. Los temas hijos conservan ese bloque; consulta <a href="#contrato-del-marcado">Contrato del marcado</a>.</li>
+<li><strong>Contadores desde el prepintado.</strong> El script de prepintado escribe cada contador en caché en <code>&lt;html&gt;</code> como <code>--mo-count-&lt;name&gt;</code>, y pone <code>data-mo-count-&lt;name&gt;</code> en <code>"1"</code> cuando el contador es mayor que cero. Los elementos <code>cart-count__badge</code>, <code>wishlist-count__badge</code> y <code>compare-count__badge</code> se quedan vacíos y sin <code>hidden</code> en el marcado, y un contador CSS pinta el número desde el primer frame. <code>section-bindings</code> escribe después el valor en vivo, o limpia un cero, lo que oculta el elemento.</li>
+<li><strong>Iconos en línea.</strong> Los iconos de la cabecera pasan <code>inline</code> a <code>hero_icon()</code> e incrustan sus rutas, así que se pintan sin una petición al sprite.</li>
+<li><strong>Puntos de corte en <code>em</code>.</strong> Los puntos de corte de desbordamiento de la navegación se dimensionan en <code>em</code> (0.6em por glifo más el tracking), no en <code>ch</code>, así que no se mueven cuando la fuente web reemplaza a la de respaldo.</li>
+</ul>
+<h3 id="variantes-con-sesion-iniciada-y-de-invitado">Variantes con sesión iniciada y de invitado<a class="headerlink" href="#variantes-con-sesion-iniciada-y-de-invitado" title="Permanent link">&para;</a></h3>
+<p>El menú de cuenta se renderiza dos veces, de invitado y con sesión iniciada, y el CSS elige una a partir del atributo <code>data-mo-auth</code> de <code>&lt;html&gt;</code>, que un pequeño script del <code>&lt;head&gt;</code> fija antes del primer pintado a partir de la sección <code>customer</code> en caché (<code>1</code> si tiene nombre, <code>0</code> en caso contrario). El servidor nunca tiene que saber quién mira, así que la página sigue siendo cacheable.</p>
+<h3 id="estilos-de-los-paneles">Estilos de los paneles<a class="headerlink" href="#estilos-de-los-paneles" title="Permanent link">&para;</a></h3>
+<p>Los estilos de los paneles viven en el CSS del tema. Animan la entrada con <code>@starting-style</code> solo bajo <code>prefers-reduced-motion: no-preference</code>, se anclan con <code>position-area</code> dentro de un bloque <code>@supports</code> y, si falta el anclaje, recurren a la colocación del script.</p>
+<h3 id="minicarrito-y-busqueda">Minicarrito y búsqueda<a class="headerlink" href="#minicarrito-y-busqueda" title="Permanent link">&para;</a></h3>
+<p>En modo <code>native</code> el minicarrito es un <code>&lt;dialog id="minicart"&gt;</code> renderizado en el servidor, con un esqueleto de altura reservada, los totales y los enlaces ya en el HTML, y una región de avisos. Las líneas del carrito son una isla Vue, <code>MiniCartPanel</code>, montada <a href="../../vue/islands/#strategies">con la interacción</a>: el primer hover, toque, foco o clic sobre la bolsa descarga por adelantado Vue y el panel, y <code>minicart-shell</code> abre el diálogo de inmediato, muestra el esqueleto y lo rellena cuando el panel está listo. Si la descarga falla, el diálogo muestra un mensaje y conserva los enlaces a la bolsa y al pago. La búsqueda de la cabecera es un popover con la misma forma: su formulario es HTML simple que funciona como formulario <code>GET</code>, y el autocompletado se monta con la interacción.</p>
+<hr />
+<h2 id="containers">Contenedores y <code>child_html()</code><a class="headerlink" href="#containers" title="Permanent link">&para;</a></h2>
+<p>El layout XML engancha bloques a contenedores con nombre, y la plantilla que posee un contenedor lo renderiza con <code>child_html()</code>. El storefront declara y renderiza los contenedores con nombres de Luma listados en <a href="../../modules/extension-points/#containers">Puntos de extensión</a>. En tu tema:</p>
+<ul>
+<li>Conserva cada llamada <code>child_html('…')</code> de la plantilla que sobrescribas. Un contenedor que elimines quita en silencio los bloques que otros módulos engancharon a él.</li>
+<li>No llames a <code>child_html()</code> con un alias que ningún layout declare. No renderiza nada y oculta un error tipográfico. La CI falla ante esas llamadas en el storefront y en <code>MageObsidian/default</code>; consulta <a href="../../../reference/twig/#dead-child-html">Alias <code>child_html()</code> muertos</a>.</li>
+<li><code>Magento_CatalogSearch/templates/result.twig</code> renderiza <code>block.getAdditionalHtml()</code> en su rama sin resultados, antes del enlace "Continue shopping". Ahí se enganchan los bloques <code>search_suggestions</code> ("Did you mean") y <code>search_recommendations</code> de Magento, así que conserva la llamada si sobrescribes la plantilla.</li>
+</ul>
+<hr />
+<h2 id="buy-form">El formulario de compra canónico<a class="headerlink" href="#buy-form" title="Permanent link">&para;</a></h2>
+<div class="admonition info">
+<p class="admonition-title">Novedad en 4.5</p>
+<p>Wishlist, Instant Purchase y comparar adivinaban el formulario del producto a partir del DOM. Ahora leen un único formulario canónico.</p>
+</div>
+<p>El formulario principal de compra de una página de producto está marcado como <code>form[data-buy-form][data-product-id="&lt;id&gt;"]</code>. Su <code>action</code> apunta a <code>checkout/cart/add</code>, lleva el <code>form_key</code> y sus controles son los nativos con nombre: <code>super_attribute[...]</code>, <code>options[...]</code>, <code>bundle_option[...]</code>, <code>links[]</code> y <code>qty</code>. Eso lo convierte en un formulario que funciona sin JavaScript.</p>
+<ul>
+<li><strong><code>buyFormData(productId)</code>.</strong> Un módulo compartido de <code>module-catalog</code> encuentra el formulario de un ID de producto y serializa su <code>FormData</code> y las opciones actuales. <code>useWishlist.ts</code>, <code>useInstantPurchase.ts</code> y la lógica de comparar lo llaman, así que ninguno mantiene sus propios selectores. Úsalo en tu código en lugar de consultar los inputs.</li>
+<li><strong>El interceptor del carrito es estrecho.</strong> El listener de envío solo intercepta un formulario cuyo <code>action</code> resuelto sea <code>checkout/cart/add</code> (el pathname se normaliza antes de compararlo). Un formulario que envía a la wishlist, a una alerta de stock o a un endpoint propio se envía con normalidad. Marca con <code>data-buy-form</code> solo el formulario de compra real.</li>
+<li><strong><code>ProductFormRegistry</code>.</strong> <code>MageObsidian\Catalog\Model\Product\ProductFormRegistry</code> asocia un tipo de producto con la plantilla que renderiza su formulario, mediante un mapa DI <code>templates</code> con un respaldo seguro. El <code>Magento_Catalog/templates/product/view.twig</code> de <code>theme-default</code> consulta el registro en lugar de encadenar <code>if/elseif</code> sobre <code>product.type_id</code>. Incluye <code>simple</code>, <code>configurable</code>, <code>grouped</code>, <code>bundle</code>, <code>virtual</code> y <code>downloadable</code>; añade tu propio tipo en <code>etc/di.xml</code>:</li>
+</ul>
+<div class="language-xml highlight"><pre><span></span><code><span id="__span-9-1"><span class="nt">&lt;type</span><span class="w"> </span><span class="na">name=</span><span class="s">"MageObsidian\Catalog\Model\Product\ProductFormRegistry"</span><span class="nt">&gt;</span>
+</span><span id="__span-9-2"><span class="w">    </span><span class="nt">&lt;arguments&gt;</span>
+</span><span id="__span-9-3"><span class="w">        </span><span class="nt">&lt;argument</span><span class="w"> </span><span class="na">name=</span><span class="s">"templates"</span><span class="w"> </span><span class="na">xsi:type=</span><span class="s">"array"</span><span class="nt">&gt;</span>
+</span><span id="__span-9-4"><span class="w">            </span><span class="nt">&lt;item</span><span class="w"> </span><span class="na">name=</span><span class="s">"rental"</span><span class="w"> </span><span class="na">xsi:type=</span><span class="s">"string"</span><span class="nt">&gt;</span>Vendor_Rental::product/form/rental.twig<span class="nt">&lt;/item&gt;</span>
+</span><span id="__span-9-5"><span class="w">        </span><span class="nt">&lt;/argument&gt;</span>
+</span><span id="__span-9-6"><span class="w">    </span><span class="nt">&lt;/arguments&gt;</span>
+</span><span id="__span-9-7"><span class="nt">&lt;/type&gt;</span>
+</span></code></pre></div>
+<ul>
+<li><strong>Fixed Product Tax por variante (Magento 2.4.9).</strong> Cada variante configurable lleva sus atributos y montos de FPT (Weee), respetando los ajustes de visualización de 2.4.9, y <code>ProductForm.vue</code> actualiza el precio y el bloque de FPT cuando el cliente cambia un swatch.</li>
+</ul>
+<hr />
+<h2 id="variant-videos">Videos de variantes<a class="headerlink" href="#variant-videos" title="Permanent link">&para;</a></h2>
+<p>Un producto configurable puede tener un video en un producto hijo. Antes de 4.5, al cambiar de variante se perdía. Ahora:</p>
+<ul>
+<li><strong>El video sobrevive al cambio.</strong> <code>ProductForm.vue</code> conserva <code>video</code> (<code>embed</code>, <code>title</code>, <code>provider</code>) cuando asocia <code>config.images[id]</code> con los tiles de la galería. En <code>gallery.ts</code>, <code>buildThumb(tile, index)</code> rellena <code>data-video-embed</code> y <code>data-video-title</code> y conserva la insignia <code>[data-gallery-video-badge]</code>, y <code>onGalleryChange(detail)</code> llama a <code>offerVideo(mainTile.video?.embed, mainTile.video?.title)</code> después de reconstruir la tira.</li>
+<li><strong>La CSP sigue a los hijos.</strong> <code>ProductGallery::allowVideoFrames()</code> también lee los medios de los hijos del configurable, a partir de datos ya cargados. Si algún hijo tiene un video de YouTube o Vimeo, la página emite la política <code>frame-src</code> correspondiente, aunque el padre no tenga ninguno. Consulta <a href="../../features/content-security-policy/">Política de seguridad de contenido</a>.</li>
+<li><strong>Videos privados de Vimeo.</strong> <code>VideoEmbed</code> toma el hash de la ruta (<code>/&lt;id&gt;/&lt;hash&gt;</code>) o de <code>?h=&lt;hash&gt;</code> y añade <code>&amp;h=&lt;hash&gt;</code> al embed de <code>player.vimeo.com</code>.</li>
+<li><strong>Ajustes del core.</strong> <code>catalog/product_video/show_related</code> fija <code>rel=1</code> o <code>rel=0</code>, y <code>catalog/product_video/video_auto_restart</code> fija <code>loop=1</code> (con <code>playlist=&lt;id&gt;</code> en YouTube).</li>
+<li><strong><code>play_if_base</code> se ignora a propósito.</strong> Reproducir automáticamente el video base cargaría un tercero en el primer pintado y perjudicaría el LCP. La página de producto mantiene su garantía de cero peticiones a terceros al cargar; el video se carga cuando el cliente lo pide.</li>
+</ul>
+<hr />
+<h2 id="report-beacons">Beacons de reportes<a class="headerlink" href="#report-beacons" title="Permanent link">&para;</a></h2>
+<p><code>ReportBeacons</code> envía el reporte de "producto visto". Acepta cualquier <code>ProductInterface</code> y comprueba que exista la acción <code>reports/report_product/view</code> antes de devolver el payload. Magento 2.4.7 y 2.4.8 no la tienen, así que allí <code>productView()</code> devuelve <code>null</code> y la página no hace ningún <code>POST</code> que terminaría en un 404. El envío sigue diferido con <code>requestIdleCallback</code> y <code>navigator.sendBeacon</code>, con el <code>form_key</code>.</p>
+<hr />
+<h2 id="anadir-algo-a-una-pagina-existente">Añadir algo a una página existente<a class="headerlink" href="#anadir-algo-a-una-pagina-existente" title="Permanent link">&para;</a></h2>
+<p>Un componente que tiene que aparecer dentro de un bloque ajeno no obliga a editar ese bloque. Declara un bloque hijo en el layout XML y se renderiza donde la plantilla padre llama a <code>child_html</code>:</p>
+<div class="language-xml highlight"><pre><span></span><code><span id="__span-10-1"><span class="nt">&lt;referenceBlock</span><span class="w"> </span><span class="na">name=</span><span class="s">"product.info.main"</span><span class="nt">&gt;</span>
+</span><span id="__span-10-2"><span class="w">    </span><span class="nt">&lt;block</span><span class="w"> </span><span class="na">class=</span><span class="s">"MageObsidian\ModernFrontend\Block\Template"</span>
+</span><span id="__span-10-3"><span class="w">           </span><span class="na">name=</span><span class="s">"vendor.cart.summary"</span><span class="w"> </span><span class="na">as=</span><span class="s">"cart_summary"</span>
+</span><span id="__span-10-4"><span class="w">           </span><span class="na">template=</span><span class="s">"Vendor_Module::cart/summary.twig"</span><span class="nt">/&gt;</span>
+</span><span id="__span-10-5"><span class="nt">&lt;/referenceBlock&gt;</span>
+</span></code></pre></div>
+<p>Si la plantilla padre no tiene un hook para eso, un <strong>interceptor</strong> puede envolver el JS en su lugar, sin editar el módulo que lo posee.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pie" >
+        
+          
+          <a href="../css/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: CSS y Tailwind">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Anterior
+              </span>
+              <div class="md-ellipsis">
+                CSS y Tailwind
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../navigation/" class="md-footer__link md-footer__link--next" aria-label="Siguiente: Continuidad de navegación">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Siguiente
+              </span>
+              <div class="md-ellipsis">
+                Continuidad de navegación
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Jeanmarcos Juarez | MageObsidian
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/mage-obsidian" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://discord.gg/bfeVCZt4Us" target="_blank" rel="noopener" title="Discord" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M492.5 69.8c-.2-.3-.4-.6-.8-.7-38.1-17.5-78.4-30-119.7-37.1-.4-.1-.8 0-1.1.1s-.6.4-.8.8c-5.5 9.9-10.5 20.2-14.9 30.6-44.6-6.8-89.9-6.8-134.4 0-4.5-10.5-9.5-20.7-15.1-30.6-.2-.3-.5-.6-.8-.8s-.7-.2-1.1-.2C162.5 39 122.2 51.5 84.1 69c-.3.1-.6.4-.8.7C7.1 183.5-13.8 294.6-3.6 404.2c0 .3.1.5.2.8s.3.4.5.6c44.4 32.9 94 58 146.8 74.2.4.1.8.1 1.1 0s.7-.4.9-.7c11.3-15.4 21.4-31.8 30-48.8.1-.2.2-.5.2-.8s0-.5-.1-.8-.2-.5-.4-.6-.4-.3-.7-.4c-15.8-6.1-31.2-13.4-45.9-21.9-.3-.2-.5-.4-.7-.6s-.3-.6-.3-.9 0-.6.2-.9.3-.5.6-.7c3.1-2.3 6.2-4.7 9.1-7.1.3-.2.6-.4.9-.4s.7 0 1 .1c96.2 43.9 200.4 43.9 295.5 0 .3-.1.7-.2 1-.2s.7.2.9.4c2.9 2.4 6 4.9 9.1 7.2.2.2.4.4.6.7s.2.6.2.9-.1.6-.3.9-.4.5-.6.6c-14.7 8.6-30 15.9-45.9 21.8-.2.1-.5.2-.7.4s-.3.4-.4.7-.1.5-.1.8.1.5.2.8c8.8 17 18.8 33.3 30 48.8.2.3.6.6.9.7s.8.1 1.1 0c52.9-16.2 102.6-41.3 147.1-74.2.2-.2.4-.4.5-.6s.2-.5.2-.8c12.3-126.8-20.5-236.9-86.9-334.5zm-302 267.7c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.4 59.2-52.8 59.2m195.4 0c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.2 59.2-52.8 59.2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../", "features": ["content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "announce.dismiss", "navigation.tabs", "navigation.indexes", "navigation.path", "navigation.top", "navigation.progress", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+<script>
+  (function () {
+    var afterLoad = new Promise(function (resolve) {
+      var later = function () { setTimeout(resolve, 1000); };
+      if (document.readyState === "complete") later();
+      else addEventListener("load", later, { once: true });
+    });
+    var open = XMLHttpRequest.prototype.open;
+    var send = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      this.moAfterLoad = /\/search_index\.json$/.test(String(url));
+      this.moSitemap = /\/sitemap\.xml$/.test(String(url));
+      return open.apply(this, arguments);
+    };
+    XMLHttpRequest.prototype.send = function () {
+      var request = this;
+      var args = arguments;
+      if (request.moSitemap) {
+        setTimeout(function () { request.dispatchEvent(new ProgressEvent("error")); });
+        return;
+      }
+      if (!request.moAfterLoad) return send.apply(request, args);
+      afterLoad.then(function () { send.apply(request, args); });
+    };
+  })();
+</script>
+
+      <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../../javascripts/shortcuts.js"></script>
+      
+        <script src="../../../../javascripts/a11y.js"></script>
+      
+    
+
+  </body>
+</html>
