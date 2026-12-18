@@ -16,21 +16,25 @@ Así se siente — los design tokens retematizan la página y un template `.vue`
 ---
 
 > ⚠️ **Aviso Importante**
-> HMR es una característica **solo de desarrollo**. El flag de HMR se ignora cuando Magento corre en modo **producción**, así que no hay nada que deshacer antes de salir a producción.
+> HMR es una característica **solo de desarrollo**. En modo **producción** HMR nunca se activa —ni siquiera si está fijado en `app/etc/env.php` o `app/etc/config.php`—, de modo que una tienda en producción nunca apunta sus assets a un dev server ni relaja su CSP.
 
 ---
 
 ## 1. Habilitar HMR
 
-HMR es un flag de configuración de Magento, que se activa con un comando —sin editar archivos:
+HMR se controla con `mage_obsidian/hmr/enabled` y se conmuta desde la CLI:
 
 ```bash
 bin/magento mage-obsidian:frontend:hmr --enable
-bin/magento mage-obsidian:frontend:hmr --show      # ver el estado actual
+bin/magento mage-obsidian:frontend:hmr --show      # ver el estado efectivo
 bin/magento mage-obsidian:frontend:hmr --disable   # volver a apagarlo
 ```
 
-Magento además debe estar en **modo developer** (`bin/magento deploy:mode:set developer`); en producción el flag se ignora.
+Comportamiento según el modo de despliegue de Magento:
+
+- **Modo developer (`developer`):** el flag cuenta tanto desde `core_config_data` / el admin como desde la configuración de despliegue.
+- **Modo default (`default`):** fuera de `developer`, el valor guardado en base de datos o en el admin se ignora. HMR solo cuenta cuando `system/default/mage_obsidian/hmr/enabled` está fijado en `app/etc/env.php` o `app/etc/config.php`. Ejecutar `mage-obsidian:frontend:hmr --enable` / `--disable` o `mage-obsidian:frontend:dev --up` / `--down` en modo `default` escribe `app/etc/env.php` automáticamente (y sigue actualizando `env.php` siempre que esa clave ya exista allí) y limpia las cachés `config` y `full_page`.
+- **Modo producción (`production`):** HMR nunca se ejecuta, con independencia de `core_config_data`, `app/etc/env.php` o `app/etc/config.php`.
 
 > **Tip:** `bin/magento mage-obsidian:frontend:dev --up` hace todo esto de una —modo developer, el flag de HMR, el sync del `.env`, el flush de cache y el dev server— y `--down` lo revierte. Consulta [Flujo de Desarrollo](../../getting-started/development.md).
 
@@ -89,7 +93,7 @@ bin/magento mage-obsidian:frontend:doctor
 
 Causas comunes cuando HMR "no actualiza":
 
-- **Flag de HMR apagado o modo producción** — `mage-obsidian:frontend:hmr --show`; el flag se ignora fuera de modo developer.
+- **Flag de HMR apagado, sin fijar en modo `default`, o modo `production`** — revisa `mage-obsidian:frontend:hmr --show` (o `mage-obsidian:frontend:doctor`). Fuera de `developer`, un valor guardado en el admin o en `core_config_data` se ignora salvo que `system/default/mage_obsidian/hmr/enabled` esté fijado en `app/etc/env.php` o `app/etc/config.php` (`mage-obsidian:frontend:hmr --enable` lo fija en modo `default`); `production` nunca ejecuta HMR.
 - **Nginx no proxya a Vite** — regenera y vuelve a pegar el snippet con `--print-nginx`; confirma que el dev server es alcanzable (`--status` / doctor).
 - **Dev server no corriendo** — `mage-obsidian:frontend:dev --status`, luego `--start --theme=…`.
 
