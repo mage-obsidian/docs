@@ -14,9 +14,9 @@ package, see its releases on [GitHub](https://github.com/mage-obsidian).
 
 ---
 
-## Unreleased { #unreleased }
+## 4.7.0 — 2026-12-18 { #4-7-0 }
 
-Framework (*unreleased*), storefront (*unreleased*) and `theme-default` (*unreleased*).
+Framework (`mage-obsidian` 4.7.0 and all framework packages), storefront 4.7.0 and `theme-default` 4.7.0.
 
 ### Before you upgrade
 
@@ -36,7 +36,7 @@ Framework (*unreleased*), storefront (*unreleased*) and `theme-default` (*unrele
   `general/store_information/name` and the footer notice from `design/footer/copyright` (falling back to
   `© <brand>`).
 
-Details in [Upgrade notes](../upgrade/index.md#unreleased).
+Details in [Upgrade notes](../upgrade/index.md#4-7).
 
 ### Added
 

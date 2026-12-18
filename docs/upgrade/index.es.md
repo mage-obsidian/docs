@@ -5,9 +5,9 @@ description: "Notas de actualización de cada versión menor de MageObsidian 4.x
 
 Una sección por cada versión menor de 4.x, con cualquier paso manual y cada deprecación.
 
-## Sin publicar { #unreleased }
+## 4.7 { #4-7 }
 
-Framework (*sin publicar*), storefront (*sin publicar*) y `theme-default` (*sin publicar*). Consulta el [registro de cambios](../project/changelog.md#unreleased) para la lista completa. Pasos manuales y ajustes requeridos:
+Framework, storefront y `theme-default` 4.7.0. Consulta el [registro de cambios](../project/changelog.md#4-7-0) para la lista completa. Pasos manuales y ajustes requeridos:
 
 - **Fijado de HMR en `env.php` en modo `default`.** Fuera del modo `developer`, `mage_obsidian/hmr/enabled` solo surte efecto cuando `system/default/mage_obsidian/hmr/enabled` está fijado en `app/etc/env.php` o `app/etc/config.php` (en `production` HMR nunca se ejecuta). En instalaciones de desarrollo en modo `default`, ejecuta `bin/magento mage-obsidian:frontend:hmr --enable` una vez (o `mage-obsidian:frontend:dev --up`) para escribir la clave en `app/etc/env.php`. Consulta [HMR](../guides/features/hmr.md).
 - **Ejecuta `setup:di:compile` por cambios en constructores.** `MageObsidian\ModernFrontend\Model\Config\ConfigProvider`, `MageObsidian\ModernFrontend\Service\Dev\DevWorkflow`, `MageObsidian\ModernFrontendCli\Console\Command\FrontendHmrCommand` y `MageObsidian\Wishlist\Plugin\CustomerData\WishlistSection` cambiaron las firmas de sus constructores. Ejecuta `bin/magento setup:di:compile` (o borra `generated/code` en modo `developer`) tras actualizar.

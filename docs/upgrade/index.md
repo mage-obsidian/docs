@@ -5,9 +5,9 @@ description: "Upgrade notes for each minor release of MageObsidian 4.x, with eve
 
 One section per minor release of 4.x with any manual step and every deprecation.
 
-## Unreleased { #unreleased }
+## 4.7 { #4-7 }
 
-Framework (*unreleased*), storefront (*unreleased*) and `theme-default` (*unreleased*). See the [changelog](../project/changelog.md#unreleased) for the full list of changes. Manual steps and breaking fixes:
+Framework, storefront and `theme-default` 4.7.0. See the [changelog](../project/changelog.md#4-7-0) for the full list of changes. Manual steps and breaking fixes:
 
 - **HMR `env.php` pin in `default` mode.** Outside `developer` mode, `mage_obsidian/hmr/enabled` now takes effect only when `system/default/mage_obsidian/hmr/enabled` is pinned in `app/etc/env.php` or `app/etc/config.php` (`production` never runs HMR). On `default`-mode development installs, run `bin/magento mage-obsidian:frontend:hmr --enable` once (or `mage-obsidian:frontend:dev --up`) to write the pin into `app/etc/env.php`. See [HMR](../guides/features/hmr.md).
 - **Run `setup:di:compile` for updated constructors.** `MageObsidian\ModernFrontend\Model\Config\ConfigProvider`, `MageObsidian\ModernFrontend\Service\Dev\DevWorkflow`, `MageObsidian\ModernFrontendCli\Console\Command\FrontendHmrCommand` and `MageObsidian\Wishlist\Plugin\CustomerData\WishlistSection` have new constructor parameters. Run `bin/magento setup:di:compile` (or remove `generated/code` in `developer` mode) after updating.

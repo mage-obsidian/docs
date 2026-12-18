@@ -14,9 +14,9 @@ paquete concreto, consulta sus releases en [GitHub](https://github.com/mage-obsi
 
 ---
 
-## Sin publicar { #unreleased }
+## 4.7.0 — 2026-12-18 { #4-7-0 }
 
-Framework (*sin publicar*), storefront (*sin publicar*) y `theme-default` (*sin publicar*).
+Framework (`mage-obsidian` 4.7.0 y todos los paquetes del framework), storefront 4.7.0 y `theme-default` 4.7.0.
 
 ### Antes de actualizar
 
@@ -37,7 +37,7 @@ Framework (*sin publicar*), storefront (*sin publicar*) y `theme-default` (*sin 
   `general/store_information/name` y el aviso del pie desde `design/footer/copyright` (con respaldo a
   `© <marca>`).
 
-Detalles en [Notas de actualización](../upgrade/index.md#unreleased).
+Detalles en [Notas de actualización](../upgrade/index.md#4-7).
 
 ### Añadido
 
